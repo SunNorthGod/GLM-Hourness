@@ -5,10 +5,14 @@
  * Two surfaces:
  *  - Settings page (`settings.section`): channel facts and command guidance.
  *  - Composer dock pill (`conversation.composer.dock`): live channel actions
- *    for the current session. The dock's props carry `sessionId`, so the pill
- *    drives the existing command surface through `ctx.remote.commands.execute`
- *    (`/glm-status`, `/glm-login`, `/glm-logout`); this reuses the Host
- *    command handlers instead of declaring a custom Remote service.
+ *    for the current session, with the two quota rings on the trigger and the
+ *    quota big picture in the dialog (goal-2, decision-3; the data path is
+ *    the command reply, parsed by ui/src/glm-quota.ts, plus the usage
+ *    journal's tail for the endurance judgment). The dock's props carry
+ *    `sessionId`, so the pill drives the existing command surface through
+ *    `ctx.remote.commands.execute` (`/glm-status`, `/glm-login`,
+ *    `/glm-logout`); this reuses the Host command handlers instead of
+ *    declaring a custom Remote service.
  *
  * Every command run is recorded in the receiving session's log and shown as
  * a command card, so the pill runs one only on a click, except once per app
@@ -23,6 +27,10 @@
 import * as React from 'react'
 import { createPortal } from 'react-dom'
 import { Button, useDismissOnOutsidePointer, writeClipboard } from '@deepseek-ai/dsh-client-ui-primitives'
+import {
+  enduranceLineOf, isQuotaLine, parseQuotaSection, ringsTitleOf,
+  usageFactsOf, usageJournalPath, userHomeOf, windowModelOf,
+} from './glm-quota.ts'
 import {
   forgetGlmOnboarding, glmOnboardingDone, noteSessionSeen,
   parseHealth, recordGlmOnboardingDone, restOf, statusesOf, statusOf,
@@ -61,7 +69,7 @@ export function installChannel(ctx) {
     const statuses = Array.isArray(parsedStatuses) ? parsedStatuses : null
     const health = reply.ok ? parseHealth(reply.text) : null
     const rest = health === null ? [] : restOf(reply.text)
-    statusRead = { status, statuses, health, rest, at: Date.now() }
+    statusRead = { status, statuses, health, rest, quota: parseQuotaSection(reply.text), at: Date.now() }
     for (const listener of statusListeners) listener()
     // 上手完成的一半（plain-ui 1.3 §6.3）：读到已登录就记下；已开着的那次对话框照旧显示上手块，关上之后恢复原样。
     const anyLogged = statuses !== null ? statuses.some(entry => entry.logged === true) : status !== null && status.logged === true
@@ -69,8 +77,69 @@ export function installChannel(ctx) {
   }
   const clearStatus = () => {
     statusRead = null
+    statusAsked = false
     for (const listener of statusListeners) listener()
   }
+
+  // The quota of the last status read rides on statusRead (parsed by
+  // ui/src/glm-quota.ts); the usage facts of one app run sit beside it,
+  // shared by every pill (goal-2): the usage journal the memory row's
+  // hournessMemory projection points into, mapped onto the shared rate's
+  // facts. The read is whole and bounded by the workspace-files service's
+  // complete-file cap (the facts count only the records inside the window's
+  // period, so older lines cost parsing alone). A read that fails, finds no
+  // projection or no journal leaves the facts empty and the pill at 待数据 —
+  // nothing is reported, the journal is data for people, not a fault.
+  let factsRead = null
+  const factsListeners = new Set()
+  const subscribeFacts = listener => {
+    factsListeners.add(listener)
+    return () => { factsListeners.delete(listener) }
+  }
+  const readFacts = () => factsRead
+  const keepFacts = facts => {
+    factsRead = { facts, at: Date.now() }
+    for (const listener of factsListeners) listener()
+  }
+  let factsLoad = null
+  const loadFacts = sessionId => {
+    if (factsLoad !== null) return factsLoad
+    factsLoad = (async () => {
+      try {
+        const journalOf = () => ctx.sessions.list.getSnapshot().projectionsBySession[sessionId]?.values?.hournessMemory?.userJournal ?? null
+        let userJournal = journalOf()
+        if (typeof userJournal !== 'string' || userJournal === '') {
+          await ctx.sessions.refreshProjections(sessionId).catch(() => {})
+          userJournal = journalOf()
+        }
+        if (typeof userJournal !== 'string' || userJournal === '') return
+        const userHome = userHomeOf(userJournal)
+        if (userHome === undefined) return
+        const path = usageJournalPath(userHome)
+        // Whole file: the service refuses anything past its own complete-file
+        // cap (32 MiB), which is the read's bound — the facts only count the
+        // records inside the window's period, so older lines cost parsing
+        // alone.
+        const read = await ctx.remote.workspaceFiles.readBytes(sessionId, path, {})
+        if (!read.ok) return
+        const text = new window.TextDecoder('utf-8', { ignoreBOM: true }).decode(read.value.data)
+        keepFacts(usageFactsOf(text, false))
+      }
+      catch {
+        // the facts stay 待数据
+      }
+      finally {
+        factsLoad = null
+      }
+    })()
+    return factsLoad
+  }
+
+  // The one automatic /glm-status per app run (plain-ui 1.3 §6.3's first
+  // open, now also the pill's mount, so the rings carry data without a
+  // click): the flag keeps mount and open from double-firing a command card.
+  // 刷新状态 runs regardless, and a logout resets the flag.
+  let statusAsked = false
 
   // The onboarding record, shared by the pill, the hero button and the settings page (§6.3, §6.8).
   let obDone = glmOnboardingDone(window.localStorage) ?? null
@@ -189,6 +258,18 @@ export function installChannel(ctx) {
     '.glmh-ob-text{min-width:0;color:var(--glmh-ink2);overflow-wrap:anywhere}',
     '.glmh-ob-hint{margin-top:6px;color:var(--glmh-ink3)}',
     '.glmh-ob-skip{margin-top:4px}',
+    /* Quota rings on the pill trigger (goal-2, decision-3) and the dialog's big picture */
+    '.glmh-pill svg.glmh-rings{width:16px;height:16px}',
+    '.glmh-quota{margin-top:10px;padding-top:8px;border-top:0.5px solid var(--glmh-border)}',
+    '.glmh-quota-window{display:flex;justify-content:space-between;gap:16px;padding-top:4px}',
+    '.glmh-quota-name{color:var(--glmh-ink)}',
+    '.glmh-quota-name.glmh-quota-low{color:var(--dsw-alias-state-error-primary,#f85149)}',
+    '.glmh-quota-share{flex:none;color:var(--glmh-ink2);font-variant-numeric:tabular-nums}',
+    '.glmh-quota-row{display:flex;gap:16px;padding-top:2px}',
+    '.glmh-quota-k{flex:none;min-width:76px;color:var(--glmh-ink3)}',
+    '.glmh-quota-v{min-width:0;color:var(--glmh-ink2);overflow-wrap:anywhere}',
+    '.glmh-quota-note{padding-top:4px;color:var(--glmh-ink2);overflow-wrap:anywhere}',
+    '.glmh-quota-note.glmh-err{color:var(--dsw-alias-state-error-primary,#f85149)}',
     /* Hero option: the small「GLM · 上手」button at the workspace row's end (plain-ui 1.3 §6.3) */
     '.glmh-hero{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border:none;border-radius:var(--dsw-radius-sm,6px);background:var(--dsw-alias-bg-layer-1,rgba(127,127,127,.08));color:var(--glmh-ink2);font:inherit;font-size:12px;line-height:1;cursor:pointer}',
     '.glmh-hero:hover{background:var(--glmh-hover);color:var(--glmh-ink)}',
@@ -215,6 +296,72 @@ export function installChannel(ctx) {
     return h('svg', { viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true },
       h('circle', { cx: 8, cy: 8, r: 5.5, stroke: 'currentColor', strokeWidth: 1.4 }),
       h('circle', { cx: 8, cy: 8, r: 1.6, fill: 'currentColor' }))
+  }
+
+  /**
+   * The two rings on the pill trigger (decision-3): the outer one is the
+   * five-hour window's remaining share, the inner one the weekly's. The
+   * arc's color is the ring's tier (ringTierOf reads the loop defaults'
+   * quota-low entry, the one table); without a share both rings draw as
+   * muted tracks — 待数据.
+   */
+  const RING_TONE = { ok: 'currentColor', low: 'var(--dsw-alias-state-error-primary,#f85149)' }
+  function QuotaRings(props) {
+    const ring = (radius, ring, key) => {
+      const whole = 2 * Math.PI * radius
+      return [
+        h('circle', { key: `${key}-track`, cx: 8, cy: 8, r: radius, fill: 'none', stroke: 'var(--glmh-border-strong)', strokeWidth: 1.4, opacity: ring.tier === 'unknown' ? 0.7 : 0.5 }),
+        ring.tier === 'unknown' ? null : h('circle', {
+          key: `${key}-arc`, cx: 8, cy: 8, r: radius, fill: 'none',
+          stroke: RING_TONE[ring.tier] ?? 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round',
+          strokeDasharray: `${Math.max(0.015, ring.remaining) * whole} ${whole}`,
+          transform: 'rotate(-90 8 8)',
+        }),
+      ]
+    }
+    return h('svg', { viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true, className: 'glmh-rings' },
+      ...ring(7, props.rings[0], 'outer'), ...ring(4.4, props.rings[1], 'inner'))
+  }
+
+  /**
+   * The dialog's quota big picture (goal-2, step-11): per named window the
+   * share, the reset words, the projection words and the one-line endurance
+   * conclusion (the shared judgment, run in ui/src/glm-quota.ts); the other
+   * windows list one row each, and a section without a reading says its
+   * state in one line. The reply's raw quota lines are filtered out of the
+   * rest (isQuotaLine) — this block replaces them.
+   */
+  function QuotaBlock(props) {
+    const section = props.section
+    if (section === null) return null
+    const state = section.pending ? '正在读取，稍后再看'
+      : section.notLoggedIn ? '未登录 GLM；运行 /glm-login'
+        : section.startPlanOnly ? '体验套餐没有 5 小时与周额度'
+          : section.noReading ? '还没有读数'
+            : section.failure
+    const head = section.readAtText === undefined ? '额度' : `额度（服务端读数${section.level === undefined ? '' : ` · ${section.level}`}，读于 ${section.readAtText}）`
+    const row = (key, label, value, failed) => h('div', { key, className: 'glmh-quota-row' },
+      h('span', { className: 'glmh-quota-k' }, label),
+      h('span', { className: failed === true ? 'glmh-quota-v glmh-err' : 'glmh-quota-v' }, value))
+    const shareOf = window => window.spent ? '已用完' : window.usedPercent === undefined ? '已用比例未知' : `已用 ${Math.round(window.usedPercent)}% · 余量 ${100 - Math.round(window.usedPercent)}%`
+    return h('div', { className: 'glmh-quota' },
+      h('div', { className: 'glmh-health-title' }, head),
+      state !== undefined
+        ? h('div', { className: `glmh-quota-note${section.failure !== undefined ? ' glmh-err' : ''}` }, `额度：${state}`)
+        : props.models.map(model => {
+          const reset = model.window.resetText === undefined ? '这个窗口还没有重置时刻' : `${model.window.resetText} 重置`
+          return h(React.Fragment, { key: model.window.name },
+            h('div', { className: 'glmh-quota-window' },
+              h('span', { className: `glmh-quota-name${model.tier === 'low' ? ' glmh-quota-low' : ''}` }, model.window.label),
+              h('span', { className: 'glmh-quota-share' }, shareOf(model.window))),
+            row(`${model.window.name}-r`, '重置', reset),
+            row(`${model.window.name}-p`, '预估', model.window.projectionWords ?? '—'),
+            row(`${model.window.name}-e`, '结论', enduranceLineOf(model)))
+        }),
+      props.otherWindows.map(window => h('div', { key: `${window.name}-${window.label}`, className: 'glmh-quota-window' },
+        h('span', { className: 'glmh-quota-name' }, window.label),
+        h('span', { className: 'glmh-quota-share' }, shareOf(window)))),
+    )
   }
 
   const STATE_TONES = { 生效: 'ok', 部分生效: 'part', 未生效: 'off' }
@@ -284,6 +431,7 @@ export function installChannel(ctx) {
     const [confirmLogout, setConfirmLogout] = React.useState(false)
     const [compact, setCompact] = React.useState(false)
     const read = React.useSyncExternalStore(subscribeStatus, readStatus)
+    const facts = React.useSyncExternalStore(subscribeFacts, readFacts)
     const anchorRef = React.useRef(null)
     const triggerRef = React.useRef(null)
     const panelRef = React.useRef(null)
@@ -311,6 +459,17 @@ export function installChannel(ctx) {
       observer.observe(target)
       return () => { observer.disconnect() }
     }, [])
+
+    // The one automatic /glm-status of this app run: the pill reads on mount
+    // (the rings carry data without a click) and on the first open, whichever
+    // comes first; the facts follow once, and again whenever 刷新状态 runs.
+    React.useEffect(() => {
+      if (readStatus() === null && !statusAsked) {
+        statusAsked = true
+        run('/glm-status')
+      }
+      if (readFacts() === null) void loadFacts(sessionId)
+    }, [sessionId])
 
     // Escape closes and gives focus back to the trigger; focus moves into the dialog on open.
     useAnchoredDialogFocus(open, setOpen, triggerRef, panelRef)
@@ -340,13 +499,23 @@ export function installChannel(ctx) {
       )
     }
 
-    // The only automatic run: the first open of this app run, while no pill has read the status yet.
+    // The only automatic run left to the open itself: the first open of this
+    // app run while no pill has read the status yet (the mount read may have
+    // been guarded away by a dialog rendered before the session existed).
     React.useEffect(() => {
-      if (open && readStatus() === null) run('/glm-status')
+      if (open && readStatus() === null && !statusAsked) {
+        statusAsked = true
+        run('/glm-status')
+      }
     }, [open])
 
     const toggle = () => {
-      if (!open) setObOpen(obDoneValue === null)
+      if (!open) {
+        setObOpen(obDoneValue === null)
+        // Opening the dialog refreshes stale facts (60 s, the quota read's cache) so the conclusions follow the journal.
+        const factsNow = readFacts()
+        if (factsNow === null || Date.now() - factsNow.at > 60_000) void loadFacts(sessionId)
+      }
       setOpen(!open)
     }
     const skipOb = () => {
@@ -381,7 +550,24 @@ export function installChannel(ctx) {
     const isStatusOutput = output !== null && !output.failed && outputHealth !== null
     const health = outputHealth ?? (read === null ? null : read.health)
     const rest = outputHealth !== null ? outputRest : (read === null ? [] : read.rest)
+    // The quota block replaces the reply's raw quota lines (isQuotaLine); the rest — peak, balance, failover — stays raw.
+    const restLines = rest.filter(line => !isQuotaLine(line))
     const pillText = obDoneValue === null && !compact ? 'GLM · 上手' : 'GLM'
+    // The rings' and the block's model: the shared judgment over the named windows, the others plain (ui/src/glm-quota.ts).
+    const section = read === null ? null : read.quota
+    const models = section === null ? [] : section.windows
+      .filter(window => window.name === 'five-hour' || window.name === 'weekly')
+      .map(window => windowModelOf(window, facts === null ? [] : facts.facts, Date.now()))
+    const otherWindows = section === null ? [] : section.windows
+      .filter(window => window.name !== 'five-hour' && window.name !== 'weekly')
+    const rings = ['five-hour', 'weekly'].map(name => {
+      const model = models.find(candidate => candidate.window.name === name)
+      const used = model === undefined ? undefined : model.window.spent ? 100 : model.window.usedPercent
+      return used === undefined
+        ? { tier: 'unknown', remaining: 0 }
+        : { tier: model.tier, remaining: Math.max(0, Math.min(1, 1 - used / 100)) }
+    })
+    const ringsText = section === null ? '额度：待读取' : ringsTitleOf(section)
 
     const routeRows = () => {
       if (statuses !== null && statuses.length > 1) {
@@ -429,13 +615,14 @@ export function installChannel(ctx) {
       ...detail('凭证', '本机加密存储'),
     ),
     output === null || isStatusOutput ? null : h(OutputLines, { text: output.text, failed: output.failed }),
-    health === null && rest.length === 0 ? null : h(React.Fragment, null,
-      rest.length === 0 ? null : h(OutputLines, { text: rest.join('\n'), failed: false }),
+    h(QuotaBlock, { section, models, otherWindows }),
+    health === null && restLines.length === 0 ? null : h(React.Fragment, null,
+      restLines.length === 0 ? null : h(OutputLines, { text: restLines.join('\n'), failed: false }),
       health === null ? null : h(HealthList, { rows: health })),
     note === null ? null : h('div', { className: 'glmh-note' }, note),
     h('div', { className: 'glmh-actions' },
       h('button', { type: 'button', className: 'glmh-btn glmh-btn-primary', disabled: busy, onClick: () => run('/glm-login') }, '登录'),
-      h('button', { type: 'button', className: 'glmh-btn', disabled: busy, onClick: () => run('/glm-status') }, '刷新状态'),
+      h('button', { type: 'button', className: 'glmh-btn', disabled: busy, onClick: () => { run('/glm-status'); void loadFacts(sessionId) } }, '刷新状态'),
       h('button', {
         type: 'button', className: 'glmh-btn glmh-btn-danger', disabled: busy,
         onClick: () => { if (confirmLogout) { setConfirmLogout(false); run('/glm-logout') } else setConfirmLogout(true) },
@@ -446,10 +633,10 @@ export function installChannel(ctx) {
       h('style', null, CSS),
       h('button', {
         ref: triggerRef, type: 'button', className: 'glmh-pill', 'aria-haspopup': 'dialog', 'aria-expanded': open ? 'true' : 'false',
-        'aria-label': obDoneValue === null ? 'GLM · 上手' : 'GLM',
-        title: obDoneValue === null ? 'GLM · 上手' : 'GLM',
+        'aria-label': `${obDoneValue === null ? 'GLM · 上手，' : 'GLM，'}${ringsText}`,
+        title: `${obDoneValue === null ? 'GLM · 上手\n' : ''}${ringsText}`,
         onClick: toggle,
-      }, h(ChannelIcon), h('span', { className: 'glmh-pill-label' }, pillText)),
+      }, h(QuotaRings, { rings }), h('span', { className: 'glmh-pill-label' }, pillText)),
       open ? createPortal(dialog, document.body) : null,
     )
   }

@@ -10,9 +10,12 @@ import { installChannel } from './channel.js'
 
 /**
  * Client services the channel uses; the nested Remote namespace is declared
- * with its root (docs/DEVELOPMENT.md §5.7).
+ * with its root and its members (docs/DEVELOPMENT.md §5.7). `sessions` reads
+ * the memory row's `hournessMemory` projection — the userJournal pointer the
+ * quota facts hang beside; `remote.workspaceFiles` reads that journal
+ * (ui/src/glm-quota.ts).
  */
-export const inject = ['slots', 'remote', 'remote.commands']
+export const inject = ['slots', 'sessions', 'remote', 'remote.commands', 'remote.workspaceFiles']
 
 export function apply(ctx) {
   return installChannel(ctx)

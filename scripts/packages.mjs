@@ -44,7 +44,7 @@ export const PACKAGES = [
     client: {
       row: 'glm-hourness/glm-ui',
       entry: 'ui/src/glm-client.js',
-      sources: ['ui/src/channel.js', 'ui/src/channel-model.ts', 'ui/src/glm-client.js'],
+      sources: ['ui/src/channel.js', 'ui/src/channel-model.ts', 'ui/src/glm-quota.ts', 'ui/src/glm-client.js'],
     },
   },
   {
