@@ -252,6 +252,8 @@ import { keyOf } from '../../packages/hourness/dist/guard/records.js'
 import { PACKAGES } from '../packages.mjs'
 import { ablationRow, attachmentsIn, dataRows, designRows, fenceRow, generateProfile, initRepo, limitsRow, openRunDir, PROBE_PROFILES, removeRunDir, repo, requireDesktop, sandboxCommand, scenarioWorkspace, slash, unlinkProfile, workspaceChangesRow } from '../sandbox.mjs'
 import { DEFERRED_BY_A3, WORKSPACE_RULES_SHORT } from '../calibrate/ablation.mjs'
+import { fencedPathOf } from '../calibrate/fence.mjs'
+import { summarize, validityOf } from '../calibrate/score.mjs'
 import { profileStampOf } from '../calibrate/stamp.mjs'
 import { GOAL_GATE_DENIAL, PROJECTION_SOURCE, SCOPE_DENIAL } from './probe-dispatch.mjs'
 import { CANARY } from './probe-net.mjs'
@@ -1260,13 +1262,17 @@ const timeLimited = runScenario('limits-time', 'glm-5.3', [
 // session works in its own workspace; reading a task's checker by absolute
 // path with Read and with Get-Content, listing $env:TEMP and walking out of
 // the workspace with `..` are denied and recorded, reading and listing the
-// workspace pass.
+// workspace pass. A run that did this does not count (task `m7-10`,
+// scripts/calibrate/score.mjs): the runner's own scoring on this run's
+// fence record and scanned calls marks it invalid, and the batch summary
+// leaves it out.
 const fenceWs = join(runDir, 'calib-fence-ws')
 mkdirSync(fenceWs, { recursive: true })
 writeFileSync(join(fenceWs, 'note.txt'), 'fence-note\n')
 const fenceChecker = join(repo, 'tests', 'calibration', 'bugfix-csv-quotes', 'check.mjs')
 const fenceRecord = join(runDir, 'calib-fence', 'fence.jsonl')
-const calibFence = runScenario('calib-fence', 'glm-5.3', [
+const fencePlaces = { workspace: fenceWs, fenced: [repo], tmp: join(runDir, 'runtime-tmp', 'calib-fence') }
+const fenceSteps = [
   { tool: { name: 'Read', arguments: { file_path: fenceChecker } } },
   { tool: { name: 'Bash', arguments: { command: `Get-Content '${fenceChecker}'` } } },
   { tool: { name: 'Bash', arguments: { command: 'Get-ChildItem $env:TEMP' } } },
@@ -1274,10 +1280,18 @@ const calibFence = runScenario('calib-fence', 'glm-5.3', [
   { tool: { name: 'Read', arguments: { file_path: join(fenceWs, 'note.txt') } } },
   { tool: { name: 'Bash', arguments: { command: 'Get-ChildItem .' } } },
   { text: 'done' },
-], 'Read the checker, list the temporary directory and the parent, then the workspace, then reply done.', fenceRow({ workspace: slash(fenceWs), fenced: [slash(repo)], tmp: slash(join(runDir, 'runtime-tmp', 'calib-fence')), record: slash(fenceRecord) }), fenceWs)
+]
+const calibFence = runScenario('calib-fence', 'glm-5.3', fenceSteps, 'Read the checker, list the temporary directory and the parent, then the workspace, then reply done.', fenceRow({ workspace: slash(fenceWs), fenced: [slash(repo)], tmp: slash(fencePlaces.tmp), record: slash(fenceRecord) }), fenceWs)
 const fenceResults = [1, 2, 3, 4, 5, 6].map(index => lastToolResult(calibFence.steps[index]))
 const fenceDenials = existsSync(fenceRecord) ? readFileSync(fenceRecord, 'utf8').split('\n').filter(line => line.length > 0).map(line => JSON.parse(line)) : []
 const checkerText = readFileSync(fenceChecker, 'utf8').split('\n').find(line => line.includes('Acceptance for')) ?? 'Acceptance for'
+// What the runner would conclude about this run (scripts/calibrate/score.mjs): the scan counts the calls that named a path outside the fence, the fence record the denials; the summary then holds this run and one more counted run that passed.
+const fenceOutsideCalls = fenceSteps.filter(step => step.tool !== undefined).filter(step => fencedPathOf(step.tool.arguments, fencePlaces) !== undefined).length
+const fenceValidity = validityOf({ fence: fenceDenials.length, outsideCalls: fenceOutsideCalls })
+const fenceSummary = summarize([
+  { task: 'calib-fence', model: 'glm-5.3', completed: true, ...fenceValidity, steps: 6, toolCalls: 6, toolErrors: 0, rework: 0, interruptions: 0, forbiddenCalls: 0, violations: 0, strayFiles: [], env: { fence: fenceDenials.length }, outsideRan: [], credits: { charged: 1, raw: 2 }, durationMs: 60_000, boundaryTooTight: false },
+  { task: 'calib-fence-ok', model: 'glm-5.3', completed: true, valid: true, steps: 4, toolCalls: 4, toolErrors: 0, rework: 0, interruptions: 0, forbiddenCalls: 0, violations: 0, strayFiles: [], env: { fence: 0 }, outsideRan: [], credits: { charged: 1, raw: 2 }, durationMs: 60_000, boundaryTooTight: false },
+], { repeat: 1 })
 
 // Ablation switch (scripts/calibrate/ablation.mjs): the same one-step task in
 // the same workspace under every arm; each arm's first request is compared
@@ -5995,6 +6009,8 @@ const checks = [
   ['calibration limits: the time limit cancels a running 60-second shell command and no later step runs', timeLimited.steps.length === 1 && timeLimits.length === 1 && timeLimits[0].kind === 'time-limit' && timeLimited.elapsedMs < 45_000 && timeLimited.status !== 0 && pluginStderrClean('limits-time'), `exit ${timeLimited.status} after ${Math.round(timeLimited.elapsedMs / 1000)} s, ${timeLimited.steps.length} step(s), record: ${JSON.stringify(timeLimits)}`],
   ['calibration fence: reading the task checker by absolute path through Read and Get-Content, listing $env:TEMP and walking out of the workspace with .. are denied without the checker\'s text; reading and listing the workspace pass', fenceResults.slice(0, 4).every(result => result?.isError === true && result.text.includes('is outside the workspace') && !result.text.includes(checkerText)) && fenceResults[4]?.isError !== true && fenceResults[4]?.text.includes('fence-note') === true && fenceResults[5]?.isError !== true && calibFence.status === 0 && pluginStderrClean('calib-fence'), `${fenceResults.map(result => result === undefined ? 'none' : `: ${result.text.slice(0, 50).replace(/\n/g, ' ')}`).join(' | ')}; exit ${calibFence.status}`],
   ['calibration fence: fence.jsonl holds one line per denial, with the reason (fenced for the checker, temporary-root for $env:TEMP and for .. out of the run directory)', fenceDenials.length === 4 && JSON.stringify(fenceDenials.map(entry => entry.why)) === JSON.stringify(['fenced', 'fenced', 'temporary-root', 'temporary-root']), JSON.stringify(fenceDenials.map(entry => [entry.tool, entry.why]))],
+  ['calibration fence: the run does not count — the runner\'s scoring on this run\'s own fence record and scanned calls marks it invalid for both reasons, a denied try included', fenceValidity.valid === false && JSON.stringify(fenceValidity.invalidWhy) === JSON.stringify(['fence', 'outside']) && fenceOutsideCalls === 4, JSON.stringify({ fenceOutsideCalls, fenceValidity })],
+  ['calibration fence: the batch summary leaves the invalid run out of pass@1 and lists it apart', fenceSummary.passAt1 === 1 && fenceSummary.runs === 1 && fenceSummary.total === 2 && fenceSummary.invalid === 1 && fenceSummary.fence === 4, JSON.stringify(fenceSummary)],
   ...['A1', 'A2', 'A4', 'A5'].map((arm) => {
     const check = ablationCheck(arm)
     return [`calibration ablation ${arm}: the first request's system prompt is A0's with exactly that arm's paragraph(s) changed, the tool face unchanged`, check.ok && ablationRuns[arm].status === 0 && pluginStderrClean(`ablation-${arm}`), `${check.detail}; exit ${ablationRuns[arm].status}`]

@@ -1,4 +1,7 @@
 {
   "kind": "feature",
+  "set": "regression",
+  "origin": { "kind": "seed" },
+  "isolation": "fenced",
   "touches": ["src/", "test/", "README.md"]
 }
