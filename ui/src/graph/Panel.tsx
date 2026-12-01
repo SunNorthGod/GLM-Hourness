@@ -330,7 +330,7 @@ export function GraphPanel({ source, sessions, files, workspace, sessionId }: Gr
                     <div className="glmg-empty">
                       <span className="glmg-empty-title">{snapshot.status === 'missing' ? '这个工作区还没有项目图' : '项目图读不出来'}</span>
                       <span>{snapshot.status === 'missing' ? '项目图记下这个项目要做成什么、接下来做什么、哪些要你回话。有了它，主 Agent 才能接手。' : snapshot.status === 'failed' ? snapshot.message : ''}</span>
-                      {snapshot.status === 'missing' ? <span>在对话里打 /wish：主 Agent 会接管这里，问清要做什么，项目图随之建起来。</span> : null}
+                      {snapshot.status === 'missing' ? <span>在对话里发 /wish：主 Agent 先看一遍这个项目再接手。</span> : null}
                       <div className="glmg-actions">
                         <button type="button" className="glmg-more" onClick={() => { void source.retry() }}>重新读取</button>
                         <button type="button" className="glmg-more" onClick={openGuide}>上手说明 ›</button>

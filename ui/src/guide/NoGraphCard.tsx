@@ -60,7 +60,7 @@ function makeCard(remote: RemoteRoot, sessions: SessionsClient): (props: Session
         {buildGraphButtonShown(wishRegistered)
           ? <WishButtons services={services} enter openGoal={false} size="md" label={WISH_TEXT.buildGraph} />
           : null}
-        <div className="hw-hint">在对话里说 /wish：主 Agent 接管这里，问清要做什么，项目图随之建起来。</div>
+        <div className="hw-hint">在对话里发 /wish：主 Agent 先看一遍这个项目再接手。</div>
       </div>
     )
   }
