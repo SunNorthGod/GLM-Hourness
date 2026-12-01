@@ -4,7 +4,9 @@
  * the dist needs no runtime file reads). The CLI prefix, the stable section
  * (identity with the mid-conversation-system Harness branch, the desktop
  * default) and the two dynamic sections (Dynamic Behavior; Context
- * management) follow the 3.17.1 bundle; the desktop context, environment
+ * management) follow the 3.17.1 bundle, whose texts 4.1.2 keeps unchanged
+ * (the verbatim gate reads reference/zcode-4.1.2/zcode.cjs); the desktop
+ * context, environment
  * and context-prefix texts keep the 3.16.3 form (3.17.1 moved the
  * environment, model and date into meta_user attachments, docs/DESIGN.md
  * §4.8). Do not edit the texts: they are training-distribution artifacts the

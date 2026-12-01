@@ -1,7 +1,8 @@
 /**
- * ZCode 3.17.1 Memory section, the lines the DSH memory section keeps
+ * ZCode Memory section, the lines the DSH memory section keeps
  * (bundle `buildMemoryContent`, `default-index` branch), mirrored from the
- * release bundle (reference/zcode-3.17.1/zcode.cjs). Verbatim mirror file:
+ * release bundle (reference/zcode-4.1.2/zcode.cjs; the text is the 3.17.1
+ * one, unchanged through 4.1.2). Verbatim mirror file:
  * every string chunk below must occur in the reference, which
  * scripts/check-verbatim.mjs enforces. Keep this file free of regex literals
  * and division: the gate's scanner does not parse them.

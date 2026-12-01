@@ -1,10 +1,12 @@
 /**
  * Verbatim wire literals of ZCode that the native channel sends or matches,
- * as 3.17.1 has them. Every string here is a verbatim claim:
+ * as 3.17.1 has them (4.1.2 keeps them unchanged; the gate reads
+ * reference/zcode-4.1.2/zcode.cjs). Every string here is a verbatim claim:
  * scripts/check-verbatim.mjs (MIRROR_FILES) requires each one of 13
  * characters or more to occur in the ZCode reference. Offsets are characters
- * in the pristine 3.16.3 CLI bundle, whose literals 3.17.1 keeps unchanged
- * (docs/FACTS.md §1); a literal new in 3.17.1 names its 3.17.1 symbol. Keep
+ * in the pristine 3.16.3 CLI bundle, whose literals later releases keep
+ * unchanged (docs/FACTS.md §1); a literal introduced later names the bundle
+ * that introduced it. Keep
  * this file to plain string constants: the scanner does not parse regex
  * literals or division.
  */

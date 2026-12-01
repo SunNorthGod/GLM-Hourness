@@ -115,10 +115,10 @@ test('an analysis-only reply lands no text, so compaction-basic fails loud', asy
 
 const EXPORT_PATH = 'C:\\work\\app\\.llm\\transcripts\\S1.txt'
 
-test('the transcript sentence is the 3.17.1 Bxt transcriptPath text, byte for byte, with the path at its end', () => {
-  const bundle = readFileSync(join(referenceDir(), 'zcode-3.17.1', 'zcode.cjs'), 'utf8')
+test('the transcript sentence is the 4.1.2 DPt transcriptPath text, byte for byte, with the path at its end', () => {
+  const bundle = readFileSync(join(referenceDir(), 'zcode-4.1.2', 'zcode.cjs'), 'utf8')
   const match = /return t\.transcriptPath&&\(n\+=`([^`]*)\$\{t\.transcriptPath\}`\)/.exec(bundle)
-  assert.ok(match !== null, 'the Bxt transcriptPath branch is in the reference bundle')
+  assert.ok(match !== null, 'the DPt transcriptPath branch is in the reference bundle')
   assert.equal(transcriptNote(EXPORT_PATH), `${match[1]}${EXPORT_PATH}`)
   assert.ok(transcriptNote(EXPORT_PATH).startsWith('\n\nIf you need specific details from before compaction'))
 })

@@ -1,6 +1,8 @@
 /**
- * ZCode 3.17.1 verbatim prompt texts, from the release bundle copy
- * reference/zcode-3.17.1/zcode.cjs (MD5 331AB13D0CB2E9504EA25420FF9AE663).
+ * ZCode 4.1.2 verbatim prompt texts, from the release bundle copy
+ * reference/zcode-4.1.2/zcode.cjs (MD5 BB2138D2D0B5806A5A96FE6A4B4DD47B; the
+ * texts are the 3.17.1 ones, unchanged through 4.1.2 — the baseline pin's
+ * story in docs/reference/zcode-verbatim.md).
  * Source of truth: docs/reference/zcode-verbatim.md — edit both together.
  * The Harness block is a mirror file of its own (zcode-harness-text.ts).
  *

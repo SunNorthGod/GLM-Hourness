@@ -1,11 +1,12 @@
 /**
- * ZCode 3.17.1 tool texts (Read, Write, Edit, Glob, Grep, TodoWrite, Bash),
+ * ZCode 4.1.2 tool texts (Read, Write, Edit, Glob, Grep, TodoWrite, Bash),
  * input schemas and result texts, mirrored from the release bundle
- * (reference/zcode-3.17.1/zcode.cjs). Bundle names in the comments are the
- * 3.16.3 ones where the text did not change between the two releases.
- * Verbatim mirror file: every string and template-literal chunk below must
- * occur in the reference, which scripts/check-verbatim.mjs enforces chunk by
- * chunk. Keep this file free of
+ * (reference/zcode-4.1.2/zcode.cjs; the baseline since the 4.1.2 re-pin,
+ * docs/reference/zcode-verbatim.md). Bundle names in the comments are the
+ * 3.16.3 ones where the text did not change since; a text 4.1.2 rewrote
+ * names the 4.1.2 symbol. Verbatim mirror file: every string and
+ * template-literal chunk below must occur in the reference, which
+ * scripts/check-verbatim.mjs enforces chunk by chunk. Keep this file free of
  * regex literals and division: the gate's scanner does not parse them. Logic
  * and localized compositions live in read-alias.ts, search-alias.ts and
  * aliases.ts (docs/DESIGN.md §5.4).
@@ -133,9 +134,14 @@ export const READ_BINARY_EXTENSIONS: readonly string[] = [
   '.jar', '.o', '.pyc', '.rar', '.so', '.tar', '.tgz', '.wasm', '.zip',
 ]
 
-/** Read's refusal for a binary extension (validateReadPathSemantics). */
+/**
+ * Read's refusal for a binary extension (4.1.2 `hyn`, errorCode BINARY_FILE;
+ * the 4.1.2 wording — it holds here: the alias throws it before the native
+ * read, and the shell can read binary formats, the skill clause being
+ * conditional).
+ */
 export function readBinaryFileMessage(extension: string): string {
-  return `This tool cannot read binary files. The file appears to be a binary ${extension} file. Please use appropriate tools for binary file analysis.`
+  return `This tool cannot read binary files. The file appears to be a binary ${extension} file. Use a skill for this file type if one is available, or a shell command or script that can read the format.`
 }
 
 /** Read result warning envelope (bundle `Lwn`, formatReadToolResultWarning). */
@@ -350,16 +356,43 @@ const BASH_AVOID_COMMANDS = '`find`, `grep`, `cat`, `head`, `tail`, `sed`, `awk`
 /** Bash description line naming the shell. */
 export const BASH_SHELL_LINE = 'Executes a bash command and returns its output.'
 
-/** Bash description line about the working directory and shell state. */
-export const BASH_WORKDIR_LINE = "- Working directory persists between calls, but prefer absolute paths \u2014 `cd` in a compound command can trigger a permission prompt. Shell state (env vars, functions) does not persist; the shell is initialized from the user's profile."
+/**
+ * Bash description line about the working directory and shell state (4.1.2
+ * `Rjn`; the 4.1.2 wording — the mirror claim is about ZCode, where `cd`
+ * carries within the main session. DSH runs every call as a fresh process,
+ * so the emission rewrites the line, aliases.ts BASH_LOCALIZED_LINES).
+ */
+export const BASH_WORKDIR_LINE = "- `cd` carries to the next call only in the main session, if the command succeeds and ends inside the working directories. Outside them the shell returns to the start folder; otherwise it stays where it was. Prefer absolute paths \u2014 `cd` in a compound command can trigger a permission prompt. Shell state (env vars, functions) does not persist; the shell is initialized from the user's profile."
 
-/** Bash description line about background commands. */
-export const BASH_BACKGROUND_LINE = '- `run_in_background` runs the command detached: it keeps running across turns and re-invokes you when it exits. No `&` needed.'
+/** The foreground-sleep threshold the 4.1.2 bundle interpolates (4.1.2 `xLn`). */
+const BASH_FOREGROUND_SLEEP_LIMIT_SECONDS = 25
+
+/**
+ * Bash description line about background commands (4.1.2 `Rjn`, with the
+ * bundle's interpolation point kept: the threshold is 25). The foreground-
+ * sleep clause is a ZCode 4.1.2 runtime policy (validateBashForegroundSleep)
+ * DSH does not have — the pwsh executor knows no sleep rule — so the
+ * emission stops after the notification sentence (BASH_BACKGROUND_LINE_DSH,
+ * applied by aliases.ts BASH_LOCALIZED_LINES).
+ */
+export const BASH_BACKGROUND_LINE = `- \`run_in_background\` runs the command detached: it keeps running across turns and re-invokes you when it exits. No \`&\` needed. You will be notified when it exits \u2014 do not poll its output file while waiting. Foreground \`sleep\` of ${BASH_FOREGROUND_SLEEP_LIMIT_SECONDS} seconds or more is blocked; to wait on a condition, run an until-loop with \`run_in_background\`.`
+
+/**
+ * The DSH-true prefix of the background line: everything through the
+ * notification sentence. It holds on DSH — a background pwsh job keeps
+ * running across turns and its settlement is delivered to the owner
+ * (dsh-tool-jobs completion delivery: injected into the next step of a busy
+ * owner, opening a turn on an idle one under the default wakeup delivery).
+ * Template-literal form with escaped backticks, as the reference holds this
+ * text (4.1.2 moved it from a plain string into a template), so the gate
+ * compares the same bytes.
+ */
+export const BASH_BACKGROUND_LINE_DSH = `- \`run_in_background\` runs the command detached: it keeps running across turns and re-invokes you when it exits. No \`&\` needed. You will be notified when it exits \u2014 do not poll its output file while waiting.`
 
 /** Bash description line about where command output shows. */
 export const BASH_COMMAND_OUTPUT_LINE = '- Command output is displayed to you, not reliably to the user.'
 
-/** Bash description lines (createBashProviderDescription, 3.17.1 bundle `EAn`, with the default timeout policy and embedded search off). */
+/** Bash description lines (createBashProviderDescription, 4.1.2 bundle `Rjn`, with the default timeout policy and embedded search off). */
 export const BASH_DESCRIPTION_LINES: readonly string[] = [
   BASH_SHELL_LINE,
   '',

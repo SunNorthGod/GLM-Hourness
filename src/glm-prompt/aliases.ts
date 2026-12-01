@@ -17,6 +17,7 @@ import { buildReadAlias, READ_IMAGE_NATIVE, READ_NATIVE } from './read-alias.ts'
 import { globResultText, GREP_DESCRIPTION, GREP_SCHEMA, grepNativeCalls, grepResultText, runGrep } from './search-alias.ts'
 import {
   BASH_BACKGROUND_LINE,
+  BASH_BACKGROUND_LINE_DSH,
   BASH_COMMAND_OUTPUT_LINE,
   BASH_DESCRIPTION_LINES,
   BASH_INPUT_SCHEMA,
@@ -121,18 +122,22 @@ const resultPath = (args: JsonRecord, value: JsonRecord): string | undefined =>
  * rewrites: the shell is PowerShell, and every call runs
  * `pwsh -NoProfile` as a fresh process in the session working directory
  * (dsh-tool-pwsh, dsh-pwsh-local), so neither `cd` nor the user's profile
- * carries over.
+ * carries over. The background line keeps only its DSH-true prefix: the
+ * executor has no foreground-sleep policy (the 4.1.2 clause describes the
+ * ZCode runtime rule validateBashForegroundSleep), while the notification
+ * sentence holds — dsh-tool-jobs delivers a job's settlement to its owner.
  */
 const BASH_LOCALIZED_LINES: ReadonlyMap<string, string> = new Map([
   [BASH_SHELL_LINE, 'Executes a PowerShell command and returns its output.'],
   [BASH_WORKDIR_LINE, "- Working directory does not persist between calls: each call starts a fresh process in the session working directory, so prefer absolute paths. Shell state (env vars, functions) does not persist; the shell starts without the user's profile."],
+  [BASH_BACKGROUND_LINE, BASH_BACKGROUND_LINE_DSH],
 ])
 
 /**
  * The Bash description GLM sees over pwsh; the background line only when
- * the native offers background runs. The 3.17.1 line saying command output
- * reaches the model, not reliably the user, is left out: the DSH Web GUI
- * shows every tool result to the user (docs/DESIGN.md §5.4).
+ * the native offers background runs. The line saying command output reaches
+ * the model, not reliably the user, is left out: the DSH Web GUI shows every
+ * tool result to the user (docs/DESIGN.md §5.4).
  */
 export function bashDescription(background: boolean): string {
   return BASH_DESCRIPTION_LINES
