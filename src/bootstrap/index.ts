@@ -312,7 +312,8 @@ export function apply(ctx: BootstrapContext, config: BootstrapConfig = {}): () =
   }, {
     removals: (sessionId) => {
       const live = liveSessionOf<AgentLike>(ctx, sessionId)
-      if (live?.session === undefined || live.session.header.origin === 'subagent') return NO_REMOVALS
+      // A delegated child is never the main agent of a project with an open takeover (design 0.6 §1.4; isMainAgentFor judges origin subagent not main), so its face loses the review tool like any session that is not the main agent; a session the host does not have counts as no removal.
+      if (live?.session === undefined) return NO_REMOVALS
       if (!isMainAgent(ctx, live)) return REVIEW_REMOVALS
       return runtime.faceKeeps(sessionId) === true ? NO_REMOVALS : REVIEW_REMOVALS
     },
