@@ -12,6 +12,9 @@ dist/
 !.agents/tasks/**/
 !.agents/tasks/**/*.md
 !.agents/tasks/**/*.svg
+# lessons-seed.json 是 tests/lessons-seed.spec.ts 的固定夹具（21 条种子经验，
+# 从设计 §4.8 一次性写成后冻结）：入库让新检出与新工作树直接可用，不再从主检出复制。
+!.agents/tasks/m5/lessons-seed.json
 # docs-at-hand 的视频字幕逐字稿（source-transcript.md）：按 HANDOFF §10 的定案不入库，
 # 只留主检出的工作副本；例外放在上面的白名单之后才能把它重新挡住。
 .agents/tasks/docs-at-hand/source-transcript.md
