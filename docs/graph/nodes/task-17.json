@@ -2,7 +2,7 @@
   "id": "task-17",
   "type": "task",
   "title": "审查：练习题只查有没有改坏",
-  "status": "doing",
+  "status": "done",
   "parent": "m7-10",
   "kind": "review",
   "acceptance": [
@@ -12,6 +12,12 @@
     {
       "type": "source",
       "to": "m7-10"
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "commit",
+      "ref": "0497210f800fa362e7603c4e1ce2a4ee84a7ed74"
     }
   ],
   "history": [
@@ -47,6 +53,21 @@
       "actor": "harness",
       "op": "comment",
       "text": "第 1 轮：挡路 1，不挡路 5 · 全审 · hz-task-17-a1-1lxg68 · 停下"
+    },
+    {
+      "at": "2026-12-01T19:24:51.113Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "第 2 轮复审结论 APPROVED WITH NOTES：六条全部修在根上、无挡路发现；三条不挡（HANDOFF spec 数已随合并批改成 250；地板以合并批重跑为准；门禁所测树与推送尖只差进度文件措辞）。报告提交 0497210f",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "from": "doing",
+      "to": "done",
+      "evidence": [
+        {
+          "kind": "commit",
+          "ref": "0497210f800fa362e7603c4e1ce2a4ee84a7ed74"
+        }
+      ]
     }
   ]
 }

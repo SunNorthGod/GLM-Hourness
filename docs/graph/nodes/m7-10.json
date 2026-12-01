@@ -3,7 +3,7 @@
   "type": "task",
   "title": "练习题只查有没有改坏",
   "why": "练习题只用来查改动有没有把系统改坏，偷看答案的那一次不算数",
-  "status": "doing",
+  "status": "done",
   "parent": "m7",
   "kind": "implement",
   "tier": "standard",
@@ -29,6 +29,12 @@
     {
       "type": "source",
       "to": "risk-calib-read"
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "commit",
+      "ref": "0497210f800fa362e7603c4e1ce2a4ee84a7ed74"
     }
   ],
   "history": [
@@ -244,6 +250,27 @@
       "actor": "llm",
       "op": "comment",
       "text": "2026-12-02 修复轮开工（ZCode 侧车道，分支 hz/m7-10，工作树 .worktrees/hz-m7-10）：按 task-17 第 1 轮审查的六条全修——挡路的 env.desktop 版本字段，加 pass^K 分母、收尾行计数、文档过期（bounds / arm 位置、HANDOFF 标定题数、§10.5.3 的「候选标定题」标签没有写入方也没有读取方）、两道回归题的基线、tests/glm-metrics.spec.ts 的并发竞态。修完派独立复审，过了再合入。"
+    },
+    {
+      "at": "2026-12-01T19:24:51.910Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "修复轮（task-17 六条）独立复审 APPROVED WITH NOTES（.agents/tasks/m7/review-m7-10-round2.md，提交 0497210f），合并 56f94729 进 main；车道门禁三道 exit 0（4130 过），全量探针 637/637（分支基点 2d2aae41）；标定真跑按 M7 设计 §12 的时机另排",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "from": "doing",
+      "to": "done",
+      "evidence": [
+        {
+          "kind": "commit",
+          "ref": "0497210f800fa362e7603c4e1ce2a4ee84a7ed74"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-01T19:24:52.407Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "修复轮 2026-12-02：分支 hz/m7-10（b38dbdfc 本体 + 41ff928f 修复）按 question-50 的推荐项修完 task-17 六条；独立复审（.agents/tasks/m7/review-m7-10-round2.md）APPROVED WITH NOTES，无挡路发现——env.desktop 改读 exe 的 FileVersion（本机只读核对 0.2.2-rc.5，ProductVersion 对每个 rc 都是 0.2.2.0）；pass^K 分母只收满 k 次的格、不足的单列 passK.short；收尾 N/M 与汇总共用 countedRunsOf；文档改到现状；两题基线补记；glm-metrics 竞态核出只有测试的次序假设错了、产品侧无竞态。合并 56f94729。标定真跑（真实请求、消耗积分）未做，按设计 §12 的时机另排。"
     }
   ]
 }
