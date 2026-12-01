@@ -54,13 +54,14 @@ test('adapter model catalog satisfies the DSH contract at runtime', async () => 
   assert.deepEqual(target, { width: 640, height: 480, maxBytes: 3_932_160 })
 })
 
-test('input modalities and model catalogs expose GLM-5.3 and GLM-5.3-Flash on both routes', async () => {
+test('input modalities and model catalogs expose GLM-5.4, GLM-5.3 and GLM-5.3-Flash on both routes', async () => {
   const { fs } = memoryStore()
   const adapter = new ZcodeAdapter({ home: 'C:/ws/.llm', journal: memoryJournal(), fetchImpl: makeUpstream(), storeFs: fs })
   const listed = Object.fromEntries((await adapter.listModels('glm-zcode')).map(model => [model.id, model.inputModalities]))
-  assert.deepEqual(listed, { 'glm-5.3': ['text'], 'glm-5.3-flash': ['text', 'image'] })
+  assert.deepEqual(listed, { 'glm-5.4': ['text', 'image'], 'glm-5.3': ['text'], 'glm-5.3-flash': ['text', 'image'] })
   const startListed = Object.fromEntries((await adapter.listModels('glm-start-plan')).map(model => [model.id, model.inputModalities]))
-  assert.deepEqual(startListed, { 'glm-5.3': ['text'], 'glm-5.3-flash': ['text', 'image'] })
+  assert.deepEqual(startListed, { 'glm-5.4': ['text', 'image'], 'glm-5.3': ['text'], 'glm-5.3-flash': ['text', 'image'] })
+  assert.deepEqual((await adapter.resolveModel('glm-zcode', 'glm-5.4')).inputModalities, ['text', 'image'])
   assert.deepEqual((await adapter.resolveModel('glm-zcode', 'glm-5.3')).inputModalities, ['text'])
   assert.deepEqual((await adapter.resolveModel('glm-zcode', 'glm-5.3-flash')).inputModalities, ['text', 'image'])
   assert.equal((await adapter.resolveModel('glm-start-plan', 'glm-5.3')).context?.contextWindow, 512_000)
@@ -654,6 +655,15 @@ test('coding-plan body: the official model casing, the 3.16.3 key order, thinkin
   assert.deepEqual((await bodyOf({ reasoningEffort: 'low' })).output_config, { effort: 'low' })
   assert.deepEqual((await bodyOf({})).output_config, { effort: 'high' }) // DSH default
   assert.deepEqual((await bodyOf({ reasoningEffort: 'medium' })).output_config, { effort: 'high' }) // outside the catalog levels
+  // GLM-5.4 rides the same rule: the official casing, thinking enabled and
+  // the effort in output_config (the official parameter names of the 5.4
+  // model page; the upstream 4.1.2 catalog has no 5.4 rule, the channel
+  // carries its own).
+  const step54 = await bodyOf({ model: 'glm-5.4', tools, reasoningEffort: 'max' })
+  assert.equal(step54.model, 'GLM-5.4')
+  assert.deepEqual(step54.thinking, { type: 'enabled' })
+  assert.deepEqual(step54.output_config, { effort: 'max' })
+  assert.deepEqual((await bodyOf({ model: 'glm-5.4', purpose: 'session-title', reasoningEffort: 'max' })).output_config, { effort: 'low' })
   // The session title uses the catalog's first level (3.16.3 auxiliaryModelOptions).
   assert.deepEqual((await bodyOf({ purpose: 'session-title', reasoningEffort: 'max' })).output_config, { effort: 'low' })
   // A model outside the catalog keeps the DSH values and gets no option map.
@@ -729,6 +739,10 @@ test('coding-plan max_tokens follows the 3.16.3 rules, not the DSH value: steps 
   assert.equal((await bodyOf({ maxTokens: 32_000 })).max_tokens, 128_000)
   assert.equal((await bodyOf({ maxTokens: 32_000, purpose: 'compaction' })).max_tokens, 20_000)
   assert.equal((await bodyOf({ maxTokens: 32_000, purpose: 'session-title' })).max_tokens, 5_000)
+  // GLM-5.4 rides the same caps (the official 128K output maximum, the same rule table).
+  assert.equal((await bodyOf({ model: 'glm-5.4', maxTokens: 32_000 })).max_tokens, 128_000)
+  assert.equal((await bodyOf({ model: 'glm-5.4', maxTokens: 32_000, purpose: 'compaction' })).max_tokens, 20_000)
+  assert.equal((await bodyOf({ model: 'glm-5.4', maxTokens: 32_000, purpose: 'session-title' })).max_tokens, 5_000)
   // The step's window is the declared 512000 by default (DESIGN.md §4.6): 512000 − estimate − 1000.
   assert.equal((await bodyOf({ messages: historyUsing(505_000) })).max_tokens, 512_000 - 505_001 - 1_000)
   // Past the declared window there is no room: the baseline, as 3.16.3 `aUo` does.
@@ -752,6 +766,7 @@ test('the context window declared to DSH: 512000 by default, else the configured
   const declared = async (contextWindow?: number, model = 'glm-5.3'): Promise<number | undefined> => (await new ZcodeAdapter({ home: 'C:/ws/.llm', journal: memoryJournal(), fetchImpl: makeUpstream(), storeFs: fs, ...(contextWindow === undefined ? {} : { contextWindow }) }).resolveModel('glm-zcode', model)).context?.contextWindow
   assert.equal(await declared(), 512_000)
   assert.equal(await declared(undefined, 'glm-5.3-flash'), 512_000)
+  assert.equal(await declared(undefined, 'glm-5.4'), 512_000)
   assert.equal(await declared(600_000), 600_000)
   assert.equal(await declared(600_000, 'glm-next'), 600_000)
 })

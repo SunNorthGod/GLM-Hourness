@@ -22,8 +22,17 @@ interface CreditRate {
   readonly output: number
 }
 
-/** Coefficients by model id (FACTS.md §2.4; the Flash rate includes its vision MCP). */
+/**
+ * Coefficients by model id (FACTS.md §2.4; the Flash rate includes its
+ * vision MCP). GLM-5.4: the official Coding Plan overview coefficient
+ * table (docs.bigmodel.cn, 2026-11-24). Two campaign facts stay out of
+ * these constants and live in FACTS.md §2.4: GLM-5.3-Flash is settled at
+ * half its recorded rate during the limited-time campaign (2026-11-24 to
+ * 2026-12-24), and GLM-5.4 raises the usable quota of weekly-capped users
+ * to 1.5 times GLM-5.3's with no official formula.
+ */
 export const CREDIT_RATES: ReadonlyMap<string, CreditRate> = new Map([
+  ['glm-5.4', { input: 4.6, cached: 1.1, output: 16 }],
   ['glm-5.3', { input: 6.9, cached: 1.7, output: 24 }],
   ['glm-5.3-flash', { input: 2.3, cached: 0.56, output: 8 }],
 ])

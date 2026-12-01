@@ -45,7 +45,7 @@ export function installChannel(ctx) {
   /** The model picker's peer route names for this channel. */
   const ROUTE_CODING = 'GLM · 个人套餐（Coding Plan）'
   const ROUTE_START = 'GLM · 免费套餐（Start Plan）'
-  const MODELS_TEXT = 'GLM-5.3 · GLM-5.3-Flash'
+  const MODELS_TEXT = 'GLM-5.4 · GLM-5.3 · GLM-5.3-Flash'
   const PLAN_LABELS = {
     'coding-plan': '个人套餐（Coding Plan）',
     'start-plan': '免费套餐（Start Plan）',
@@ -735,7 +735,7 @@ export function installChannel(ctx) {
       h('h2', { className: 'glmh-title' }, 'GLM-Hourness 通道'),
       h('p', { className: 'glmh-desc' }, `原生 ZCode 客户端通道，提供两条平级路由：「${ROUTE_CODING}」（项目令牌鉴权）与「${ROUTE_START}」（JWT 鉴权）。登录凭证加密保存在本机。`),
       h('div', { className: 'glmh-card' },
-        row('路由与模型', [`${ROUTE_CODING}（GLM-5.3、GLM-5.3-Flash）`], [`${ROUTE_START}（GLM-5.3、GLM-5.3-Flash，优先走 Start Plan，不可用时自动回退至 Coding Plan）`]),
+        row('路由与模型', [`${ROUTE_CODING}（GLM-5.4、GLM-5.3、GLM-5.3-Flash）`], [`${ROUTE_START}（GLM-5.4、GLM-5.3、GLM-5.3-Flash，优先走 Start Plan，不可用时自动回退至 Coding Plan）`]),
         row('凭证存放', [defaultCredPath, true], ['设置了 DSH_HOME 时位于 $DSH_HOME/glm-hourness/credentials.json。']),
         row('登录有效期', ['coding-plan 的项目令牌按 ZCode 方式自动续期；OAuth 登录或 start-plan 的 JWT 失效后均需重新 /glm-login。']),
       ),
@@ -755,7 +755,7 @@ export function installChannel(ctx) {
         h('p', { className: 'glmh-desc' }, '「GLM · 上手」的说明看过一次就不再自动出现；要再看一遍，点这里，输入框下方的按钮与开场画面的小按钮会重新出现。'),
         h(Button, { variant: 'outline', size: 'sm', onClick: () => { forgetOb() } }, '重新看上手说明'),
       ),
-      h('p', { className: 'glmh-desc' }, `模型选择：在会话的模型选择器里选「${ROUTE_START}」（默认优先，自动回退）或「${ROUTE_CODING}」下的 GLM-5.3、GLM-5.3-Flash。`),
+      h('p', { className: 'glmh-desc' }, `模型选择：在会话的模型选择器里选「${ROUTE_START}」（默认优先，自动回退）或「${ROUTE_CODING}」下的 GLM-5.4、GLM-5.3、GLM-5.3-Flash。`),
     )
   }
 

@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | ZCode | 3.17.1 | 用户定案 2026-10-30（项目图 `d-zcode-3171`：「你就彻底都换成新版zcode，工程环境声明那个照旧」；此前为 3.16.3，定案 2026-10-27）；本机安装版 2026-10-29 自动更新到 3.17.1（卸载注册表）〔实读〕 |
 | DSH | Desktop 0.2.2-rc.1，profile `desktop` | 官方类型 `@deepseek-ai/dsh-llm@0.2.2-rc.1` 等作为 devDependency，运行时导出 `reference/dsh-desktop-0.2.2-rc.1/` |
-| 模型 | GLM-5.3、GLM-5.3-Flash | 通道目录 |
+| 模型 | GLM-5.4、GLM-5.3、GLM-5.3-Flash | 通道目录 |
 
 逐字文本只认 3.17.1 pristine 副本 `reference/zcode-3.17.1/zcode.cjs`（MD5 `331AB13D0CB2E9504EA25420FF9AE663`），逐字门禁只读它（§5.9）。本机 ZCode 安装版随自动更新变化，用户也打过补丁（用户确认 2026-10-27），只能作为机制参考；ZCode 官方源码 `reference/ZCode`（`package.json` 版本 3.16.2，2026-10-20 同步）只作可读参考，它仍含 3.17.1 已删掉的 3.16.3 文本；3.16.3 pristine 副本 `reference/zcode-3.16.3/zcode.cjs` 只作对照。基线从 3.16.3 换到 3.17.1 时逐段比对过（不入库的 `.agents/tasks/zcode-3171/diff.md`，项目图 `zcode-3171-follow`）：身份头、签名、端点路由、设备号、AI SDK 段、请求体与 `max_tokens` 的代码两版逐字节一致；变了的是版本号、系统提示词各节、Read 与 Bash 的几段文本、工具检索增删公告、todo 提醒的计轮、compact 提示词一句，以及归因头新增的会话特征与项目令牌的失败码，逐项见 §4、§5。
 
@@ -332,7 +332,7 @@ UI 包的行运行在客户端，不在表内。
 
 GLM 按钮〔2026-10-29，`m8-ui-audit` F-02、F-03、F-18、F-34〕：每次执行命令都会在接收会话里记一条命令流、显示一张命令卡片，所以按钮只在点击时执行命令；唯一的例外是本次启动后第一次打开对话框、任何一个按钮都还没读过状态时读一次。读到的状态在所有输入框的按钮之间共用，并写明读取时间（「读取于 HH:MM」）。登录后不再每 5 秒轮询（原先最多 12 次，且只轮询 60 秒，而授权链接 5 分钟有效），对话框提示「授权完成后点「刷新状态」」。状态读不出时写「未知」与原因（glm-login 行没有加载、查询失败、返回内容读不懂）；凭证不完整时写出原因；浏览器授权失败或链接过期后，下一次读到的状态多一行「上次登录错误」，红色，写引擎给的错误；回复里既不是字段、也不是健康表的行（例如读不懂的凭证行）显示在健康列表上方，不丢〔`m8-ui-audit` R-01〕；套餐在读到之前写「—」；「登出」要在 4 秒内再点一次「再点一次确认登出」。对话框经 portal 挂到页面根上，用 ui-primitives 的 `useAnchoredPosition` 按实测宽高放在按钮上方并夹在视口内，外部按下用 `useDismissOnOutsidePointer` 关闭（与 DSH 自己的统计对话框相同）；打开时焦点进对话框，Esc 关闭并把焦点还给按钮。按钮文字「GLM」不再被挤成「G」。
 
-设置页〔2026-10-29，`m8-ui-audit` F-33、V-03、F-05〕：导航与标题用插件管理器里的名字 GLM-Hourness；字号随 DSH 的设置页（标题 18px/600，条目名 14/20，说明 12/18），值在条目名下方左对齐，只有路径用等宽字体；登录与状态指向输入框下方的 GLM 按钮，命令列在后面；复制按钮用 ui-primitives 的 `Button` 与 `writeClipboard`，复制失败时写出来；模型选择按选择器里的叫法写「GLM（ZCode 原生通道）」下的 GLM-5.3 或 GLM-5.3-Flash（与 `zcode.ts` 的组名同一个字符串）。设置页没有会话，命令要在会话里执行，所以设置页不显示实时状态。设置导航的图标由设置壳按分区 id 选（`dsh-client-ui-settings-general` 的 `navIcon`），第三方分区带不了自己的图标。
+设置页〔2026-10-29，`m8-ui-audit` F-33、V-03、F-05〕：导航与标题用插件管理器里的名字 GLM-Hourness；字号随 DSH 的设置页（标题 18px/600，条目名 14/20，说明 12/18），值在条目名下方左对齐，只有路径用等宽字体；登录与状态指向输入框下方的 GLM 按钮，命令列在后面；复制按钮用 ui-primitives 的 `Button` 与 `writeClipboard`，复制失败时写出来；模型选择按选择器里的叫法写「GLM（ZCode 原生通道）」下的 GLM-5.4、GLM-5.3 或 GLM-5.3-Flash（与 `zcode.ts` 的组名同一个字符串）。设置页没有会话，命令要在会话里执行，所以设置页不显示实时状态。设置导航的图标由设置壳按分区 id 选（`dsh-client-ui-settings-general` 的 `navIcon`），第三方分区带不了自己的图标。
 
 验证：L2 覆盖每行的上报与 `/glm-status` 的输出（`tests/health.spec.ts`；通道请求的三种结果在 `tests/glm-zcode.spec.ts`）；同一文件把真实处理函数的输出（未登录、登录不完整、已登录、后台轮询失败后的上次登录错误）交给 GLM 按钮的解析函数，断言字段、各行与剩下的行。L3 探针在 GLM、非 GLM、压缩三个场景的最后一步调用本包真实的 `/glm-status` 处理函数，检查表列出全部宿主行（`HEALTH_ROWS`，现为 20 个宿主行——4 个 GLM 宿主行 + 16 个编排宿主行；加 `glm-ui`、`ui` 2 个客户端行合计 22 行；2026-10-29 初版探针输出「11 row(s)」，后续随各行合入依次扩充，2026-11-20 workflow 行退役后为 20 个宿主行）、各行状态与原因符合路由，并确认表的内容没有进入任何模型请求。探针里 `glm-llm` 与 `operate` 显示未加载：bundle 默认禁用这两行，探针用的是脚本化 provider。
 
@@ -463,7 +463,7 @@ start-plan 只做了离线验证：3.16.3 对 start-plan 不签名（`FACTS.md`�
 - 状态：coding-plan 端到端真网成功；start-plan 免费余额与双路由切换经离线全量单测与 2026-11-21 隔离 DSH 0.2.2-rc.5 的全链路实测（余额读取与并发/超额故障转移，`HANDOFF.md` §11）。
 - coding-plan 请求体〔已实现 2026-10-28，m1-parity 第 6 项，`src/glm-llm/anthropic.ts` `WireShape`〕：按 3.16.3 内 AI SDK 的 `getArgs`（@3599845，体字面量在 @3603239）与选项映射 fetch（`TQr` @3836714）组体：
   - 键序：`model, max_tokens, [temperature], metadata, system, messages, tools, tool_choice, stream`，未定义的字段不出现（`JSON.stringify` 丢掉 `undefined`），再由选项映射按 `mergeObject`（`Zpr` @547735：在副本上逐键赋值，对象递归合并，`null` 删除，新键排在最后）追加 `thinking`、`output_config`。
-  - `model`：官方大小写（`normalizeOfficialGlmModelId` `GZt` @526265，官方 id 表 `Cpr` @526343），`glm-5.3` 发 `GLM-5.3`、`glm-5.3-flash` 发 `GLM-5.3-Flash`。DSH 侧的模型 id 与回放信封里的 `model` 仍是小写。
+  - `model`：官方大小写（`normalizeOfficialGlmModelId` `GZt` @526265，官方 id 表 `Cpr` @526343；ZCode 4.1.2 的同表加 `GLM-5.4` 在表首，`FACTS.md` §1），`glm-5.3` 发 `GLM-5.3`、`glm-5.3-flash` 发 `GLM-5.3-Flash`、`glm-5.4` 发 `GLM-5.4`。DSH 侧的模型 id 与回放信封里的 `model` 仍是小写。
   - `thinking` 与 `output_config`：GLM-5.3 系的目录规则（§4.6）给出 `{"thinking": {"type": "enabled"}, "output_config": {"effort": <档位>}}`。档位取 DSH 请求的 `reasoningEffort`（`low` / `high` / `max`），缺省或不在目录档位里时取 `high`；会话标题取目录的第一档 `low`（`auxiliaryModelOptions` `PP` @7759001）。压缩取会话最近一个主步的档位：3.16.3 用会话的模型选择建压缩模型（`c3a` @13387356 的 `jT(this, {selection: this.getSessionModelSelection()})`，`jT` @12830530），会话在 `max` 就按 `max` 压缩；DSH 的压缩请求不带自己的档位（rc.3 compaction-basic `summarizeWithLlm`），适配器只能看到空值或 DSH 路由的缺省 `high`。会话的档位按 DSH 会话记在进程内（与 trace id 同一份会话状态，§4.5b）；会话还没有主步时（例如重启后的手动压缩）用压缩请求自己的档位，缺省 `high`。AI SDK 不知道这个 thinking（不是 providerOptions 给的），所以不剥采样参数、不加思考预算。
   - `tool_choice`：有工具时 AI SDK 的 `prepareToolsAndToolChoice`（`nro` @3929119）给 `{type: "auto"}`，Anthropic provider 发 `tool_choice: {type: "auto"}`（`Jjs` @3543299）；没有工具时两者都不发。工具定义是 `{name, description, input_schema}`：3.16.3 对 anthropic 工具传 `eagerInputStreaming: false`（`EVs` @4101395），不发 `eager_input_streaming`。
   - 目录外的模型 id 不加选项映射，`max_tokens` 用 DSH 的值。start-plan 与探针 provider 不传 `WireShape`，保持原形态。
@@ -564,11 +564,11 @@ BigModel 的思考文档写明：保留式思考在 Coding Plan 端点默认开�
 
 ### 4.6 模型目录与思考档位
 
-- 目录：只暴露 `glm-5.3`（GLM-5.3）、`glm-5.3-flash`（GLM-5.3-Flash）两款模型（移除旧模型）；两条平齐路由共用这一目录。向 DSH 声明上下文窗口（下一条）与默认 `max_tokens` 32000（DSH 用它们做自己的压缩与预算，属于 DSH 控制的行为，§4.8）。线上 `model` 用官方大小写（§4.5）。
+- 目录：暴露 `glm-5.4`（GLM-5.4，2026-12-02 加）、`glm-5.3`（GLM-5.3）、`glm-5.3-flash`（GLM-5.3-Flash）三款模型（移除旧模型）；两条平齐路由共用这一目录。向 DSH 声明上下文窗口（下一条）与默认 `max_tokens` 32000（DSH 用它们做自己的压缩与预算，属于 DSH 控制的行为，§4.8）。线上 `model` 用官方大小写（§4.5）。
 - 上下文窗口〔已实现 2026-11-05，项目图 `glm-context-window`；人：「就用512k，能改最好，写死也行」〕：`glm-llm` 行配置 `contextWindow`，缺省 512000，只收 128000 到 1000000 之间的整数（`src/glm-llm/models.ts` `GLM_CONTEXT_WINDOW`）。上限是目录的 `contextWindow`；下限是目录的单步输出上限 `maxOutputTokens.max`，也让 DSH compaction-basic 扣去默认 `max_tokens` 32000 与缺省余量 65536 之后仍有压缩预算（`resolveCompactSpec`，窗口小于两者之和时它对这条路由抛错）。向 DSH 声明的 `context.contextWindow` 取这个值，每个模型 id 都一样；coding-plan 主步的 `max_tokens` 按 `min(这个值, 目录的 contextWindow)` 算窗口（下面 `max_tokens` 一条）。不配置时声明与此前相同（512000）。不是范围内整数的值，Loader 不拒收整行（schema 是整数与任意值的并，`src/glm-llm/index.ts`），行激活时改用缺省 512000，激活状态与此后每次会话上报都降为部分生效、写出原值与原因（§2.5），控制台告警一次。
-- ZCode 目录规则〔m1-parity，`src/glm-llm/models.ts` `zcodeModelRule`〕：取开源 3.16.2 树的内置目录（`reference/ZCode/config/provider/zcode-builtin.json`，revision 33）里 GLM-5.3 系的两条规则：模型规则 `.*glm-5\.3.*`（`contextWindow` 1,000,000，`maxOutputTokens.max` 128000，`reasoningLevel.values` `["low", "high", "max"]`）与 anthropic-messages 规则（选项映射 `thinking` enabled、`output_config.effort`）。3.16.3 按锚定、忽略大小写匹配（`wYt` @557708，调用 @563982），后命中的规则覆盖前面的 `.*glm-5.*`，`.*glm-5\.3-flash.*` 只改输入格式。3.16.3 实际运行的目录由桌面壳下发，pristine 副本里没有；若活动目录不同，这两条要跟着改（§4.8）。本机 3.17.2 安装目录（revision 43）里这两条与 revision 33 相同；3.17.1 的目录没有导出过，未核（`FACTS.md` §1）。
-- 输入模态按模型如实声明（`src/glm-llm/models.ts` `GLM_MODELS`）：GLM-5.3 没有视觉塔，只声明文本；GLM-5.3-Flash 声明文本与图像〔用户提供的事实 2026-10-28〕。目录外的模型 id 只声明文本。此前两个模型都声明图像。只声明文本的路由上，DSH 在适配器之前把请求里的图片换成文字占位（`dsh-llm` `projectImagesForTextModel`：「[image omitted because this model accepts text only; attachment sha256:…]」），`read_image` 拒读（「… does not declare image input; switch to an image-capable model to read images」），会话控制器拒收用户附图。
-- 思考：GLM-5.3 系强制思考；effort 三档 `low` / `high` / `max`，默认 `high`〔定案 2026-10-27，五档词汇 API 接受但 GLM 不用〕。
+- ZCode 目录规则〔m1-parity，`src/glm-llm/models.ts` `zcodeModelRule`；GLM-5.4 一并适用 2026-12-02〕：一张规则表（`contextWindow` 1,000,000，`maxOutputTokens.max` 128000，`reasoningLevel.values` `["low", "high", "max"]`，anthropic-messages 选项映射 `thinking` enabled、`output_config.effort`），两个匹配各带各的来源。GLM-5.3 的来源是开源 3.16.2 树的内置目录（`reference/ZCode/config/provider/zcode-builtin.json`，revision 33）里 GLM-5.3 系的规则 `.*glm-5\.3.*`（3.16.3 按锚定、忽略大小写匹配，`wYt` @557708，调用 @563982，后命中的规则覆盖前面的 `.*glm-5.*`，`.*glm-5\.3-flash.*` 只改输入格式）；3.16.3 实际运行的目录由桌面壳下发，pristine 副本里没有，若活动目录不同这两条要跟着改（§4.8）；本机 3.17.2 安装目录（revision 43）里与 revision 33 相同，3.17.1 的目录没有导出过，未核（`FACTS.md` §1）。GLM-5.4 的来源是官方模型页与官方 Coding Plan「如何切换模型」页（2026-11-23 上线：1M 上下文、128K 输出、`low`/`high`/`max`、同名参数 `thinking.type` + `output_config.effort`），**与上游目录不同**：ZCode 4.1.2 的内置目录（revision 47）对 5.4 没有任何规则，走缺省 200K 窗口、无思考映射、无输出上限；本通道自带规则，不让 5.4 落到 DSH 的缺省值上——通道自带规则、不依赖宿主目录，是 `zcode-3171-follow` 的既定做法（`FACTS.md` §1、§2.2）。
+- 输入模态按模型如实声明（`src/glm-llm/models.ts` `GLM_MODELS`）：GLM-5.3 没有视觉塔，只声明文本；GLM-5.3-Flash 与 GLM-5.4 声明文本与图像（Flash 用户提供的事实 2026-10-28；5.4 出官方模型页 2026-11-23，官方模态声明还含视频与文件，chat 端点细节未见，通道只记 text+image）。目录外的模型 id 只声明文本。此前两个模型都声明图像。只声明文本的路由上，DSH 在适配器之前把请求里的图片换成文字占位（`dsh-llm` `projectImagesForTextModel`：「[image omitted because this model accepts text only; attachment sha256:…]」），`read_image` 拒读（「… does not declare image input; switch to an image-capable model to read images」），会话控制器拒收用户附图。
+- 思考：GLM-5.3 系强制思考；effort 三档 `low` / `high` / `max`，默认 `high`〔定案 2026-10-27，五档词汇 API 接受但 GLM 不用〕。GLM-5.4 服务端接受关闭思考并把它映射 `low`（5.3 家族直接报错），通道仍只发 `thinking` enabled，档位不变（`FACTS.md` §2.2）。
 - `max_tokens`〔已实现 2026-10-28，m1-parity 第 5 项，定案 2026-10-28 用户选 B，项目图 `question-7`；`src/glm-llm/token-budget.ts`〕：coding-plan 对目录内的模型不再用 DSH 给的 `maxTokens`，按 3.16.3 取值：
   - agent 步：`resolveModelStepMaxOutputTokens`（`aUo` @13215830）。基线是目录的 `maxOutputTokens.max`（`resolveNormalRequestMaxOutputTokens` `VZ` @13215775，没有时 32000）；上下文窗口与当前用量估算都有效时，取 `min(基线, floor(窗口 − 估算 − 1000))`，这个值不大于 0 时取基线。
   - 压缩：`min(VZ(max), 20000, max)`（`p3a` @13395552，`I0t`），GLM-5.3 系为 20000。
@@ -648,7 +648,7 @@ DSH 的 `TokenUsage` 各计数互不重叠：`inputTokens` 只算未命中缓存
 - 桌面 API 客户端（`Wt`）在项目令牌请求上可能附加的默认头，没有核到底；本包按 3.16.3 传入的字面头发送。
 - 3.16.3 有代理或自定义 CA 时网络层改走 `node:https`，头变成小写字母序；本包始终走 DSH 运行时的 fetch。
 - OAuth 访问令牌刷新：桌面 `index.js` 里没有找到刷新调用，两边都在 OAuth 令牌失效后需要重新登录；本包拿不到项目令牌时整条通道停用。
-- 3.16.3 实际运行的目录由桌面壳下发，pristine 副本里没有；本包按开源 revision 33 的 GLM-5.3 规则实现（§4.6）。
+- 3.16.3 实际运行的目录由桌面壳下发，pristine 副本里没有；本包按开源 revision 33 的 GLM-5.3 规则实现，GLM-5.4 按官方文档自带规则（上游目录对 5.4 无规则，§4.6）。
 - start-plan：没有额度，无法验证，只改了身份级的部分（`X-Title`、设备 ID 来源、凭证不再含 secret、没有 JWT 时失败）；请求头形态、请求体、归因保持原样。
 
 ## 5. 方言
