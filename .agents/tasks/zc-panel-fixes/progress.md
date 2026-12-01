@@ -47,6 +47,20 @@ main `2d2aae41`，交回前变基到 main `78590848`（docs 对账车道先合�
   `.llm/logs/pfx-probe.log` 与收尾报告。
 - 桌面（L4）一律没碰：本车道不起桌面实例（common.md 红线）。
 
+## 门禁记录与 env-checks 偶发红的归因
+
+- `npm run build` exit 0、`npm run preflight` exit 0（变基后最终树，日志
+  `pfx-build.log`、`pfx-preflight.log`）。
+- `npm test` 两次 exit 1，同一处：`tests/env-checks.spec.ts` 的「a real sleeper is
+  stopped at its limit」——5 秒真睡被停时断言只收 `5.\d` 秒，实跑 6.1 / 6.0 / 6.2
+  秒（全量链两次、单跑一次各超）。该 spec 单跑在机器空闲时全绿过一次（18/18）。
+- 归因：并发 flake，不是本车道回归。依据：测试与其对象代码相对 main 逐字节相同
+  （`git diff main -- src/env tests/env-checks.spec.ts` 为空）；同一时刻 main 检出
+  跑同一 spec 同样 17/18 红；机器当时被 probe-runner 的长跑与多车道门禁压着。与
+  经验板 L-2d68e6 记的同一族（同文件 18 例一红）。按那条经验不当作回归修（不改
+  断言容差，归 FACTS/经验板记录，由编排方转）。
+- knip 18 / jscpd 1 / eslint 57 三道棘轮持平（`check-lint.mjs` 全绿）。
+
 ## 没做的事与原因
 
 - `PLAIN_PHASE = 2` 的切换与两条节点标题：编排方做（任务书「不在本车道」）。
