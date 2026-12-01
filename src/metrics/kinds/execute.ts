@@ -1,7 +1,7 @@
 /**
- * The execution row's twenty-three kinds (M7 0.6 §3.16, §4.5; the
- * `execute.policy-drift` kind from the reval design §4.5; `execute.walk`
- * from user graph design 0.4.1 §2.7): field names
+ * The execution row's twenty-four kinds (M7 0.6 §3.16, §4.5; the
+ * `execute.policy-drift` kind from the reval design §4.5; `execute.walk` and
+ * `execute.walk-timeout` from user graph design 0.4.1 §2.7, §8.1): field names
  * from that section; the value lists of roles, operations, codes and stop
  * reasons stay in the M7 design, so those fields are ids.
  */
@@ -96,6 +96,13 @@ const TABLES = [
     { name: 'passed', type: 'int', optional: true },
     { name: 'failed', type: 'int', optional: true },
     { name: 'outcomes', type: 'id[]', optional: true },
+  ] },
+  { name: 'execute.walk-timeout', fields: [
+    { name: 'goal', type: 'id' },
+    { name: 'job', type: 'id' },
+    { name: 'flow', type: 'id' },
+    { name: 'limitMs', type: 'int' },
+    { name: 'elapsedMs', type: 'int' },
   ] },
   { name: 'execute.advance', fields: [
     { name: 'ref', type: 'id' },

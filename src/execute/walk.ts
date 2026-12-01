@@ -876,6 +876,17 @@ async function walkFlow(deps: WalkDeps, spec: WalkJobSpec, worktree: string, run
   await rm(reportDir, { recursive: true, force: true }).catch(() => undefined)
   const run = await runLine(command, worktree, join(runsDir, `${flow.flow.id}.log`), limit.ms, signal)
   const timedOut = run.problem?.startsWith('timed out') === true
+  if (timedOut) {
+    // The timeout rides the metrics journal too (§8.1, m7 ⑦): ids and integers only.
+    emitMetric({
+      event: 'execute.walk-timeout',
+      goal: toMetricsId(spec.goal.id),
+      job: toMetricsId(spec.job),
+      flow: toMetricsId(flow.flow.id),
+      limitMs: limit.ms,
+      elapsedMs: now().getTime() - started,
+    }, executeMetricWhere(spec.project, spec.sessionId))
+  }
   if (signal?.aborted) return flowEnd('not_run', undefined, 'the job was stopped')
   const report = await readWalkReport(worktree, flow, timedOut)
   if (!report.ok) {

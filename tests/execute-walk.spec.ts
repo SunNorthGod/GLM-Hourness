@@ -585,6 +585,10 @@ test('a walk past its cap is killed with its process tree, reads as timeout, and
     const end = (await flowEndsOf(r)).at(-1)
     assert.deepEqual([end?.outcome, end?.limitMs], ['timeout', 10_000], 'the estimate 1 s times three lands on the 10 s floor')
     assert.match(end?.reason ?? '', /^the walk command of flow-slow timed out/)
+    const timeout = r.metrics.find(event => event.event === 'execute.walk-timeout')
+    assert.ok(timeout !== undefined && timeout.event === 'execute.walk-timeout', 'the timeout rides the metrics journal (§8.1, m7 ⑦)')
+    assert.deepEqual([timeout.goal, timeout.job, timeout.flow, timeout.limitMs], ['goal-1', r.spec.job, 'flow-slow', 10_000], 'ids and integers only')
+    assert.ok(timeout.elapsedMs >= 10_000 - 2000, `the elapsed time covers the run: ${String(timeout.elapsedMs)} ms`)
     const limits = readFileSync(join(r.execDir, 'walk-limits.jsonl'), 'utf8').split('\n').filter(line => line.trim() !== '').map(line => JSON.parse(line) as WalkLimitLine)
     assert.deepEqual(limits.map(entry => [entry.flow, entry.old, entry.new, entry.source]), [['flow-slow', null, 10_000, 'agent']], 'every change of a cap is journaled')
   }

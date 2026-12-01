@@ -52,6 +52,7 @@ const REQUIRED: { readonly [K in ExecuteKind]: readonly (keyof Extract<MetricEve
   'execute.stop': ['node', 'kind', 'rounds'],
   'execute.check': ['commit', 'ok', 'kind', 'cmds', 'exits', 'ms', 'setup', 'lockMs'],
   'execute.walk': ['phase', 'goal', 'job'],
+  'execute.walk-timeout': ['goal', 'job', 'flow', 'limitMs', 'elapsedMs'],
   'execute.advance': ['ref', 'how', 'from', 'to', 'by', 'checkAfter', 'reviewPending', 'incomingFloor'],
   'execute.advance-refused': ['missing'],
   'execute.unchecked-advance': ['ref', 'from', 'to', 'missing'],
@@ -219,12 +220,15 @@ test('the trunk: a merge refused, three failing checks up to the stop, a checked
 const WALK_DRIVER = [
   'import { mkdirSync, writeFileSync } from "node:fs"',
   'const flow = process.argv[2]',
+  'if (flow === "flow-slow") { setTimeout(() => {}, 120000) }',
+  'else {',
   'const dir = ".hourness/walk/" + flow',
   'mkdirSync(dir, { recursive: true })',
   'writeFileSync(dir + "/report.json", JSON.stringify({ flow, steps: [{ id: "step-1", ok: true, said: "done" }] }))',
+  '}',
 ].join('\n')
 
-test('the walk: dispatching a goal with an automatic flow emits execute.walk start and end', async () => {
+test('the walk: dispatching a goal with automatic flows emits execute.walk start and end, and the timed-out flow rides execute.walk-timeout', { timeout: 30_000 }, async () => {
   const previous = setMetricSink(event => { seen.push(event) })
   const repo = testRepo()
   try {
@@ -235,12 +239,16 @@ test('the walk: dispatching a goal with an automatic flow emits execute.walk sta
       { type: 'role', id: 'role-1', title: 'Reader', parent: 'goal-1' },
       { type: 'flow', id: 'flow-1', title: 'Walk one', parent: 'role-1', body: '走法：命令 · 预计 30 秒' },
       { type: 'step', id: 'step-1', title: 'Step one', parent: 'flow-1', acceptance: ['it works'] },
-      { ...TASK, kind: 'test', edges: [{ type: 'serves', to: 'step-1' }] },
+      { type: 'flow', id: 'flow-slow', title: 'Walk slow', parent: 'role-1', body: '走法：命令 · 预计 1 秒' },
+      { type: 'step', id: 'step-2', title: 'Step two', parent: 'flow-slow', acceptance: ['it works'] },
+      { ...TASK, kind: 'test', edges: [{ type: 'serves', to: 'step-1' }, { type: 'serves', to: 'step-2' }] },
     ])
     const engine = openEngine(repo.graphDir)
     const loaded = await engine.load()
     const rev = loaded.revisions.get('flow-1') ?? ''
     assert.ok((await engine.apply('human', { op: 'link', id: 'flow-1', type: 'next', to: 'step-1', rev, reason: 'test seed' })).ok)
+    const slowRev = loaded.revisions.get('flow-slow') ?? ''
+    assert.ok((await engine.apply('human', { op: 'link', id: 'flow-slow', type: 'next', to: 'step-2', rev: slowRev, reason: 'test seed' })).ok)
     const taskRev = loaded.revisions.get('task-1') ?? ''
     assert.ok((await engine.apply('human', { op: 'status', id: 'task-1', rev: taskRev, to: 'done', evidence: [{ kind: 'check', ref: 'npm test', exit: 0 }], reason: 'test seed' })).ok)
     const subagents = {
@@ -265,7 +273,10 @@ test('the walk: dispatching a goal with an automatic flow emits execute.walk sta
     assert.equal(res.status, 'walking')
     await until(() => walkDone, 'walk job finished')
     assert.ok(of('execute.walk').some(event => event.phase === 'start' && event.goal === 'goal-1'))
-    assert.ok(of('execute.walk').some(event => event.phase === 'end' && event.goal === 'goal-1' && event.passed === 1 && event.failed === 0))
+    assert.ok(of('execute.walk').some(event => event.phase === 'end' && event.goal === 'goal-1' && event.passed === 1 && event.failed === 0 && (event.outcomes ?? []).includes('timeout')), `the slow flow is a timeout outcome: ${JSON.stringify(of('execute.walk').filter(event => event.phase === 'end').at(-1) ?? null)}`)
+    const timeout = of('execute.walk-timeout').at(-1)
+    assert.ok(timeout !== undefined && timeout.goal === 'goal-1' && timeout.flow === 'flow-slow' && timeout.limitMs === 10_000, `the slow flow's timeout rides the journal: ${JSON.stringify(timeout ?? null)}`)
+    assert.ok(typeof timeout?.elapsedMs === 'number' && timeout.elapsedMs >= 10_000 - 2000, `the elapsed covers the run: ${String(timeout?.elapsedMs)} ms`)
   }
   finally {
     setMetricSink(previous)
