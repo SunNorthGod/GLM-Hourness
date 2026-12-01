@@ -20,6 +20,7 @@ import { tmpdir } from 'node:os'
 import { join, relative, sep } from 'node:path'
 import test from 'node:test'
 import { plainWordsIn } from '../src/graph/plain-question.ts'
+import { plainFoldWord } from '../ui/src/graph/model.ts'
 import { apply, METRICS_PROJECTION, METRICS_SELF_CHECK_ENTRY, type MetricsConfig, type MetricsProjectionView } from '../src/metrics/index.ts'
 import { checkLog, readLog } from '../src/metrics/read.ts'
 import type { MetricsEvent } from '../src/metrics/schema.ts'
@@ -511,16 +512,18 @@ test('the board page is read-only and speaks plain words: no commands.execute, t
     assert.ok(!text.includes('commands.execute'), 'the page never executes commands')
     assert.ok(!text.includes('流水'), 'no 换词表 word either')
   }
-  for (const sentence of ['系统记下的数，只给你看，主 Agent 不转述', '还没有算过：项目编排启用后几分钟内算第一次', '讲细点', '这些数每小时自动重算一次，打开这里就能看到最新结果']) {
+  for (const sentence of ['系统记下的数，只给你看，主 Agent 不转述', '还没有算过：项目编排启用后几分钟内算第一次', '这些数每小时自动重算一次，打开这里就能看到最新结果']) {
     assert.ok(pageSource.includes(sentence), sentence)
   }
+  assert.ok(pageSource.includes('PlainDetails'), 'the fold is the shared plain expander; folded its line reads 讲细点 (plainFoldWord, plain-ui §1.3 item 5)')
   assert.ok(pageSource.includes('<h2>指标</h2>'), 'the head names the board')
   const fixed = [
     ...boardNames(),
     GUIDE_LINE,
     '系统记下的数，只给你看，主 Agent 不转述',
     '还没有算过：项目编排启用后几分钟内算第一次',
-    '讲细点',
+    plainFoldWord(false),
+    plainFoldWord(true),
     '这些数每小时自动重算一次，打开这里就能看到最新结果',
   ]
   for (const name of fixed) {
