@@ -74,7 +74,7 @@ import { ablationRow, attachmentsIn, dataRows, designRows, desktopExe, fenceRow,
 import { ARMS } from './ablation.mjs'
 import { fencedPathOf } from './fence.mjs'
 import { compareMetrics, metricsSection } from './metrics.mjs'
-import { CAVEAT, infraOf, round, summarize, taskFieldProblems, validityOf } from './score.mjs'
+import { CAVEAT, countedRunsOf, infraOf, round, summarize, taskFieldProblems, validityOf } from './score.mjs'
 import { closeBatch, collectBatch, openBatch, openRun } from './run-dir.mjs'
 import { configDiff, configOf, profileStampOf } from './stamp.mjs'
 import { acquireProbeLock, bindProbeLockExit } from '../probe/probe-lock.mjs'
@@ -219,10 +219,13 @@ const commit = gitOut(['rev-parse', '--short', 'HEAD'], repo)
 const dirty = gitOut(['status', '--porcelain', '--untracked-files=no'], repo).length > 0
 const stamp = new Date().toISOString().replace(/[:.]/g, '-')
 
-// The desktop runtime every run boots (docs/ORCHESTRATION.md §10.5.1, `env`): its product version, read once per batch, null with a warning when it is not readable.
+// The desktop runtime every run boots (docs/ORCHESTRATION.md §10.5.1, `env`): its file
+// version — the exe's version string that separates the rc releases (`0.2.2-rc.5`;
+// the product version is `0.2.2.0` for every rc of 0.2.2) — read once per batch, null
+// with a warning when it is not readable.
 const desktopVersion = process.platform === 'win32'
   ? (() => {
-    const read = spawnSync('powershell.exe', ['-NoProfile', '-Command', `(Get-Item -LiteralPath '${desktopExe.replaceAll("'", "''")}').VersionInfo.ProductVersion`], { encoding: 'utf8' })
+    const read = spawnSync('powershell.exe', ['-NoProfile', '-Command', `(Get-Item -LiteralPath '${desktopExe.replaceAll("'", "''")}').VersionInfo.FileVersion`], { encoding: 'utf8' })
     const version = (read.stdout ?? '').trim()
     if (version.length === 0) console.warn(`calibrate: the desktop runtime's version is not readable from ${desktopExe}${read.error === undefined ? '' : ` (${read.error.message})`}`)
     return version.length === 0 ? null : version
@@ -519,7 +522,9 @@ try {
   }
   else {
     if (closed.message !== '') console.warn(`calibrate: ${closed.message}`)
-    console.log(`calibrate: ${runs.filter(run => run.completed).length}/${runs.length} completed at ${commit}${dirty ? ' (dirty)' : ''}${runs.some(run => run.boundaryTooTight) ? `; ${runs.filter(run => run.boundaryTooTight).length} stopped on a bound (boundary too tight)` : ''}${runs.some(run => run.valid === false) ? `; ${runs.filter(run => run.valid === false).length} invalid (out-of-fence read, out of the summary)` : ''}${runs.some(run => run.infra !== undefined) ? `; ${runs.filter(run => run.infra !== undefined).length} environment error(s) (not the model's failure)` : ''}; results in ${join(batch.target, 'results.json')}`)
+    // The closing fraction is over the counted runs, the ones the summary rates; the runs that stay out are the annotations after it.
+    const counted = countedRunsOf(runs)
+    console.log(`calibrate: ${counted.filter(run => run.completed).length}/${counted.length} completed at ${commit}${dirty ? ' (dirty)' : ''}${runs.some(run => run.boundaryTooTight) ? `; ${runs.filter(run => run.boundaryTooTight).length} stopped on a bound (boundary too tight)` : ''}${runs.some(run => run.valid === false) ? `; ${runs.filter(run => run.valid === false).length} invalid (out-of-fence read, out of the summary)` : ''}${runs.some(run => run.infra !== undefined) ? `; ${runs.filter(run => run.infra !== undefined).length} environment error(s) (not the model's failure)` : ''}; results in ${join(batch.target, 'results.json')}`)
     console.log(`calibrate: ${CAVEAT}`)
     // A run that never reached the model is a harness failure, not a model result.
     exitCode = runs.some(run => run.steps === 0) ? 1 : 0

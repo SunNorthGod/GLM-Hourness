@@ -5,11 +5,12 @@
  * the model, a task that does not state its set, origin and isolation does
  * not run, and the batch summary keeps invalid runs, environment errors and
  * boundary stops out of the means and the pass rates while listing them
- * apart.
+ * apart, with pass^k rated only over cells that have k of them (a cell with
+ * counted runs but fewer than k is listed apart as `short`).
  */
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { infraOf, SETS, summarize, taskFieldProblems, validityOf } from '../scripts/calibrate/score.mjs'
+import { countedRunsOf, infraOf, SETS, summarize, taskFieldProblems, validityOf } from '../scripts/calibrate/score.mjs'
 
 /** One counted run of a summary; every field summarize reads. */
 function run(overrides: Record<string, unknown> = {}) {
@@ -78,8 +79,8 @@ test('the summary rates counted runs only: invalid, environment errors and bound
   assert.equal(summary.runs, 2)
   assert.equal(summary.completed, 1)
   assert.equal(summary.passAt1, 0.5)
-  // Task b has no counted run at all, so its cell is not in the denominator.
-  assert.deepEqual(summary.passK, { k: 3, cells: 1, passed: 0, rate: 0 })
+  // Task a's cell has 2 of 3 runs counted (the third was invalid) — it cannot claim pass^3, so it stands apart as short; task b has no counted run at all.
+  assert.deepEqual(summary.passK, { k: 3, cells: 0, passed: 0, rate: null, short: 1 })
   assert.equal(summary.invalid, 1)
   assert.equal(summary.infra, 1)
   assert.equal(summary.boundaryTooTight, 1)
@@ -96,8 +97,35 @@ test('pass^K is per task×model cell: a cell passes when every counted one of it
     run({ task: 'a', model: 'glm-5.3-flash', run: 2, completed: false }),
     run({ task: 'b', completed: false }),
   ], { repeat: 2 })
-  assert.deepEqual(summary.passK, { k: 2, cells: 3, passed: 1, rate: 0.33 })
+  // Two cells reach k = 2 counted runs and are rated; task b's single counted run is short of the claim.
+  assert.deepEqual(summary.passK, { k: 2, cells: 2, passed: 1, rate: 0.5, short: 1 })
   assert.equal(summary.passAt1, 0.6)
+})
+
+test('a cell with counted runs but fewer than k is short, out of the pass^K denominator; a full cell with a failure is rated and fails', () => {
+  const summary = summarize([
+    run({ task: 'a', completed: true }),
+    run({ task: 'a', run: 2, completed: true }),
+    run({ task: 'a', run: 3, valid: false, invalidWhy: ['fence'], env: { fence: 1 } }),
+    run({ task: 'b', completed: true }),
+    run({ task: 'b', run: 2, completed: false }),
+    run({ task: 'b', run: 3, infra: 'checker', completed: false }),
+  ], { repeat: 3 })
+  // Both cells are short of k counted runs (one invalid and one environment error), so nothing claims pass^3.
+  assert.deepEqual(summary.passK, { k: 3, cells: 0, passed: 0, rate: null, short: 2 })
+  // The same cells at k = 2 are rated: cell a passes both, cell b fails one and is a rated failure.
+  const atTwo = summarize([
+    run({ task: 'a', completed: true }),
+    run({ task: 'a', run: 2, completed: true }),
+    run({ task: 'b', completed: true }),
+    run({ task: 'b', run: 2, completed: false }),
+  ], { repeat: 2 })
+  assert.deepEqual(atTwo.passK, { k: 2, cells: 2, passed: 1, rate: 0.5 })
+})
+
+test('countedRunsOf is the one definition of a counted run, the runner\'s closing line included', () => {
+  const kept = run()
+  assert.deepEqual(countedRunsOf([kept, run({ valid: false, invalidWhy: ['fence'] }), run({ infra: 'spawn' }), run({ boundaryTooTight: true })]), [kept])
 })
 
 test('a cell none of whose runs count stays out of the denominators; an empty summary reads as null', () => {

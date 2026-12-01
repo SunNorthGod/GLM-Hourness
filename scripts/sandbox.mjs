@@ -58,7 +58,7 @@ export function removeRunDir(dir, tmp = tmpdir()) {
 }
 const desktop = process.env.DSH_DESKTOP_DIR ?? join(process.env.LOCALAPPDATA ?? '', 'Programs', 'DeepSeek Harness')
 const exe = join(desktop, 'DeepSeek Harness.exe')
-/** The desktop runtime's executable, whose product version a calibration batch records as its environment (docs/ORCHESTRATION.md §10.5.1). */
+/** The desktop runtime's executable, whose file version a calibration batch records as its environment (docs/ORCHESTRATION.md §10.5.1). */
 export const desktopExe = exe
 const bin = join(desktop, 'resources', 'app.asar', 'dsh', 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js')
 /** The calibration profile under the user's DSH home. */

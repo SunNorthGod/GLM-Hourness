@@ -19,7 +19,9 @@
  * - summarize: invalid runs, environment errors and runs that stopped on a
  *   bound stay out of the means and the pass rates and are listed apart.
  *   The rates are pass@1 (one counted run right) and pass^k (a task×model
- *   cell right in every counted one of its k runs, k = --repeat).
+ *   cell right in every one of its k counted runs, k = --repeat; only cells
+ *   with k counted runs are in the denominator, one with counted runs but
+ *   fewer than k is listed apart as `short`).
  */
 /** The sets a task may belong to. */
 export const SETS = ['regression', 'capability']
@@ -81,18 +83,32 @@ export function taskFieldProblems(id, task) {
 }
 
 /**
+ * The runs a summary rates: valid, not an environment error and not stopped
+ * on a bound. One definition, shared by `summarize` and the runner's closing
+ * line, so the console fraction and the results.json summary never disagree
+ * about who was counted.
+ * @param {ReadonlyArray<Record<string, unknown>>} runs
+ */
+export function countedRunsOf(runs) {
+  return runs.filter(run => run.valid !== false && run.infra === undefined && run.boundaryTooTight !== true)
+}
+
+/**
  * The summary of a group of runs. `repeat` is the k of pass^k. A counted run
  * is one that is valid, not an environment error and did not stop on a
  * bound; means and the pass rates are over the counted runs, the counts
  * that should stay at zero are summed over every run (an invalid run's
  * violations are still worth knowing), and invalid runs, environment errors
- * and boundary stops are each listed apart. Zero denominators read as null.
+ * and boundary stops are each listed apart. pass^k takes only cells with
+ * `repeat` counted runs into its denominator; a cell with counted runs but
+ * fewer than `repeat` cannot claim k in a row, so it stands apart as
+ * `passK.short`. Zero denominators read as null.
  * @param {ReadonlyArray<Record<string, unknown>>} runs
  * @param {{repeat?: number}} [options]
  */
 export function summarize(runs, { repeat = 1 } = {}) {
   const all = [...runs]
-  const counted = all.filter(run => run.valid !== false && run.infra === undefined && run.boundaryTooTight !== true)
+  const counted = countedRunsOf(all)
   const mean = pick => counted.length === 0 ? null : round(counted.reduce((total, run) => total + pick(run), 0) / counted.length)
   const sum = pick => all.reduce((total, run) => total + pick(run), 0)
   const cells = new Map()
@@ -101,14 +117,23 @@ export function summarize(runs, { repeat = 1 } = {}) {
     cells.set(cell, [...(cells.get(cell) ?? []), run])
   }
   const groups = [...cells.values()]
-  const passed = groups.filter(group => group.every(run => run.completed)).length
+  const full = groups.filter(group => group.length >= repeat)
+  const short = groups.length - full.length
+  const passed = full.filter(group => group.every(run => run.completed)).length
   const completed = counted.filter(run => run.completed).length
   return {
     runs: counted.length,
     total: all.length,
     completed,
     passAt1: counted.length === 0 ? null : round(completed / counted.length),
-    passK: { k: repeat, cells: groups.length, passed, rate: groups.length === 0 ? null : round(passed / groups.length) },
+    passK: {
+      k: repeat,
+      cells: full.length,
+      passed,
+      rate: full.length === 0 ? null : round(passed / full.length),
+      // Cells with counted runs but fewer than k of them: shorter evidence than the pass^k claim, listed apart instead of in the denominator.
+      ...(short > 0 ? { short } : {}),
+    },
     invalid: all.filter(run => run.valid === false).length,
     infra: all.filter(run => run.infra !== undefined).length,
     boundaryTooTight: sum(run => run.boundaryTooTight === true ? 1 : 0),
