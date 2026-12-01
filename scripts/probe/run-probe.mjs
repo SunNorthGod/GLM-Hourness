@@ -1601,6 +1601,32 @@ const operateReportWs = join(operateReportDir, 'ws')
 mkdirSync(operateReportWs, { recursive: true })
 writeFileSync(join(operateReportWs, 'README.md'), 'probe workspace\n')
 if (!initRepo(operateReportWs)) throw new Error('probe: git init for operate-report failed')
+// The workspace carries a goal with a user graph (one role, one flow of two
+// steps, one task serving the first) and walk journals with one pass and one
+// timed-out run: the morning kind must say the goal's progress by flow
+// (user graph design 0.4.1 §5.6) — the flow counts, the role line with the
+// first gap, the walk line with the cap and its origin, the changed cap.
+const ugWalkAt = new Date().toISOString()
+const ugNodes = {
+  'goal-1': { id: 'goal-1', type: 'goal', title: '记账小工具', status: 'doing', stage: 'execute' },
+  'role-1': { id: 'role-1', type: 'role', title: '记账的人', parent: 'goal-1', status: 'approved' },
+  'flow-1': { id: 'flow-1', type: 'flow', title: '记一笔', parent: 'role-1', status: 'approved', body: '走法：命令 · 预计 30 秒', edges: [{ type: 'next', to: 'step-1' }] },
+  'step-1': { id: 'step-1', type: 'step', title: '输入一笔花销', parent: 'flow-1', status: 'approved', acceptance: ['看到记好了'], edges: [{ type: 'next', to: 'step-2' }] },
+  'step-2': { id: 'step-2', type: 'step', title: '看到这一笔', parent: 'flow-1', status: 'approved', acceptance: ['列表里多了一行'] },
+  'task-1': { id: 'task-1', type: 'task', title: '记的活', parent: 'goal-1', status: 'doing', edges: [{ type: 'serves', to: 'step-1' }] },
+}
+mkdirSync(join(operateReportWs, 'docs', 'graph', 'nodes'), { recursive: true })
+for (const [id, node] of Object.entries(ugNodes)) {
+  writeFileSync(join(operateReportWs, 'docs', 'graph', 'nodes', `${id}.json`), `${JSON.stringify({ ...node, history: [{ at: ugWalkAt, actor: 'human', op: 'propose', reason: 'probe seed', to: node.status }] }, null, 2)}\n`)
+}
+mkdirSync(join(operateReportWs, '.llm', 'execute'), { recursive: true })
+writeFileSync(join(operateReportWs, '.llm', 'execute', 'walks.jsonl'), [
+  JSON.stringify({ kind: 'start', job: 'j1', goal: 'goal-1', commit: 'a'.repeat(40), at: ugWalkAt }),
+  JSON.stringify({ kind: 'flow-end', job: 'j1', flow: 'flow-1', outcome: 'passed', exit: 0, limitMs: 90_000, elapsedMs: 40_000, at: ugWalkAt }),
+  JSON.stringify({ kind: 'flow-end', job: 'j1', flow: 'flow-1', outcome: 'timeout', limitMs: 120_000, elapsedMs: 150_000, at: ugWalkAt }),
+  JSON.stringify({ kind: 'end', job: 'j1', trunkMoved: false, at: ugWalkAt }),
+].join('\n') + '\n')
+writeFileSync(join(operateReportWs, '.llm', 'execute', 'walk-limits.jsonl'), `${JSON.stringify({ flow: 'flow-1', old: null, new: 120_000, source: 'agent', basis: 'j0', at: ugWalkAt })}\n`)
 const operateReport = runScenario('operate-report', 'glm-5.3', [
   { tool: { name: 'hourness_report', arguments: { kind: 'morning' } }, hub: true },
   { tool: { name: 'hourness_report', arguments: { kind: 'weekly' } }, hub: true },
@@ -5843,6 +5869,14 @@ const checks = [
   ['operate-report: the morning kind answers the four questions with the hub rows in front (status hub batch 6)', operateReport.status === 0 && pluginStderrClean('operate-report') && operateMorning?.isError !== true && ['# 晨报 ', '## 现在', '## 一、目标', '## 二、规划', '## 三、理由', '## 四、架构', '## 在等你回话的', '## 检查与审查', '## 花了多少', '## 例外'].every(title => operateMorningText.includes(title)) && !operateMorningText.includes('metrics/load') && !operateMorningText.includes('### '), `exit ${operateReport.status}; ${operateMorningText.slice(0, 400).replace(/\n/g, ' | ')}`],
   ['operate-report: the weekly kind relays the burden and ends on the metrics-board line; neither kind carries a person entry or a metrics group (status hub batch 6, d-metrics-ratios-person-only)', operateWeekly?.isError !== true && operateWeeklyText.startsWith('# 周报 ') && operateWeeklyText.includes('## 人的负担') && operateWeeklyText.endsWith('其余的数字在面板的指标板上：比率与对照只给人看，不进对话。') && !operateWeeklyText.includes('### ') && operateNoPerson(operateMorningHub) && operateNoPerson(operateWeeklyHub) && (operateWeeklyHub?.agent?.items.find(item => item.id === 'metrics/load') !== undefined || operateWeeklyText.includes('减负数字读不到')), `morning hub items: ${JSON.stringify(operateMorningHub?.agent?.items.map(item => [item.id, item.audience]) ?? null)}; weekly hub items: ${JSON.stringify(operateWeeklyHub?.agent?.items.map(item => [item.id, item.audience]) ?? null)}; weekly: ${operateWeeklyText.slice(0, 300).replace(/\n/g, ' | ')}`],
   ['operate-report: the morning text relays the usage entry of the hub word for word (the spend section is the entry, not a second computation)', (() => { const usage = operateMorningHub?.agent?.items.find(item => item.id === 'glm/usage'); return usage === undefined ? operateMorningText.includes('无模型调用') : operateMorningText.includes(usage.text) && (usage.detail ?? []).every(line => operateMorningText.includes(line)) })(), `usage entry: ${JSON.stringify(operateMorningHub?.agent?.items.find(item => item.id === 'glm/usage') ?? null).slice(0, 300)}`],
+  ['operate-report: the morning kind says the user-graph goal by flow (user graph design 0.4.1 §5.6): the flow counts lead, the role line names the first gap, the walks of the period carry the timed-out cap and the changed cap, the plan counts the gaps', [
+    '- 记账小工具 · 1 条流程：1 没人负责',
+    '- 记账的人：记一笔 没人负责（「看到这一笔」）',
+    '- 走一遍：本期 2 次，超时 1 次（记一笔：上限 120 秒（预计），实际 150 秒，原因写在日志里）',
+    '- 记一笔 的走一遍上限改过：还没定 → 120 秒，依据 j0',
+    '- 记账小工具：执行；任务完成 0/1，本期进主干 0 次',
+    '- 缺口：没人负责 1 步、不服务任何步骤的活 0 件、指向已不要的步骤的连线 0 条',
+  ].every(line => operateMorningText.includes(line)), `morning: ${operateMorningText.slice(operateMorningText.indexOf('## 一、目标'), operateMorningText.indexOf('## 三、')).replace(/\n/g, ' | ').slice(0, 600)}`],
   ['operate-patrol: the patrol kind answers on the real host with the patrol text and its sections (m7-7)', operatePatrol.status === 0 && pluginStderrClean('operate-patrol') && lastToolResult(operatePatrol.steps[1])?.isError !== true && operatePatrolText.startsWith('# 巡检 ') && ['## 主干', '## 已在后台'].every(title => operatePatrolText.includes(title)) && operatePatrolText.includes('- 无') && !operatePatrolText.includes('### '), `exit ${operatePatrol.status}; ${operatePatrolText.slice(0, 400).replace(/\n/g, ' | ')}`],
   ['operate-patrol: with the execute row and the graph off, the findings name the absent trunk check and the unreadable graph (m7-7)', operatePatrolText.includes('执行行不在，这次的主干检查没有跑') && operatePatrolText.includes('项目图读不到'), operatePatrolText.slice(0, 500).replace(/\n/g, ' | ')],
   ['operate-patrol: the run journals itself beside its gitignore in the project (m7-7)', (() => { try { const lines = readFileSync(join(operatePatrolWs, '.llm', 'operate', 'patrol.jsonl'), 'utf8').split('\n').filter(line => line.trim() !== '').map(line => JSON.parse(line)); return lines.length === 1 && lines[0]?.kind === 'run' && lines[0]?.trunk === 'skipped' && readFileSync(join(operatePatrolWs, '.llm', 'operate', '.gitignore'), 'utf8') === '*\n' } catch { return false } })(), ''],

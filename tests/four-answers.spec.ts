@@ -13,6 +13,8 @@ import { plainWordsIn } from '../src/graph/plain-question.ts'
 import type { AdvanceRecord } from '../src/execute/advance.ts'
 import type { DriveLine } from '../src/execute/drive-log.ts'
 import type { VerifiedCheck } from '../src/execute/check.ts'
+import type { WalkLimitLine, WalkLine } from '../src/execute/walk.ts'
+import type { GraphNode, HistoryEntry } from '../src/graph/schema.ts'
 import type { AskSummary } from '../src/report/morning-report.ts'
 import { at, graphOf, node } from './execute-helpers.ts'
 import type { EffectCheck } from '../src/memory/effect.ts'
@@ -52,6 +54,140 @@ function check(task: string, atN: number, passed: boolean, commands: readonly { 
     },
   }
 }
+
+// ---- the user-graph goal the flow lines (§5.6) run on ----
+
+/** A walk history entry on a step, the way the harness writes it. */
+const walkEntry = (atN: number, ok: boolean): HistoryEntry =>
+  ({ at: at(atN), actor: 'harness', op: 'walk', reason: 'j1 流程「记一笔」走一遍', evidence: [{ kind: 'walk', ref: 'command:npm test', exit: ok ? 0 : 1, note: `@aaaaaaa sha256:- ${ok ? '通过' : '没过'}` }] })
+
+/** What a test changes on the shared fixture: the gate, the steps' edges and walks, and the nodes after them. */
+interface UgFixture {
+  /** The merge gate with its walk line: in when the flow's 走法 must parse against it. */
+  readonly gate?: boolean
+  /** The second step's own edges (the dropped next edge of the journal test). */
+  readonly step2Edges?: GraphNode['edges']
+  /** History on the steps: the walk entries. */
+  readonly step1History?: readonly HistoryEntry[]
+  readonly step2History?: readonly HistoryEntry[]
+  /** The tasks and other nodes after the steps, in order. */
+  readonly more?: readonly GraphNode[]
+}
+
+/** The user-graph fixture the §5.6 tests share: the goal, its role, the flow with its entry, and the two steps. */
+function ugGraph(fixture: UgFixture = {}): ReturnType<typeof graphOf> {
+  const nodes: GraphNode[] = [
+    node({ id: 'goal-1', type: 'goal', title: '记账小工具', status: 'doing' }, 0, 'human'),
+    node({ id: 'role-1', type: 'role', title: '记账的人', parent: 'goal-1' }, 1, 'human'),
+    node({ id: 'flow-1', type: 'flow', title: '记一笔', parent: 'role-1', body: '走法：命令 · 预计 30 秒', edges: [{ type: 'next', to: 'step-1' }] }, 2, 'human'),
+    node({ id: 'step-1', type: 'step', title: '输入一笔花销', parent: 'flow-1', acceptance: ['看到记好了'], edges: [{ type: 'next', to: 'step-2' }] }, 3, 'human', fixture.step1History ?? []),
+    node({ id: 'step-2', type: 'step', title: '看到这一笔', parent: 'flow-1', acceptance: ['列表里多了一行'], ...(fixture.step2Edges === undefined ? {} : { edges: fixture.step2Edges }) }, 4, 'human', fixture.step2History ?? []),
+  ]
+  if (fixture.gate === true) nodes.push(node({ id: 'norm-merge-gate', type: 'norm', title: '合入前的检查', parent: 'goal-1', acceptance: ['`npm test` 通过', '`walk 命令 $ npm run e2e -- --flow {flow}`'] }, 1, 'human'))
+  if (fixture.more !== undefined) nodes.push(...fixture.more)
+  return graphOf(nodes)
+}
+
+/** The walk journal of one job that started and passed: the lines the walk-line tests share. */
+const walkRun = (elapsedMs: number, atN: number): readonly WalkLine[] => [
+  { kind: 'start', job: 'j1', goal: 'goal-1', commit: 'a'.repeat(40), at: at(atN) },
+  { kind: 'flow-end', job: 'j1', flow: 'flow-1', outcome: 'passed', exit: 0, limitMs: 90_000, elapsedMs, at: at(atN + 2) },
+]
+
+test('a goal with a user graph leads with its flow block: the flow counts, one line per role with each flow\'s state and first gap, then the dev line', () => {
+  const graph = ugGraph({
+    more: [node({ id: 'task-1', type: 'task', title: '记的活', parent: 'goal-1', status: 'doing', edges: [{ type: 'serves', to: 'step-1' }] }, 5)],
+  })
+  const text = fourAnswers(input(graph))
+  const lines = text.split('\n')
+  const at1 = lines.indexOf('## 一、目标')
+  assert.deepEqual(lines.slice(at1 + 1, at1 + 4), [
+    '- 记账小工具 · 1 条流程：1 没人负责',
+    '- 记账的人：记一笔 没人负责（「看到这一笔」）',
+    '- 记账小工具：执行；任务完成 0/1，本期进主干 0 次',
+  ])
+  const at2 = lines.indexOf('## 二、规划')
+  assert.equal(lines[at2 + 2], '- 缺口：没人负责 1 步、不服务任何步骤的活 0 件、指向已不要的步骤的连线 0 条')
+  assert.deepEqual(plainWordsIn(text), [])
+  assert.equal(text, fourAnswers(input(graph)), 'the same graph renders the same text')
+})
+
+test('the walk lines of a user-graph goal: runs and timeouts of the period with the cap and its origin, the changed caps, the orphan and the dropped next edge on their own lines', () => {
+  const graph = ugGraph({
+    step2Edges: [{ type: 'next', to: 'step-9' }],
+    more: [
+      node({ id: 'step-9', type: 'step', title: '多出来的一步', parent: 'flow-1', acceptance: ['不会发生'], status: 'dropped' }, 5, 'human'),
+      node({ id: 'task-1', type: 'task', title: '记的活', parent: 'goal-1', status: 'doing', edges: [{ type: 'serves', to: 'step-1' }] }, 6),
+      node({ id: 'task-9', type: 'task', title: '给废步骤的活', parent: 'goal-1', status: 'approved', edges: [{ type: 'serves', to: 'step-9' }] }, 7),
+    ],
+  })
+  const walks: WalkLine[] = [
+    ...walkRun(40_000, 60),
+    { kind: 'flow-end', job: 'j1', flow: 'flow-1', outcome: 'timeout', limitMs: 120_000, elapsedMs: 150_000, at: at(70) },
+    { kind: 'flow-end', job: 'j-other', flow: 'flow-1', outcome: 'timeout', limitMs: 120_000, elapsedMs: 150_000, at: at(71) }, // another goal's job: not this goal's runs
+    { kind: 'flow-end', job: 'j1', flow: 'flow-1', outcome: 'not_run', limitMs: 0, elapsedMs: 0, at: at(72) }, // never started: no run
+  ]
+  const walkLimits: WalkLimitLine[] = [
+    { flow: 'flow-1', old: null, new: 120_000, source: 'agent', basis: 'j0', at: at(61) },
+  ]
+  const lines = fourAnswers(input(graph, { walks, walkLimits })).split('\n')
+  const at1 = lines.indexOf('## 一、目标')
+  assert.deepEqual(lines.slice(at1 + 1, at1 + 5), [
+    '- 记账小工具 · 1 条流程：1 没人负责',
+    '- 记账的人：记一笔 没人负责（「看到这一笔」）',
+    '- 不服务任何步骤的活：任务「给废步骤的活」（服务的步骤都不要了）',
+    '- 指向已不要的步骤的连线：记一笔 › 看到这一笔',
+  ])
+  assert.equal(lines[at1 + 5], '- 走一遍：本期 2 次，超时 1 次（记一笔：上限 120 秒（预计），实际 150 秒，原因写在日志里）')
+  assert.equal(lines[at1 + 6], '- 记一笔 的走一遍上限改过：还没定 → 120 秒，依据 j0')
+  assert.equal(lines[at1 + 7], '- 记账小工具：执行；任务完成 0/2，本期进主干 0 次')
+})
+
+test('a flow that walked through in the period sits in 本期走通 and reads 走通; a goal without a user graph renders as before', () => {
+  const graph = ugGraph({
+    gate: true,
+    step1History: [walkEntry(60, true)],
+    step2History: [walkEntry(61, true)],
+    more: [
+      node({ id: 'task-1', type: 'task', title: '记的活', parent: 'goal-1', status: 'done', edges: [{ type: 'serves', to: 'step-1' }] }, 5),
+      node({ id: 'task-2', type: 'task', title: '看结果的活', parent: 'goal-1', kind: 'test', status: 'done', edges: [{ type: 'serves', to: 'step-2' }] }, 6),
+      node({ id: 'goal-2', type: 'goal', title: '静态博客', status: 'doing' }, 0, 'human'),
+      node({ id: 'task-3', type: 'task', parent: 'goal-2', status: 'doing' }, 7),
+    ],
+  })
+  const walks = walkRun(30_000, 60)
+  const lines = fourAnswers(input(graph, { walks })).split('\n')
+  const at1 = lines.indexOf('## 一、目标')
+  assert.deepEqual(lines.slice(at1 + 1, at1 + 4), [
+    '- 记账小工具 · 1 条流程：1 走通',
+    '- 记账的人：记一笔 走通',
+    '- 本期走通：记一笔',
+  ])
+  assert.equal(lines[at1 + 4], '- 走一遍：本期 1 次，超时 0 次')
+  assert.ok(lines.some(line => line === '- 静态博客：执行；任务完成 0/1，本期进主干 0 次'), 'the goal without a user graph keeps its plain line')
+})
+
+test('a walked flow whose work moved after the walk reads 做完了，要重走, and a walk older than the period is not 本期走通', () => {
+  const graph = ugGraph({
+    gate: true,
+    step1History: [walkEntry(20, true)],
+    step2History: [walkEntry(21, true)],
+    more: [
+      node({ id: 'task-1', type: 'task', title: '记的活', parent: 'goal-1', status: 'done', edges: [{ type: 'serves', to: 'step-1' }] }, 5, 'llm', [
+        { at: at(70), actor: 'llm', op: 'status', from: 'done', to: 'doing', reason: '回归坏了' },
+      ]),
+      node({ id: 'task-2', type: 'task', title: '看结果的活', parent: 'goal-1', kind: 'test', status: 'done', edges: [{ type: 'serves', to: 'step-2' }] }, 6),
+    ],
+  })
+  const lines = fourAnswers(input(graph)).split('\n')
+  const at1 = lines.indexOf('## 一、目标')
+  assert.deepEqual(lines.slice(at1 + 1, at1 + 3), [
+    '- 记账小工具 · 1 条流程：1 做完了，要重走',
+    '- 记账的人：记一笔 做完了，要重走',
+  ], 'the walks sit before the period and the work moved after them: stale, with no 本期走通 line and no walk line')
+  assert.ok(!lines.some(line => line.includes('本期走通')), 'no walk of the period, no 本期走通 line')
+  assert.ok(!lines.some(line => line.startsWith('- 走一遍：')), 'the walks input is absent: no walk line')
+})
 
 test('an empty period reads as zeros and 无, with the sections in the design order', () => {
   const text = fourAnswers(input(graphOf([]), { asks: { waiting: { count: 0 }, agentOwn: 0, decided: { person: 0, inChat: 0, agent: 0 } } }))

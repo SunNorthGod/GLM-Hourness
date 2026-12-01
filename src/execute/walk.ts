@@ -320,7 +320,8 @@ async function readJsonl<T>(file: string, keep: (value: object) => boolean): Pro
   return lines
 }
 
-async function readWalkLines(execDir: string): Promise<readonly WalkLine[]> {
+/** The lines of `<exec>/walks.jsonl`, oldest first; the reports read the runs of the period (§5.6). */
+export async function readWalkLines(execDir: string): Promise<readonly WalkLine[]> {
   return readJsonl<WalkLine>(join(execDir, WALKS_JOURNAL), value => typeof (value as { kind?: unknown }).kind === 'string')
 }
 
@@ -334,7 +335,8 @@ export interface WalkLimitLine {
   readonly at: string
 }
 
-async function readLimitLines(execDir: string): Promise<readonly WalkLimitLine[]> {
+/** The lines of `<exec>/walk-limits.jsonl`, oldest first; the reports read the caps' origin and changes (§5.6). */
+export async function readLimitLines(execDir: string): Promise<readonly WalkLimitLine[]> {
   return readJsonl<WalkLimitLine>(join(execDir, WALK_LIMITS_JOURNAL), value => typeof (value as { flow?: unknown }).flow === 'string' && typeof (value as { new?: unknown }).new === 'number')
 }
 
