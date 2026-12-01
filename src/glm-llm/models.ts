@@ -22,10 +22,12 @@ export interface GlmModelEntry {
 }
 
 /**
- * Shared GLM model catalog: both Coding Plan and Start Plan expose GLM-5.3
- * (text-only) and GLM-5.3-Flash (multimodal).
+ * Shared GLM model catalog: both Coding Plan and Start Plan expose GLM-5.4
+ * (multimodal), GLM-5.3 (text-only) and GLM-5.3-Flash (multimodal), in the
+ * order the upstream package list shows (GLM-5.4 first, ZCode 4.1.2).
  */
 export const GLM_MODELS: readonly GlmModelEntry[] = [
+  { id: 'glm-5.4', name: 'GLM-5.4', inputModalities: ['text', 'image'] },
   { id: 'glm-5.3', name: 'GLM-5.3', inputModalities: ['text'] },
   { id: 'glm-5.3-flash', name: 'GLM-5.3-Flash', inputModalities: ['text', 'image'] },
 ]
@@ -49,16 +51,28 @@ export interface ZcodeModelRule {
 }
 
 /**
- * The GLM-5.3 family as the ZCode built-in catalog configures it
- * (ZCode `zcode-builtin.json`: model rule `.*glm-5\.3.*`).
+ * The request rule of the GLM-5.3 family and of GLM-5.4 — one table, two
+ * sources. GLM-5.3: the ZCode built-in catalog's model rule
+ * `.*glm-5\.3.*` (revision 33 open-source tree; the installed 3.17.2
+ * catalog revision 43 is identical, docs/FACTS.md §1). GLM-5.4: the
+ * official model page and the official Coding Plan "how to switch models"
+ * page (docs.bigmodel.cn, live 2026-11-23): context 1,000,000, output
+ * 128K, effort levels low/high/max, the same parameter names
+ * (`thinking.type`, `output_config.effort`). This differs from the
+ * upstream catalog on purpose: ZCode 4.1.2 (revision 47) has no model rule
+ * for GLM-5.4, so a request for it would fall to the DSH defaults — no
+ * thinking map, no 128,000 output cap. The channel carries its rules
+ * itself and does not depend on the host catalog, the established
+ * `zcode-3171-follow` practice.
  */
-const GLM_53_RULE: ZcodeModelRule = {
+const GLM_RULE: ZcodeModelRule = {
   contextWindow: 1_000_000,
   maxOutputTokens: 128_000,
   reasoningLevels: ['low', 'high', 'max'],
   optionPatch: reasoningLevel => ({ thinking: { type: 'enabled' }, output_config: { effort: reasoningLevel } }),
 }
 const GLM_53_MATCH = /^.*glm-5\.3.*$/iu
+const GLM_54_MATCH = /^.*glm-5\.4.*$/iu
 
 /**
  * The context window the channel declares to DSH, from the glm-llm row's
@@ -67,11 +81,11 @@ const GLM_53_MATCH = /^.*glm-5\.3.*$/iu
  * the catalog's window. A step's output budget takes the smaller of this
  * window and the catalog's.
  */
-export const GLM_CONTEXT_WINDOW = { default: 512_000, min: GLM_53_RULE.maxOutputTokens, max: GLM_53_RULE.contextWindow } as const
+export const GLM_CONTEXT_WINDOW = { default: 512_000, min: GLM_RULE.maxOutputTokens, max: GLM_RULE.contextWindow } as const
 
-/** The catalog rule of one model id; undefined outside the matched GLM-5.3 family (the request then keeps the DSH values). */
+/** The catalog rule of one model id; undefined outside the GLM-5.3 family and GLM-5.4 (the request then keeps the DSH values). */
 export function zcodeModelRule(model: string): ZcodeModelRule | undefined {
-  return GLM_53_MATCH.test(model) ? GLM_53_RULE : undefined
+  return GLM_53_MATCH.test(model) || GLM_54_MATCH.test(model) ? GLM_RULE : undefined
 }
 
 const OFFICIAL_IDS = new Map(OFFICIAL_GLM_MODEL_IDS.map(id => [id.toLowerCase(), id]))
