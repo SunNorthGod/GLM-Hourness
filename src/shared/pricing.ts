@@ -15,7 +15,10 @@
  * neither touches the other members.
  */
 import type { ChannelLoopDefault } from './channel-loop.ts'
-import type { ServiceLookup } from './dsh-min.ts'
+// The shapes' true source, not the dsh-min re-export: this file is reached by
+// the client's quota model (ui/src/glm-quota.ts), and the client compile has
+// no Node types, so no import here may reach a file that imports one.
+import type { ServiceLookup } from './cordis-min.ts'
 import type { TokenUsage } from './lm-min.ts'
 import type { QuotaRequest, QuotaView } from './quota.ts'
 

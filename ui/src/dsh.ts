@@ -31,7 +31,12 @@ export interface WorkspaceFilesRemote {
   list(sessionId: string, path: string, signal?: AbortSignal): Promise<RemoteResult<{ readonly path: string, readonly entries: readonly DirectoryEntry[], readonly truncated: boolean }>>
   /** Identity, version and size of one regular file, without content (dsh-api-workspace-files). */
   stat(sessionId: string, path: string, signal?: AbortSignal): Promise<RemoteResult<{ readonly absolutePath: string, readonly version: string, readonly bytes?: number }>>
-  readBytes(sessionId: string, path: string, options: Record<string, never>, signal?: AbortSignal): Promise<RemoteResult<{ readonly absolutePath: string, readonly version: string, readonly bytes?: number, readonly offset: number, readonly data: Uint8Array, readonly eof: boolean }>>
+  /**
+   * Complete file or one byte window; the range's `offset` is the 0-based
+   * first byte (dsh-api-workspace-files `readBytes`), how the quota facts
+   * take the journal's tail (ui/src/glm-quota.ts).
+   */
+  readBytes(sessionId: string, path: string, options: Record<string, never> | { readonly range?: { readonly offset?: number, readonly length?: number } }, signal?: AbortSignal): Promise<RemoteResult<{ readonly absolutePath: string, readonly version: string, readonly bytes?: number, readonly offset: number, readonly data: Uint8Array, readonly eof: boolean }>>
   changes(sessionId: string, path: string, lifetime: AbortSignal): unknown
 }
 
