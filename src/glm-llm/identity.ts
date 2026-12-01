@@ -23,10 +23,13 @@ export interface ZcodeIdentity {
  * ZCode release this channel presents as (docs/DESIGN.md §1). One value
  * feeds every version-bearing field: `User-Agent` / `X-ZCode-App-Version`,
  * the OAuth redirect `app_version`, the signing `X-Client-Version`, and the
- * project-token `clientVersion` (3.17.1 uses one constant for the last two,
- * as 3.16.3 did).
+ * project-token `clientVersion` (one constant for the last two, as
+ * 3.16.3 through 4.1.2 did). The value is the installed desktop release:
+ * 4.1.2 since the 2026-12-02 baseline re-pin. It enters the signing
+ * material and the OAuth parameters, so the real-network check of this
+ * value belongs to the post-merge verification, not to the unit face.
  */
-export const ZCODE_APP_VERSION = '3.17.1'
+export const ZCODE_APP_VERSION = '4.1.2'
 
 /**
  * The desktop identity: 3.16.3 sends `X-Title: Z Code@electron` because the

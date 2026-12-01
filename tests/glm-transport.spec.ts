@@ -44,8 +44,8 @@ test('context identity headers carry the device mid and drop the agent', () => {
 const TRACE = { sessionId: 's1', requestId: 'r1', traceId: 't1', queryId: 'q1', querySource: 'main_turn', sessionType: 'main' } as const
 
 test('withUserAgentSuffix follows 3.16.3 Y2: lower-cased names, later entries win, undefined drops, sorted output', () => {
-  const headers = withUserAgentSuffix({ 'X-B': '1', 'User-Agent': 'first', 'user-agent': 'ZCode/3.17.1', 'x-a': undefined }, 'ai/6.0.193', undefined, '')
-  assert.deepEqual(headers, { 'user-agent': 'ZCode/3.17.1 ai/6.0.193', 'x-b': '1' })
+  const headers = withUserAgentSuffix({ 'X-B': '1', 'User-Agent': 'first', 'user-agent': 'ZCode/4.1.2', 'x-a': undefined }, 'ai/6.0.193', undefined, '')
+  assert.deepEqual(headers, { 'user-agent': 'ZCode/4.1.2 ai/6.0.193', 'x-b': '1' })
   assert.deepEqual(withUserAgentSuffix({}, 'ai-sdk/anthropic/3.0.81'), { 'user-agent': 'ai-sdk/anthropic/3.0.81' })
 })
 
@@ -62,13 +62,13 @@ test('coding-plan model request headers: the PAT in both auth headers, the call 
   assert.equal(step['x-api-key'], 'fake-pat')
   assert.equal(step['anthropic-version'], '2023-06-01')
   assert.equal(step['content-type'], 'application/json')
-  assert.equal(step['user-agent'], 'ZCode/3.17.1 ai-sdk/provider-utils/4.0.27 runtime/node.js/22')
+  assert.equal(step['user-agent'], 'ZCode/4.1.2 ai-sdk/provider-utils/4.0.27 runtime/node.js/22')
   assert.equal(step['x-title'], 'Z Code@electron')
   const names = Object.keys(step)
   assert.deepEqual(names, [...names].sort())
   assert.ok(names.every(name => name === name.toLowerCase()))
   const title = buildModelRequestHeaders({ token: 'fake-pat', identity: DEFAULT_IDENTITY, trace: { ...TRACE, sessionType: 'other', querySource: 'session_title' }, generateText: true, env, runtime: 'runtime/node.js/22' })
-  assert.equal(title['user-agent'], 'ZCode/3.17.1 ai/6.0.193 ai-sdk/provider-utils/4.0.27 runtime/node.js/22')
+  assert.equal(title['user-agent'], 'ZCode/4.1.2 ai/6.0.193 ai-sdk/provider-utils/4.0.27 runtime/node.js/22')
 })
 
 test('start-plan auth uses the JWT bearer only, with the SDK UA suffix', () => {
@@ -88,7 +88,7 @@ test('trace headers follow 3.16.3 createModelRequestAttributionHeaders: query id
   assert.deepEqual(Object.keys(buildTraceHeaders({ sessionId: 's1', requestId: 'r1', traceId: 't1', sessionType: 'other' })), ['x-request-id', 'x-zcode-session-type', 'x-zcode-trace-id', 'x-session-id'])
 })
 
-test('3.17.1 session features: sorted unique values between the query source and x-session-id; none when empty, malformed or over 256 characters', () => {
+test('4.1.2 session features: sorted unique values between the query source and x-session-id; none when empty, malformed or over 256 characters', () => {
   const withFeatures = buildTraceHeaders({ ...TRACE, querySource: 'main_turn', sessionFeatures: ['tool_search_local', 'tool_search_called', 'tool_search_local'] })
   assert.deepEqual(Object.keys(withFeatures), ['x-request-id', 'x-zcode-session-type', 'x-zcode-trace-id', 'x-query-id', 'x-zcode-query-source', 'x-zcode-session-features', 'x-session-id'])
   assert.equal(withFeatures['x-zcode-session-features'], 'tool_search_called,tool_search_local')
@@ -262,11 +262,11 @@ test('the wire model id takes the official casing (3.16.3 GZt); catalog rules co
   assert.equal(zcodeModelRule('glm-5'), undefined)
 })
 
-test('start-plan model request headers via buildModelRequestHeaders omit x-api-key while keeping 3.17.1 UA and attribution', () => {
+test('start-plan model request headers via buildModelRequestHeaders omit x-api-key while keeping the ZCode UA and attribution', () => {
   const headers = buildModelRequestHeaders({ token: 'jwt-1', includeApiKey: false, identity: DEFAULT_IDENTITY, trace: TRACE, generateText: false, env, runtime: 'runtime/node.js/22' })
   assert.equal(headers.authorization, 'Bearer jwt-1')
   assert.equal('x-api-key' in headers, false)
-  assert.equal(headers['user-agent'], 'ZCode/3.17.1 ai-sdk/provider-utils/4.0.27 runtime/node.js/22')
+  assert.equal(headers['user-agent'], 'ZCode/4.1.2 ai-sdk/provider-utils/4.0.27 runtime/node.js/22')
   assert.equal(headers['x-zcode-query-source'], 'main_turn')
 })
 
