@@ -1,5 +1,8 @@
 {
   "kind": "feature",
+  "set": "regression",
+  "origin": { "kind": "seed", "commit": "22990cdd" },
+  "isolation": "fenced",
   "touches": ["docs/", ".llm/"],
   "limits": { "maxSteps": 30, "minutes": 12 }
 }

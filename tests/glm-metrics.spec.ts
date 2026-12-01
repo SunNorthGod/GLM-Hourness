@@ -218,8 +218,10 @@ test('one event per read started: a call within 60 seconds, a call that does not
   const gate: { release?: () => void } = {}
   c.quota = () => new Promise<Response>(resolve => { gate.release = () => { resolve(answer(reading(START))) } })
   const first = c.reader.view({ waitMs: 2000, asker: { kind: 'command', sessionId: 'starter' } })
-  const second = c.reader.view({ waitMs: 2000, asker: { kind: 'service', dir: 'C:/work/beta' } })
+  // The joined read keeps its starter, so the second call must find the first one already in flight: wait until the read started (the quota call ran and set the gate) or the two calls would race over who is the starter.
   for (let waited = 0; gate.release === undefined && waited < 2000; waited += 5) await new Promise(resolve => setTimeout(resolve, 5))
+  assert.ok(gate.release !== undefined, 'the first read started')
+  const second = c.reader.view({ waitMs: 2000, asker: { kind: 'service', dir: 'C:/work/beta' } })
   gate.release?.()
   await Promise.all([first, second])
   assert.deepEqual(c.handed.map(entry => entry.where), [{ sessionId: 'starter' }])

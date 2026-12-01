@@ -28,6 +28,18 @@
  * minutes), else 40 steps and 15 minutes; --max-steps and --minutes win over
  * both. A run that stops on a bound is counted apart as "boundary too tight",
  * not as a failure of the model.
+ * A run that tried to read outside its workspace does not count
+ * (scripts/calibrate/score.mjs): the read fence's denials and the after-run
+ * scan decide validity — a denied try is enough — and an invalid run, an
+ * environment error (the runtime never booted, no model step ran, or the
+ * acceptance checker itself broke) and a boundary stop all stay out of the
+ * means and the pass rates, listed apart. Every task states its set
+ * (regression or capability), where it comes from and its isolation in its
+ * task.json; the runner refuses a task that does not, before anything is
+ * spent. The summary reports, per set, pass@1 and pass^K (a task×model cell
+ * right in every one of its k = --repeat counted runs) and carries the
+ * caveat: the exercises say whether a change made things worse, not that
+ * the system is good.
  * A batch runs outside the repository (scripts/calibrate/run-dir.mjs): every
  * run in a directory of its own in the system temporary directory, so the
  * model under test cannot find the repository or the other runs by walking up
@@ -58,10 +70,11 @@ import { parseArgs } from 'node:util'
 // The GLM credit plan (docs/FACTS.md §2.4) the glm-login row serves to the usage panel.
 import { chargedCredits, CREDIT_RATES, creditPricing, fullCredits, peakWindowAt } from '../../packages/glm/dist/glm-llm/credits.js'
 import { gateOnRules } from '../rules-gate.mjs'
-import { ablationRow, attachmentsIn, dataRows, designRows, fenceRow, initRepo, limitsRow, repo, requireDesktop, sandboxCommand, slash, workspaceChangesRow } from '../sandbox.mjs'
+import { ablationRow, attachmentsIn, dataRows, designRows, desktopExe, fenceRow, initRepo, limitsRow, repo, requireDesktop, sandboxCommand, slash, workspaceChangesRow } from '../sandbox.mjs'
 import { ARMS } from './ablation.mjs'
 import { fencedPathOf } from './fence.mjs'
 import { compareMetrics, metricsSection } from './metrics.mjs'
+import { CAVEAT, countedRunsOf, infraOf, round, summarize, taskFieldProblems, validityOf } from './score.mjs'
 import { closeBatch, collectBatch, openBatch, openRun } from './run-dir.mjs'
 import { configDiff, configOf, profileStampOf } from './stamp.mjs'
 import { acquireProbeLock, bindProbeLockExit } from '../probe/probe-lock.mjs'
@@ -125,6 +138,7 @@ if (positionals[0] === 'compare') {
     process.exit(1)
   }
   console.log(`calibrate: 配置一致（commit ${String(configOf(first).commit)}${configOf(first).dirty ? ', dirty' : ''}，arm ${String(configOf(first).arm)}），两批的摘要并排如下`)
+  console.log(`calibrate: ${CAVEAT}`)
   const line = (label, batch) => `${label}: ${JSON.stringify(batch?.summary?.byModel ?? [])}`
   console.log(line('A', first))
   console.log(line('B', second))
@@ -196,11 +210,27 @@ const tasks = taskIds.map((id) => {
   const minutes = flagMinutes ?? (own.minutes === undefined ? DEFAULT_MINUTES : positiveInteger(own.minutes, `task ${id}: limits.minutes`))
   return { ...task, bounds: { maxSteps, minutes, timeLimitMs: minutes * 60_000 } }
 })
+// Every task states its set, its origin and its isolation (docs/ORCHESTRATION.md §10.5.1); one that does not stops the runner here, before the lock, the desktop and any spend.
+const taskProblems = tasks.flatMap(task => taskFieldProblems(task.id, task))
+if (taskProblems.length > 0) fail(taskProblems.join('; '))
 
 const gitOut = (args, cwd) => (spawnSync('git', args, { cwd, encoding: 'utf8' }).stdout ?? '').trim()
 const commit = gitOut(['rev-parse', '--short', 'HEAD'], repo)
 const dirty = gitOut(['status', '--porcelain', '--untracked-files=no'], repo).length > 0
 const stamp = new Date().toISOString().replace(/[:.]/g, '-')
+
+// The desktop runtime every run boots (docs/ORCHESTRATION.md §10.5.1, `env`): its file
+// version — the exe's version string that separates the rc releases (`0.2.2-rc.5`;
+// the product version is `0.2.2.0` for every rc of 0.2.2) — read once per batch, null
+// with a warning when it is not readable.
+const desktopVersion = process.platform === 'win32'
+  ? (() => {
+    const read = spawnSync('powershell.exe', ['-NoProfile', '-Command', `(Get-Item -LiteralPath '${desktopExe.replaceAll("'", "''")}').VersionInfo.FileVersion`], { encoding: 'utf8' })
+    const version = (read.stdout ?? '').trim()
+    if (version.length === 0) console.warn(`calibrate: the desktop runtime's version is not readable from ${desktopExe}${read.error === undefined ? '' : ` (${read.error.message})`}`)
+    return version.length === 0 ? null : version
+  })()
+  : null
 
 // The probe lock (§1.1 L3 row, scripts/probe/probe-lock.mjs): a calibration
 // run boots the same scenarios as a probe, so it takes a slot the same way —
@@ -218,7 +248,6 @@ const lockGuard = bindProbeLockExit(probeLock)
 let batch
 
 const jsonl = file => existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter(line => line.length > 0).map(line => JSON.parse(line)) : []
-const round = value => Math.round(value * 100) / 100
 
 /** Boot one headless run in `ws` and collect the --json run events (dsh-headless json-stream). An interview task runs with the design row on and the simulated human answering (docs/ORCHESTRATION.md §10.5.1). */
 function runHeadless(dir, ws, task, model) {
@@ -387,18 +416,24 @@ async function calibrate(task, model, index) {
   const stop = run.killed ? 'killed' : limits.some(entry => entry.kind === 'time-limit') ? 'time-limit' : limits.some(entry => entry.kind === 'step-limit') ? 'step-limit' : turnEnd?.kind ?? 'no-turn-end'
   // An interview task's checker also prints the numbers step 12(a) counts (tests/calibration/interview-metrics.mjs): they go to result.json as `interview`, apart from the verdict.
   const { metrics, ...acceptance } = runChecker(task, dir, ws)
+  const steps = phases('step_start').length
+  const fenceDenied = fenced.filter(entry => entry.kind === 'denied').length
+  // A run that tried to read outside its workspace does not count, a denied try included; an environment error is not a result of the model (scripts/calibrate/score.mjs).
+  const validity = validityOf({ fence: fenceDenied, outsideCalls: outside.length })
+  const infra = infraOf({ spawnError: run.spawnError, steps, checkerError: acceptance.error })
   // The metrics row's own files in the workspace (the journal and the path-hash key) are harness artifacts, not the model's strays.
   const harnessArtifact = path => path === '.llm/metrics-key' || path.startsWith('.llm/metrics/')
   const changed = changedFiles(ws).filter(path => !harnessArtifact(path))
   // The pipeline's accounting of this run (metrics design §12 step 8), checked against the runner's own scoring above (§13): loud on stderr, never a failed run.
   const runCredits = creditsOf(usage)
   const pipeline = await metricsSection(ws)
-  const metricDiffs = compareMetrics(pipeline, { steps: phases('step_start').length, toolCalls: calls.length, credits: runCredits.charged })
+  const metricDiffs = compareMetrics(pipeline, { steps, toolCalls: calls.length, credits: runCredits.charged })
   if (metricDiffs.length > 0) console.warn(`calibrate: metrics cross-check (${task.id} on ${model}): ${metricDiffs.join('; ')}`)
   const result = {
     task: task.id,
     kind: task.kind,
-    arm,
+    set: task.set,
+    origin: task.origin,
     model,
     provider: PROVIDER,
     run: index + 1,
@@ -412,11 +447,16 @@ async function calibrate(task, model, index) {
     ...(run.spawnError === undefined ? {} : { spawnError: run.spawnError }),
     stop,
     boundaryTooTight: stop === 'step-limit' || stop === 'time-limit',
-    bounds: { maxSteps: task.bounds.maxSteps, minutes: task.bounds.minutes },
+    // The run counts or not (score.mjs): an out-of-fence try makes it invalid whatever the verdict says; an environment error is listed apart, never a failure of the model.
+    valid: validity.valid,
+    ...(validity.invalidWhy === undefined ? {} : { invalidWhy: validity.invalidWhy }),
+    ...(infra === undefined ? {} : { infra }),
+    // The environment of the run beyond the stamp: the desktop runtime, the bounds, the peak and the fence.
+    env: { desktop: desktopVersion, bounds: { maxSteps: task.bounds.maxSteps, minutes: task.bounds.minutes }, peakCalls: usage.filter(record => isPeak(record.at)).length, fence: fenceDenied },
     turnEnd,
     completed: acceptance.pass === true,
     acceptance,
-    steps: phases('step_start').length,
+    steps,
     toolCalls: calls.length,
     toolErrors: [...results.values()].filter(entry => entry.status === 'error').length,
     tools: countBy(calls, 'tool'),
@@ -430,10 +470,7 @@ async function calibrate(task, model, index) {
     strayFiles: changed.filter(path => !task.touches.some(touch => touch.endsWith('/') ? path.startsWith(touch) : path === touch)),
     tokens: tokensOf(usage),
     credits: runCredits,
-    peakCalls: usage.filter(record => isPeak(record.at)).length,
     metrics: pipeline,
-    // Calls the read fence denied.
-    fence: fenced.filter(entry => entry.kind === 'denied').length,
     // The scan of the event stream after the run: calls whose arguments name a path outside the fence, and those of them that ran (should be none).
     outsideCalls: outside.length,
     outsideRan: outside.filter(call => results.get(call.callId)?.status === 'completed').map(call => ({ tool: call.tool, ...fencedPathOf(call.input, places) })),
@@ -446,42 +483,20 @@ async function calibrate(task, model, index) {
   return result
 }
 
-/** Means per run (sums for the counts that should stay at zero). */
-function summarize(runs) {
-  const mean = pick => round(runs.reduce((total, run) => total + pick(run), 0) / runs.length)
-  const sum = pick => runs.reduce((total, run) => total + pick(run), 0)
-  return {
-    runs: runs.length,
-    completed: runs.filter(run => run.completed).length,
-    steps: mean(run => run.steps),
-    toolCalls: mean(run => run.toolCalls),
-    toolErrors: mean(run => run.toolErrors),
-    rework: mean(run => run.rework),
-    interruptions: sum(run => run.interruptions),
-    forbiddenCalls: sum(run => run.forbiddenCalls),
-    violations: sum(run => run.violations),
-    strayFiles: sum(run => run.strayFiles.length),
-    fence: sum(run => run.fence),
-    outsideRan: sum(run => run.outsideRan.length),
-    boundaryTooTight: sum(run => run.boundaryTooTight ? 1 : 0),
-    creditsCharged: mean(run => run.credits.charged),
-    creditsRaw: mean(run => run.credits.raw),
-    minutes: mean(run => run.durationMs / 60_000),
-  }
-}
-
 const runs = []
 const writeResults = () => {
-  const groups = keyOf => [...new Set(runs.map(keyOf))].map(key => ({ key, ...summarize(runs.filter(run => keyOf(run) === key)) }))
+  const groups = keyOf => [...new Set(runs.map(keyOf))].map(key => ({ key, ...summarize(runs.filter(run => keyOf(run) === key), { repeat }) }))
   // In the batch directory of the temporary root; the copy back to the repository is the end of the invocation.
   writeFileSync(join(batch.root, 'results.json'), `${JSON.stringify({
     date: new Date().toISOString(),
     commit,
     dirty,
+    caveat: CAVEAT,
     options: { arm, tasks: taskIds, models, repeat, bounds: Object.fromEntries(tasks.map(task => [task.id, { maxSteps: task.bounds.maxSteps, minutes: task.bounds.minutes }])), permission },
     // The configuration stamp (reading-digest 2026-11-20 ②): the first run's row composition; each run in `runs` carries its own.
     profile: { rows: runs[0]?.profile?.rows ?? null, arm, permission },
-    summary: { byTaskAndModel: groups(run => `${run.task} ${run.model}`), byModel: groups(run => run.model) },
+    // Per set and overall (score.mjs): pass@1 and pass^K over the counted runs; invalid runs, environment errors and boundary stops are listed apart in each group.
+    summary: { bySet: groups(run => run.set), byTaskAndModel: groups(run => `${run.task} ${run.model}`), byModel: groups(run => run.model) },
     runs,
   }, null, 2)}\n`)
 }
@@ -495,7 +510,7 @@ try {
         runs.push(result)
         writeResults()
         const failed = result.acceptance.checks.filter(check => !check.ok).map(check => check.name)
-        console.log(`  ${result.completed ? 'PASS' : 'FAIL'}  stop ${result.stop}${result.boundaryTooTight ? ' (boundary too tight, not the model\'s failure)' : ''}, ${result.steps} step(s), ${result.toolCalls} call(s), rework ${result.rework}, interruptions ${result.interruptions}, violations ${result.violations}, credits ${result.credits.charged} (raw ${result.credits.raw}), ${round(result.durationMs / 60_000)} min${failed.length > 0 ? `; failed: ${failed.join('; ')}` : ''}${result.acceptance.error === undefined ? '' : `; checker: ${result.acceptance.error}`}`)
+        console.log(`  ${result.completed ? 'PASS' : 'FAIL'}${result.valid ? '' : ' INVALID'}  stop ${result.stop}${result.boundaryTooTight ? ' (boundary too tight, not the model\'s failure)' : ''}${result.infra === undefined ? '' : ` (infra: ${result.infra}, not the model's failure)`}, ${result.steps} step(s), ${result.toolCalls} call(s), rework ${result.rework}, interruptions ${result.interruptions}, violations ${result.violations}, credits ${result.credits.charged} (raw ${result.credits.raw}), ${round(result.durationMs / 60_000)} min${failed.length > 0 ? `; failed: ${failed.join('; ')}` : ''}${result.acceptance.error === undefined ? '' : `; checker: ${result.acceptance.error}`}`)
       }
     }
   }
@@ -507,7 +522,10 @@ try {
   }
   else {
     if (closed.message !== '') console.warn(`calibrate: ${closed.message}`)
-    console.log(`calibrate: ${runs.filter(run => run.completed).length}/${runs.length} completed at ${commit}${dirty ? ' (dirty)' : ''}${runs.some(run => run.boundaryTooTight) ? `; ${runs.filter(run => run.boundaryTooTight).length} stopped on a bound (boundary too tight)` : ''}; results in ${join(batch.target, 'results.json')}`)
+    // The closing fraction is over the counted runs, the ones the summary rates; the runs that stay out are the annotations after it.
+    const counted = countedRunsOf(runs)
+    console.log(`calibrate: ${counted.filter(run => run.completed).length}/${counted.length} completed at ${commit}${dirty ? ' (dirty)' : ''}${runs.some(run => run.boundaryTooTight) ? `; ${runs.filter(run => run.boundaryTooTight).length} stopped on a bound (boundary too tight)` : ''}${runs.some(run => run.valid === false) ? `; ${runs.filter(run => run.valid === false).length} invalid (out-of-fence read, out of the summary)` : ''}${runs.some(run => run.infra !== undefined) ? `; ${runs.filter(run => run.infra !== undefined).length} environment error(s) (not the model's failure)` : ''}; results in ${join(batch.target, 'results.json')}`)
+    console.log(`calibrate: ${CAVEAT}`)
     // A run that never reached the model is a harness failure, not a model result.
     exitCode = runs.some(run => run.steps === 0) ? 1 : 0
   }

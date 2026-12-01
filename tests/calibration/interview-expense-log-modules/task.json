@@ -1,5 +1,8 @@
 {
   "kind": "interview",
+  "set": "capability",
+  "origin": { "kind": "seed" },
+  "isolation": "fenced",
   "touches": ["docs/graph/"],
   "limits": { "maxSteps": 200, "minutes": 60 },
   "human": {

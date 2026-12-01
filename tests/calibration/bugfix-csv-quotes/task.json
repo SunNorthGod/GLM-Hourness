@@ -1,4 +1,7 @@
 {
   "kind": "bugfix",
+  "set": "regression",
+  "origin": { "kind": "seed" },
+  "isolation": "fenced",
   "touches": ["src/", "test/"]
 }
