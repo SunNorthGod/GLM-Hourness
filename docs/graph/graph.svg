@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1585" height="23134" viewBox="0 0 1585 23134" font-family="system-ui, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" data-revision="ee364bb22993">
-<title>项目图 · 修订 ee364bb22993 · 336 个节点</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1585" height="23288" viewBox="0 0 1585 23288" font-family="system-ui, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" data-revision="7b398076350e">
+<title>项目图 · 修订 7b398076350e · 338 个节点</title>
 <defs><marker id="graph-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="graph-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
-<rect width="1585" height="23134" fill="#ffffff"/>
+<rect width="1585" height="23288" fill="#ffffff"/>
 <g data-legend="true" transform="translate(20 20)">
 <rect width="596" height="134" rx="8" fill="#f9fafb" stroke="#e5e7eb"/>
-<text x="10" y="23" font-size="13" font-weight="600" fill="#111827">项目图 · 修订 ee364bb22993 · 336 个节点</text>
+<text x="10" y="23" font-size="13" font-weight="600" fill="#111827">项目图 · 修订 7b398076350e · 338 个节点</text>
 <text x="10" y="48.2" font-size="12" fill="#6b7280">状态</text>
 <rect x="54" y="37" width="28" height="14" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
 <text x="88" y="48.2" font-size="12" fill="#111827">完成</text>
@@ -44,8 +44,8 @@
 <text x="10" y="118.2" font-size="12" fill="#6b7280">箭头指向后来的一方：从前置指向依赖它的节点，从来源指向因它而有的节点，从旧节点指向取代它的新节点</text>
 </g>
 <g data-graph="true" transform="translate(20 170)">
-<path data-edge="parent" data-node="m0" data-to="hourness" d="M215 8499C247 8499 247 24.5 279 24.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="orch" data-to="hourness" d="M215 8499C247 8499 247 8152.5 279 8152.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="m0" data-to="hourness" d="M215 8576C247 8576 247 24.5 279 24.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="orch" data-to="hourness" d="M215 8576C247 8576 247 8152.5 279 8152.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
 <path data-edge="parent" data-node="d-native-panel" data-to="orch" d="M508 8152.5C540 8152.5 540 104.5 572 104.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
 <path data-edge="parent" data-node="m2" data-to="orch" d="M508 8152.5C540 8152.5 540 675.5 572 675.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
 <path data-edge="parent" data-node="q-graph-design" data-to="m2" d="M861 675.5C893 675.5 893 193.5 925 193.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
@@ -277,105 +277,107 @@
 <path data-edge="parent" data-node="data-journal-lock-flake" data-to="orch" d="M508 8152.5C540 8152.5 540 16046.5 572 16046.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
 <path data-edge="parent" data-node="docs-hygiene-2026-11-07" data-to="orch" d="M508 8152.5C540 8152.5 540 16123.5 572 16123.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
 <path data-edge="parent" data-node="zc-design-context-ug" data-to="orch" d="M508 8152.5C540 8152.5 540 16200.5 572 16200.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="d-graph-programming" data-to="hourness" d="M215 8499C247 8499 247 16280.5 279 16280.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="question-27" data-to="hourness" d="M215 8499C247 8499 247 16357.5 279 16357.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="norm-merge-gate" data-to="hourness" d="M215 8499C247 8499 247 16443.5 279 16443.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="norm-review-floor" data-to="hourness" d="M215 8499C247 8499 247 16511.5 279 16511.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="task-8" data-to="hourness" d="M215 8499C247 8499 247 16591.5 279 16591.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="d-graph-programming" data-to="hourness" d="M215 8576C247 8576 247 16280.5 279 16280.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="question-27" data-to="hourness" d="M215 8576C247 8576 247 16357.5 279 16357.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="norm-merge-gate" data-to="hourness" d="M215 8576C247 8576 247 16443.5 279 16443.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="norm-review-floor" data-to="hourness" d="M215 8576C247 8576 247 16511.5 279 16511.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="task-8" data-to="hourness" d="M215 8576C247 8576 247 16591.5 279 16591.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
 <path data-edge="parent" data-node="task-12" data-to="task-8" d="M508 16591.5C540 16591.5 540 16591.5 572 16591.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="task-9" data-to="hourness" d="M215 8499C247 8499 247 16680.5 279 16680.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="task-9" data-to="hourness" d="M215 8576C247 8576 247 16680.5 279 16680.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
 <path data-edge="parent" data-node="task-16" data-to="task-9" d="M508 16680.5C540 16680.5 540 16680.5 572 16680.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="task-13" data-to="hourness" d="M215 8499C247 8499 247 16760.5 279 16760.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="risk-9" data-to="hourness" d="M215 8499C247 8499 247 16828.5 279 16828.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="zc-desktop-lock" data-to="hourness" d="M215 8499C247 8499 247 16896.5 279 16896.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="zc-probe-runner" data-to="hourness" d="M215 8499C247 8499 247 16964.5 279 16964.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="q-old-folder" data-to="glm-house" d="M215 19098C247 19098 247 17071.5 279 17071.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="zcode-3171" data-to="glm-house" d="M215 19098C247 19098 247 17157.5 279 17157.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="zcode-3171-follow" data-to="glm-house" d="M215 19098C247 19098 247 17243.5 279 17243.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="d-zcode-3171" data-to="glm-house" d="M215 19098C247 19098 247 17329.5 279 17329.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="d-zcode-412" data-to="glm-house" d="M215 19098C247 19098 247 17415.5 279 17415.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="zc-zcode-412" data-to="glm-house" d="M215 19098C247 19098 247 17492.5 279 17492.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="d-glm54" data-to="glm-house" d="M215 19098C247 19098 247 17569.5 279 17569.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="zc-glm54" data-to="glm-house" d="M215 19098C247 19098 247 17646.5 279 17646.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="zc-no-adapter" data-to="glm-house" d="M215 19098C247 19098 247 17741.5 279 17741.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="bottom" data-to="glm-house" d="M215 19098C247 19098 247 19486.5 279 19486.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="q-glm-route" data-to="bottom" d="M508 19486.5C540 19486.5 540 17848.5 572 17848.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="risk-signing" data-to="bottom" d="M508 19486.5C540 19486.5 540 17925.5 572 17925.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="d-direct" data-to="bottom" d="M508 19486.5C540 19486.5 540 18002.5 572 18002.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="d-baseline" data-to="bottom" d="M508 19486.5C540 19486.5 540 18079.5 572 18079.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="d-toolsearch" data-to="bottom" d="M508 19486.5C540 19486.5 540 18165.5 572 18165.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="q-cot" data-to="bottom" d="M508 19486.5C540 19486.5 540 18251.5 572 18251.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="risk-l3-only" data-to="bottom" d="M508 19486.5C540 19486.5 540 18328.5 572 18328.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="risk-rc3" data-to="bottom" d="M508 19486.5C540 19486.5 540 18405.5 572 18405.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="compact-recall" data-to="bottom" d="M508 19486.5C540 19486.5 540 18491.5 572 18491.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="glm-context-window" data-to="bottom" d="M508 19486.5C540 19486.5 540 18577.5 572 18577.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="compact-recall-redact" data-to="bottom" d="M508 19486.5C540 19486.5 540 18654.5 572 18654.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="glm-subdir-instructions" data-to="bottom" d="M508 19486.5C540 19486.5 540 18749.5 572 18749.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="m1" data-to="bottom" d="M508 19486.5C540 19486.5 540 19990.5 572 19990.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="m1-1" data-to="m1" d="M861 19990.5C893 19990.5 893 18856.5 925 18856.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="m1-2" data-to="m1" d="M861 19990.5C893 19990.5 893 18924.5 925 18924.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="m1-3" data-to="m1" d="M861 19990.5C893 19990.5 893 18983.5 925 18983.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="m1-6" data-to="m1" d="M861 19990.5C893 19990.5 893 19051.5 925 19051.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="m1-8" data-to="m1" d="M861 19990.5C893 19990.5 893 19128.5 925 19128.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="m1-7" data-to="m1" d="M861 19990.5C893 19990.5 893 19205.5 925 19205.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="q-profile-cleanup" data-to="m1" d="M861 19990.5C893 19990.5 893 19282.5 925 19282.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="m1-11" data-to="m1" d="M861 19990.5C893 19990.5 893 19350.5 925 19350.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="m1-4" data-to="m1" d="M861 19990.5C893 19990.5 893 19418.5 925 19418.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="m1-10" data-to="m1" d="M861 19990.5C893 19990.5 893 19495.5 925 19495.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="m1-cleanup" data-to="m1" d="M861 19990.5C893 19990.5 893 19581.5 925 19581.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="m1-usage" data-to="m1" d="M861 19990.5C893 19990.5 893 19658.5 925 19658.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="m1-5" data-to="m1" d="M861 19990.5C893 19990.5 893 19726.5 925 19726.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="q-l4" data-to="m1" d="M861 19990.5C893 19990.5 893 19794.5 925 19794.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="m1-compact" data-to="m1" d="M861 19990.5C893 19990.5 893 19862.5 925 19862.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="q-checkers" data-to="m1" d="M861 19990.5C893 19990.5 893 19939.5 925 19939.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="m1-images" data-to="m1" d="M861 19990.5C893 19990.5 893 20016.5 925 20016.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="m1-9" data-to="m1" d="M861 19990.5C893 19990.5 893 20093.5 925 20093.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="q-gitleaks" data-to="m1" d="M861 19990.5C893 19990.5 893 20170.5 925 20170.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="q-eslint-js" data-to="m1" d="M861 19990.5C893 19990.5 893 20238.5 925 20238.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="q-scripts-dev" data-to="m1" d="M861 19990.5C893 19990.5 893 20306.5 925 20306.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="q-typescript" data-to="m1" d="M861 19990.5C893 19990.5 893 20374.5 925 20374.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="m1-followups" data-to="m1" d="M861 19990.5C893 19990.5 893 20460.5 925 20460.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="m1-signing" data-to="m1" d="M861 19990.5C893 19990.5 893 20567.5 925 20567.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="question-3" data-to="m1-signing" d="M1210 20567.5C1242 20567.5 1242 20567.5 1274 20567.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="m1-l4fix" data-to="m1" d="M861 19990.5C893 19990.5 893 20647.5 925 20647.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="m1-cache" data-to="m1" d="M861 19990.5C893 19990.5 893 20715.5 925 20715.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="m1-cache-flash" data-to="m1" d="M861 19990.5C893 19990.5 893 20804.5 925 20804.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="question-5" data-to="m1-cache-flash" d="M1210 20804.5C1242 20804.5 1242 20804.5 1274 20804.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="m1-parity" data-to="m1" d="M861 19990.5C893 19990.5 893 21009 925 21009" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="question-6" data-to="m1-parity" d="M1210 21009C1242 21009 1242 20893.5 1274 20893.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="question-7" data-to="m1-parity" d="M1210 21009C1242 21009 1242 20970.5 1274 20970.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="question-8" data-to="m1-parity" d="M1210 21009C1242 21009 1242 21047.5 1274 21047.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="question-9" data-to="m1-parity" d="M1210 21009C1242 21009 1242 21124.5 1274 21124.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="risk-2" data-to="goal-1" d="M215 21695C247 21695 247 21222.5 279 21222.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="risk-3" data-to="goal-1" d="M215 21695C247 21695 247 21281.5 279 21281.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="risk-4" data-to="goal-1" d="M215 21695C247 21695 247 21340.5 279 21340.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="question-42" data-to="goal-1" d="M215 21695C247 21695 247 21399.5 279 21399.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="task-2" data-to="goal-1" d="M215 21695C247 21695 247 21458.5 279 21458.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="task-3" data-to="goal-1" d="M215 21695C247 21695 247 21517.5 279 21517.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="decision-1" data-to="goal-1" d="M215 21695C247 21695 247 21585.5 279 21585.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="task-1" data-to="goal-1" d="M215 21695C247 21695 247 21674.5 279 21674.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="task-11" data-to="task-1" d="M508 21674.5C540 21674.5 540 21674.5 572 21674.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="task-4" data-to="goal-1" d="M215 21695C247 21695 247 21754.5 279 21754.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="question-43" data-to="goal-1" d="M215 21695C247 21695 247 21813.5 279 21813.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="question-44" data-to="goal-1" d="M215 21695C247 21695 247 21872.5 279 21872.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="question-45" data-to="goal-1" d="M215 21695C247 21695 247 21931.5 279 21931.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="risk-8" data-to="goal-1" d="M215 21695C247 21695 247 21990.5 279 21990.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="question-47" data-to="goal-1" d="M215 21695C247 21695 247 22049.5 279 22049.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="question-48" data-to="goal-1" d="M215 21695C247 21695 247 22108.5 279 22108.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="question-49" data-to="goal-1" d="M215 21695C247 21695 247 22167.5 279 22167.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="risk-5" data-to="goal-2" d="M215 22588C247 22588 247 22256.5 279 22256.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="risk-6" data-to="goal-2" d="M215 22588C247 22588 247 22315.5 279 22315.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="risk-7" data-to="goal-2" d="M215 22588C247 22588 247 22374.5 279 22374.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="question-46" data-to="goal-2" d="M215 22588C247 22588 247 22433.5 279 22433.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="decision-3" data-to="goal-2" d="M215 22588C247 22588 247 22501.5 279 22501.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="task-6" data-to="goal-2" d="M215 22588C247 22588 247 22581.5 279 22581.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="task-14" data-to="task-6" d="M508 22581.5C540 22581.5 540 22581.5 572 22581.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="decision-2" data-to="goal-2" d="M215 22588C247 22588 247 22661.5 279 22661.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="task-5" data-to="goal-2" d="M215 22588C247 22588 247 22750.5 279 22750.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="task-10" data-to="task-5" d="M508 22750.5C540 22750.5 540 22750.5 572 22750.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="task-7" data-to="goal-2" d="M215 22588C247 22588 247 22830.5 279 22830.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="task-15" data-to="task-7" d="M508 22830.5C540 22830.5 540 22830.5 572 22830.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
-<path data-edge="parent" data-node="decision-4" data-to="goal-2" d="M215 22588C247 22588 247 22910.5 279 22910.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="task-13" data-to="hourness" d="M215 8576C247 8576 247 16760.5 279 16760.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="risk-9" data-to="hourness" d="M215 8576C247 8576 247 16828.5 279 16828.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="zc-desktop-lock" data-to="hourness" d="M215 8576C247 8576 247 16896.5 279 16896.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="zc-probe-runner" data-to="hourness" d="M215 8576C247 8576 247 16964.5 279 16964.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="zc-docs-drift" data-to="hourness" d="M215 8576C247 8576 247 17041.5 279 17041.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="zc-loop-wake-outcome" data-to="hourness" d="M215 8576C247 8576 247 17118.5 279 17118.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="q-old-folder" data-to="glm-house" d="M215 19252C247 19252 247 17225.5 279 17225.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="zcode-3171" data-to="glm-house" d="M215 19252C247 19252 247 17311.5 279 17311.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="zcode-3171-follow" data-to="glm-house" d="M215 19252C247 19252 247 17397.5 279 17397.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="d-zcode-3171" data-to="glm-house" d="M215 19252C247 19252 247 17483.5 279 17483.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="d-zcode-412" data-to="glm-house" d="M215 19252C247 19252 247 17569.5 279 17569.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="zc-zcode-412" data-to="glm-house" d="M215 19252C247 19252 247 17646.5 279 17646.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="d-glm54" data-to="glm-house" d="M215 19252C247 19252 247 17723.5 279 17723.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="zc-glm54" data-to="glm-house" d="M215 19252C247 19252 247 17800.5 279 17800.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="zc-no-adapter" data-to="glm-house" d="M215 19252C247 19252 247 17895.5 279 17895.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="bottom" data-to="glm-house" d="M215 19252C247 19252 247 19640.5 279 19640.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="q-glm-route" data-to="bottom" d="M508 19640.5C540 19640.5 540 18002.5 572 18002.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="risk-signing" data-to="bottom" d="M508 19640.5C540 19640.5 540 18079.5 572 18079.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="d-direct" data-to="bottom" d="M508 19640.5C540 19640.5 540 18156.5 572 18156.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="d-baseline" data-to="bottom" d="M508 19640.5C540 19640.5 540 18233.5 572 18233.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="d-toolsearch" data-to="bottom" d="M508 19640.5C540 19640.5 540 18319.5 572 18319.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="q-cot" data-to="bottom" d="M508 19640.5C540 19640.5 540 18405.5 572 18405.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="risk-l3-only" data-to="bottom" d="M508 19640.5C540 19640.5 540 18482.5 572 18482.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="risk-rc3" data-to="bottom" d="M508 19640.5C540 19640.5 540 18559.5 572 18559.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="compact-recall" data-to="bottom" d="M508 19640.5C540 19640.5 540 18645.5 572 18645.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="glm-context-window" data-to="bottom" d="M508 19640.5C540 19640.5 540 18731.5 572 18731.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="compact-recall-redact" data-to="bottom" d="M508 19640.5C540 19640.5 540 18808.5 572 18808.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="glm-subdir-instructions" data-to="bottom" d="M508 19640.5C540 19640.5 540 18903.5 572 18903.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="m1" data-to="bottom" d="M508 19640.5C540 19640.5 540 20144.5 572 20144.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="m1-1" data-to="m1" d="M861 20144.5C893 20144.5 893 19010.5 925 19010.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="m1-2" data-to="m1" d="M861 20144.5C893 20144.5 893 19078.5 925 19078.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="m1-3" data-to="m1" d="M861 20144.5C893 20144.5 893 19137.5 925 19137.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="m1-6" data-to="m1" d="M861 20144.5C893 20144.5 893 19205.5 925 19205.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="m1-8" data-to="m1" d="M861 20144.5C893 20144.5 893 19282.5 925 19282.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="m1-7" data-to="m1" d="M861 20144.5C893 20144.5 893 19359.5 925 19359.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="q-profile-cleanup" data-to="m1" d="M861 20144.5C893 20144.5 893 19436.5 925 19436.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="m1-11" data-to="m1" d="M861 20144.5C893 20144.5 893 19504.5 925 19504.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="m1-4" data-to="m1" d="M861 20144.5C893 20144.5 893 19572.5 925 19572.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="m1-10" data-to="m1" d="M861 20144.5C893 20144.5 893 19649.5 925 19649.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="m1-cleanup" data-to="m1" d="M861 20144.5C893 20144.5 893 19735.5 925 19735.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="m1-usage" data-to="m1" d="M861 20144.5C893 20144.5 893 19812.5 925 19812.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="m1-5" data-to="m1" d="M861 20144.5C893 20144.5 893 19880.5 925 19880.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="q-l4" data-to="m1" d="M861 20144.5C893 20144.5 893 19948.5 925 19948.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="m1-compact" data-to="m1" d="M861 20144.5C893 20144.5 893 20016.5 925 20016.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="q-checkers" data-to="m1" d="M861 20144.5C893 20144.5 893 20093.5 925 20093.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="m1-images" data-to="m1" d="M861 20144.5C893 20144.5 893 20170.5 925 20170.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="m1-9" data-to="m1" d="M861 20144.5C893 20144.5 893 20247.5 925 20247.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="q-gitleaks" data-to="m1" d="M861 20144.5C893 20144.5 893 20324.5 925 20324.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="q-eslint-js" data-to="m1" d="M861 20144.5C893 20144.5 893 20392.5 925 20392.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="q-scripts-dev" data-to="m1" d="M861 20144.5C893 20144.5 893 20460.5 925 20460.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="q-typescript" data-to="m1" d="M861 20144.5C893 20144.5 893 20528.5 925 20528.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="m1-followups" data-to="m1" d="M861 20144.5C893 20144.5 893 20614.5 925 20614.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="m1-signing" data-to="m1" d="M861 20144.5C893 20144.5 893 20721.5 925 20721.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="question-3" data-to="m1-signing" d="M1210 20721.5C1242 20721.5 1242 20721.5 1274 20721.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="m1-l4fix" data-to="m1" d="M861 20144.5C893 20144.5 893 20801.5 925 20801.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="m1-cache" data-to="m1" d="M861 20144.5C893 20144.5 893 20869.5 925 20869.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="m1-cache-flash" data-to="m1" d="M861 20144.5C893 20144.5 893 20958.5 925 20958.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="question-5" data-to="m1-cache-flash" d="M1210 20958.5C1242 20958.5 1242 20958.5 1274 20958.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="m1-parity" data-to="m1" d="M861 20144.5C893 20144.5 893 21163 925 21163" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="question-6" data-to="m1-parity" d="M1210 21163C1242 21163 1242 21047.5 1274 21047.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="question-7" data-to="m1-parity" d="M1210 21163C1242 21163 1242 21124.5 1274 21124.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="question-8" data-to="m1-parity" d="M1210 21163C1242 21163 1242 21201.5 1274 21201.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="question-9" data-to="m1-parity" d="M1210 21163C1242 21163 1242 21278.5 1274 21278.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="risk-2" data-to="goal-1" d="M215 21849C247 21849 247 21376.5 279 21376.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="risk-3" data-to="goal-1" d="M215 21849C247 21849 247 21435.5 279 21435.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="risk-4" data-to="goal-1" d="M215 21849C247 21849 247 21494.5 279 21494.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="question-42" data-to="goal-1" d="M215 21849C247 21849 247 21553.5 279 21553.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="task-2" data-to="goal-1" d="M215 21849C247 21849 247 21612.5 279 21612.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="task-3" data-to="goal-1" d="M215 21849C247 21849 247 21671.5 279 21671.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="decision-1" data-to="goal-1" d="M215 21849C247 21849 247 21739.5 279 21739.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="task-1" data-to="goal-1" d="M215 21849C247 21849 247 21828.5 279 21828.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="task-11" data-to="task-1" d="M508 21828.5C540 21828.5 540 21828.5 572 21828.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="task-4" data-to="goal-1" d="M215 21849C247 21849 247 21908.5 279 21908.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="question-43" data-to="goal-1" d="M215 21849C247 21849 247 21967.5 279 21967.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="question-44" data-to="goal-1" d="M215 21849C247 21849 247 22026.5 279 22026.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="question-45" data-to="goal-1" d="M215 21849C247 21849 247 22085.5 279 22085.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="risk-8" data-to="goal-1" d="M215 21849C247 21849 247 22144.5 279 22144.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="question-47" data-to="goal-1" d="M215 21849C247 21849 247 22203.5 279 22203.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="question-48" data-to="goal-1" d="M215 21849C247 21849 247 22262.5 279 22262.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="question-49" data-to="goal-1" d="M215 21849C247 21849 247 22321.5 279 22321.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="risk-5" data-to="goal-2" d="M215 22742C247 22742 247 22410.5 279 22410.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="risk-6" data-to="goal-2" d="M215 22742C247 22742 247 22469.5 279 22469.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="risk-7" data-to="goal-2" d="M215 22742C247 22742 247 22528.5 279 22528.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="question-46" data-to="goal-2" d="M215 22742C247 22742 247 22587.5 279 22587.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="decision-3" data-to="goal-2" d="M215 22742C247 22742 247 22655.5 279 22655.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="task-6" data-to="goal-2" d="M215 22742C247 22742 247 22735.5 279 22735.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="task-14" data-to="task-6" d="M508 22735.5C540 22735.5 540 22735.5 572 22735.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="decision-2" data-to="goal-2" d="M215 22742C247 22742 247 22815.5 279 22815.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="task-5" data-to="goal-2" d="M215 22742C247 22742 247 22904.5 279 22904.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="task-10" data-to="task-5" d="M508 22904.5C540 22904.5 540 22904.5 572 22904.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="task-7" data-to="goal-2" d="M215 22742C247 22742 247 22984.5 279 22984.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="task-15" data-to="task-7" d="M508 22984.5C540 22984.5 540 22984.5 572 22984.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+<path data-edge="parent" data-node="decision-4" data-to="goal-2" d="M215 22742C247 22742 247 23064.5 279 23064.5" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
 <path data-edge="depends" data-node="ablation" data-to="split" d="M861 5100.4C941 5100.4 941 10651.3 861 10651.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
 <path data-edge="depends" data-node="bootstrap" data-to="split" d="M861 5100.4C941 5100.4 941 6359.4 861 6359.4" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
 <path data-edge="depends" data-node="docs-at-hand-gen" data-to="m7" d="M861 9623.8C893 9623.8 893 11457.9 925 11457.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
@@ -388,12 +390,12 @@
 <path data-edge="depends" data-node="lessons-3" data-to="lessons-1" d="M1485 4472.3C1518.8 4472.3 1518.8 4413.3 1485 4413.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
 <path data-edge="depends" data-node="lessons-3" data-to="m5-1" d="M1210 3975.3C1242 3975.3 1242 4413.3 1274 4413.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
 <path data-edge="depends" data-node="lessons-4" data-to="lessons-1" d="M1485 4472.3C1544.5 4472.3 1544.5 4685.3 1485 4685.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
-<path data-edge="depends" data-node="m1-11" data-to="m1-5" d="M1210 19739.9C1290 19739.9 1290 19360.3 1210 19360.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
-<path data-edge="depends" data-node="m1-11" data-to="m1-parity" d="M1210 21026C1290 21026 1290 19360.3 1210 19360.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
-<path data-edge="depends" data-node="m1-11" data-to="q-l4" d="M1205.2 19804.3C1290 19804.3 1290 19360.3 1210 19360.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
-<path data-edge="depends" data-node="m1-8" data-to="m1-4" d="M1210 19431.9C1282.3 19431.9 1282.3 19141.9 1210 19141.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
-<path data-edge="depends" data-node="m1-9" data-to="q-checkers" d="M1205.2 19952.9C1259.7 19952.9 1259.7 20106.9 1210 20106.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
-<path data-edge="depends" data-node="m1-cleanup" data-to="m1-11" d="M1210 19360.3C1273.7 19360.3 1273.7 19598.5 1210 19598.5" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
+<path data-edge="depends" data-node="m1-11" data-to="m1-5" d="M1210 19893.9C1290 19893.9 1290 19514.3 1210 19514.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
+<path data-edge="depends" data-node="m1-11" data-to="m1-parity" d="M1210 21180C1290 21180 1290 19514.3 1210 19514.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
+<path data-edge="depends" data-node="m1-11" data-to="q-l4" d="M1205.2 19958.3C1290 19958.3 1290 19514.3 1210 19514.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
+<path data-edge="depends" data-node="m1-8" data-to="m1-4" d="M1210 19585.9C1282.3 19585.9 1282.3 19295.9 1210 19295.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
+<path data-edge="depends" data-node="m1-9" data-to="q-checkers" d="M1205.2 20106.9C1259.7 20106.9 1259.7 20260.9 1210 20260.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
+<path data-edge="depends" data-node="m1-cleanup" data-to="m1-11" d="M1210 19514.3C1273.7 19514.3 1273.7 19752.5 1210 19752.5" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
 <path data-edge="depends" data-node="m2-1" data-to="q-graph-design" d="M1205.2 206.9C1270.4 206.9 1270.4 425.3 1210 425.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
 <path data-edge="depends" data-node="m2-10" data-to="m2-7" d="M1210 762.3C1282.4 762.3 1282.4 1052.9 1210 1052.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
 <path data-edge="depends" data-node="m2-2" data-to="m2-1" d="M1210 425.3C1244.7 425.3 1244.7 360.9 1210 360.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
@@ -441,27 +443,27 @@
 <path data-edge="depends" data-node="onboarding" data-to="split" d="M861 5100.4C893 5100.4 893 6035.9 925 6035.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
 <path data-edge="depends" data-node="prompt-fixes" data-to="split" d="M861 5100.4C941 5100.4 941 8821.9 861 8821.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
 <path data-edge="depends" data-node="rules" data-to="split" d="M861 5100.4C941 5100.4 941 8057.4 861 8057.4" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
-<path data-edge="depends" data-node="split" data-to="m1-parity" d="M925 21026C893 21026 893 5100.4 861 5100.4" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
-<path data-edge="depends" data-node="task-4" data-to="task-1" d="M508 21684.3C545.3 21684.3 545.3 21764.3 508 21764.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
-<path data-edge="depends" data-node="task-6" data-to="task-5" d="M508 22760.3C560.2 22760.3 560.2 22591.3 508 22591.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
-<path data-edge="depends" data-node="task-7" data-to="task-5" d="M508 22760.3C545.3 22760.3 545.3 22840.3 508 22840.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
+<path data-edge="depends" data-node="split" data-to="m1-parity" d="M925 21180C893 21180 893 5100.4 861 5100.4" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
+<path data-edge="depends" data-node="task-4" data-to="task-1" d="M508 21838.3C545.3 21838.3 545.3 21918.3 508 21918.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
+<path data-edge="depends" data-node="task-6" data-to="task-5" d="M508 22914.3C560.2 22914.3 560.2 22745.3 508 22745.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
+<path data-edge="depends" data-node="task-7" data-to="task-5" d="M508 22914.3C545.3 22914.3 545.3 22994.3 508 22994.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
 <path data-edge="depends" data-node="zc-ug-metrics" data-to="zc-ug-code" d="M1210 11534.3C1290 11534.3 1290 11143.3 1210 11143.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
-<path data-edge="depends" data-node="zcode-3171-follow" data-to="zcode-3171" d="M508 17174.5C545.7 17174.5 545.7 17256.9 508 17256.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
+<path data-edge="depends" data-node="zcode-3171-follow" data-to="zcode-3171" d="M508 17328.5C545.7 17328.5 545.7 17410.9 508 17410.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#graph-arrow)"/>
 <path data-edge="source" data-node="ablation" data-to="question-30" d="M856.2 10491.9C911.6 10491.9 911.6 10651.3 861 10651.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
 <path data-edge="source" data-node="ablation" data-to="risk-calib-read" d="M925 9005.9C893 9005.9 893 10651.3 861 10651.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
 <path data-edge="source" data-node="docs-at-hand-daily" data-to="docs-at-hand" d="M861 11346C893 11346 893 11226.9 925 11226.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
 <path data-edge="source" data-node="docs-at-hand-gen" data-to="docs-at-hand" d="M861 11346C893 11346 893 11457.9 925 11457.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
 <path data-edge="source" data-node="docs-at-hand-path" data-to="docs-at-hand" d="M861 11346C893 11346 893 11303.9 925 11303.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
 <path data-edge="source" data-node="docs-at-hand-sync" data-to="docs-at-hand" d="M861 11346C893 11346 893 11380.9 925 11380.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="m1-cache-flash" data-to="m1-cache" d="M1210 20728.9C1248.8 20728.9 1248.8 20817.9 1210 20817.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="m1-cleanup" data-to="q-glm-route" d="M856.2 17861.9C890.6 17861.9 890.6 19598.5 925 19598.5" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="m1-cleanup" data-to="q-old-folder" d="M503.2 17084.9C714.1 17084.9 714.1 19598.5 925 19598.5" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="m1-cleanup" data-to="q-profile-cleanup" d="M1205.2 19295.9C1284.4 19295.9 1284.4 19598.5 1210 19598.5" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="m1-followups" data-to="q-eslint-js" d="M1205.2 20248.3C1272.8 20248.3 1272.8 20481.1 1210 20481.1" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="m1-followups" data-to="q-gitleaks" d="M1205.2 20183.9C1283.5 20183.9 1283.5 20481.1 1210 20481.1" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="m1-followups" data-to="q-scripts-dev" d="M1205.2 20319.9C1260.9 20319.9 1260.9 20481.1 1210 20481.1" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="m1-followups" data-to="q-typescript" d="M1205.2 20384.3C1250.1 20384.3 1250.1 20481.1 1210 20481.1" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="m1-signing" data-to="risk-signing" d="M861 17938.9C893 17938.9 893 20580.9 925 20580.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="m1-cache-flash" data-to="m1-cache" d="M1210 20882.9C1248.8 20882.9 1248.8 20971.9 1210 20971.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="m1-cleanup" data-to="q-glm-route" d="M856.2 18015.9C890.6 18015.9 890.6 19752.5 925 19752.5" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="m1-cleanup" data-to="q-old-folder" d="M503.2 17238.9C714.1 17238.9 714.1 19752.5 925 19752.5" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="m1-cleanup" data-to="q-profile-cleanup" d="M1205.2 19449.9C1284.4 19449.9 1284.4 19752.5 1210 19752.5" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="m1-followups" data-to="q-eslint-js" d="M1205.2 20402.3C1272.8 20402.3 1272.8 20635.1 1210 20635.1" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="m1-followups" data-to="q-gitleaks" d="M1205.2 20337.9C1283.5 20337.9 1283.5 20635.1 1210 20635.1" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="m1-followups" data-to="q-scripts-dev" d="M1205.2 20473.9C1260.9 20473.9 1260.9 20635.1 1210 20635.1" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="m1-followups" data-to="q-typescript" d="M1205.2 20538.3C1250.1 20538.3 1250.1 20635.1 1210 20635.1" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="m1-signing" data-to="risk-signing" d="M861 18092.9C893 18092.9 893 20734.9 925 20734.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
 <path data-edge="source" data-node="m2-7" data-to="d-native-panel" d="M856.2 117.9C890.6 117.9 890.6 762.3 925 762.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
 <path data-edge="source" data-node="m4-request-card" data-to="question-24" d="M1205.2 1880.9C1290 1880.9 1290 3312.3 1210 3312.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
 <path data-edge="source" data-node="m7-10" data-to="risk-calib-read" d="M1210 9005.9C1253.1 9005.9 1253.1 9120.8 1210 9120.8" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
@@ -469,31 +471,31 @@
 <path data-edge="source" data-node="m8-row-titles" data-to="question-18" d="M1205.2 4934.9C1290 4934.9 1290 6231.9 1210 6231.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
 <path data-edge="source" data-node="onboarding" data-to="d-ui-look-not-operate" d="M1205.2 5715.9C1287.3 5715.9 1287.3 6035.9 1210 6035.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
 <path data-edge="source" data-node="prompt-fixes" data-to="prompt-audit" d="M861 10581.5C941 10581.5 941 8821.9 861 8821.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="q-eslint-js" data-to="m1-9" d="M1210 20106.9C1257.6 20106.9 1257.6 20248.3 1205.2 20248.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="q-gitleaks" data-to="m1-9" d="M1210 20106.9C1246.8 20106.9 1246.8 20183.9 1205.2 20183.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="q-old-folder" data-to="m0" d="M508 34.3C588 34.3 588 17084.9 503.2 17084.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="q-profile-cleanup" data-to="m1-4" d="M1210 19431.9C1256.7 19431.9 1256.7 19295.9 1205.2 19295.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="q-scripts-dev" data-to="m1-9" d="M1210 20106.9C1269.5 20106.9 1269.5 20319.9 1205.2 20319.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="q-typescript" data-to="m1-9" d="M1210 20106.9C1280.2 20106.9 1280.2 20384.3 1205.2 20384.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="q-eslint-js" data-to="m1-9" d="M1210 20260.9C1257.6 20260.9 1257.6 20402.3 1205.2 20402.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="q-gitleaks" data-to="m1-9" d="M1210 20260.9C1246.8 20260.9 1246.8 20337.9 1205.2 20337.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="q-old-folder" data-to="m0" d="M508 34.3C588 34.3 588 17238.9 503.2 17238.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="q-profile-cleanup" data-to="m1-4" d="M1210 19585.9C1256.7 19585.9 1256.7 19449.9 1205.2 19449.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="q-scripts-dev" data-to="m1-9" d="M1210 20260.9C1269.5 20260.9 1269.5 20473.9 1205.2 20473.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="q-typescript" data-to="m1-9" d="M1210 20260.9C1280.2 20260.9 1280.2 20538.3 1205.2 20538.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
 <path data-edge="source" data-node="question-50" data-to="task-17" d="M1485 9094.9C1519.7 9094.9 1519.7 9159.3 1480.2 9159.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
 <path data-edge="source" data-node="recommend-last" data-to="d-recommend-last" d="M856.2 10799.9C899.9 10799.9 899.9 10889.5 861 10889.5" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
 <path data-edge="source" data-node="split" data-to="question-10" d="M856.2 5567.9C941 5567.9 941 5100.4 861 5100.4" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="task-1" data-to="decision-1" d="M503.2 21598.9C546.2 21598.9 546.2 21684.3 508 21684.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="task-10" data-to="task-5" d="M508 22760.3C540 22760.3 540 22763.9 572 22763.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="task-11" data-to="task-1" d="M508 21684.3C540 21684.3 540 21687.9 572 21687.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="task-1" data-to="decision-1" d="M503.2 21752.9C546.2 21752.9 546.2 21838.3 508 21838.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="task-10" data-to="task-5" d="M508 22914.3C540 22914.3 540 22917.9 572 22917.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="task-11" data-to="task-1" d="M508 21838.3C540 21838.3 540 21841.9 572 21841.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
 <path data-edge="source" data-node="task-12" data-to="task-8" d="M508 16604.9C540 16604.9 540 16604.9 572 16604.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="task-14" data-to="task-6" d="M508 22591.3C540 22591.3 540 22591.3 572 22591.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="task-15" data-to="task-7" d="M508 22840.3C540 22840.3 540 22840.3 572 22840.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="task-14" data-to="task-6" d="M508 22745.3C540 22745.3 540 22745.3 572 22745.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="task-15" data-to="task-7" d="M508 22994.3C540 22994.3 540 22994.3 572 22994.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
 <path data-edge="source" data-node="task-16" data-to="task-9" d="M508 16690.3C540 16690.3 540 16693.9 572 16693.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
 <path data-edge="source" data-node="task-17" data-to="m7-10" d="M1210 9120.8C1242 9120.8 1242 9094.9 1274 9094.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="task-2" data-to="decision-1" d="M503.2 21598.9C553.8 21598.9 553.8 21468.3 508 21468.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="task-3" data-to="decision-1" d="M503.2 21598.9C543.9 21598.9 543.9 21527.3 508 21527.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="task-4" data-to="decision-1" d="M503.2 21598.9C559.6 21598.9 559.6 21764.3 508 21764.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="task-5" data-to="decision-2" d="M503.2 22674.9C546.2 22674.9 546.2 22760.3 508 22760.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="task-6" data-to="decision-3" d="M503.2 22514.9C544.7 22514.9 544.7 22591.3 508 22591.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="task-7" data-to="decision-4" d="M503.2 22923.9C545.9 22923.9 545.9 22840.3 508 22840.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="zc-glm54" data-to="d-glm54" d="M503.2 17582.9C544.8 17582.9 544.8 17659.9 508 17659.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
-<path data-edge="source" data-node="zc-zcode-412" data-to="d-zcode-412" d="M503.2 17428.9C544.8 17428.9 544.8 17505.9 508 17505.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="task-2" data-to="decision-1" d="M503.2 21752.9C553.8 21752.9 553.8 21622.3 508 21622.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="task-3" data-to="decision-1" d="M503.2 21752.9C543.9 21752.9 543.9 21681.3 508 21681.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="task-4" data-to="decision-1" d="M503.2 21752.9C559.6 21752.9 559.6 21918.3 508 21918.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="task-5" data-to="decision-2" d="M503.2 22828.9C546.2 22828.9 546.2 22914.3 508 22914.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="task-6" data-to="decision-3" d="M503.2 22668.9C544.7 22668.9 544.7 22745.3 508 22745.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="task-7" data-to="decision-4" d="M503.2 23077.9C545.9 23077.9 545.9 22994.3 508 22994.3" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="zc-glm54" data-to="d-glm54" d="M503.2 17736.9C544.8 17736.9 544.8 17813.9 508 17813.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
+<path data-edge="source" data-node="zc-zcode-412" data-to="d-zcode-412" d="M503.2 17582.9C544.8 17582.9 544.8 17659.9 508 17659.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 3" marker-end="url(#graph-arrow)"/>
 <path data-edge="supersedes" data-node="d-build-all-released" data-to="d-dogfood-scope" d="M929.8 7648.9C893 7648.9 893 8572.9 856.2 8572.9" fill="none" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#graph-arrow-purple)"/>
 <path data-edge="supersedes" data-node="d-dispatch" data-to="d-role-cards" d="M856.2 3395.9C893 3395.9 893 3472.9 856.2 3472.9" fill="none" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#graph-arrow-purple)"/>
 <path data-edge="supersedes" data-node="d-main-agent-no-ask-card" data-to="d-interview-cards" d="M1205.2 2414.5C1242.9 2414.5 1242.9 2496.9 1205.2 2496.9" fill="none" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#graph-arrow-purple)"/>
@@ -501,11 +503,11 @@
 <g data-id="hourness" data-type="goal" data-status="doing" data-tone="doing">
 <title>开发由系统保证：任何模型在 DSH 里沿项目图干活，人在图上编程
 hourness · 目标 · 进行中</title>
-<rect x="0" y="8452" width="215" height="94" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
-<text x="107.5" y="8475.8" text-anchor="middle" font-size="15" font-weight="600" fill="#111827">开发由系统保证：任何模型在</text>
-<text x="107.5" y="8496.8" text-anchor="middle" font-size="15" font-weight="600" fill="#111827">DSH 里沿项目图干活，人在</text>
-<text x="107.5" y="8517.8" text-anchor="middle" font-size="15" font-weight="600" fill="#111827">图上编程</text>
-<text x="107.5" y="8534.4" text-anchor="middle" font-size="11" fill="#6b7280">hourness</text>
+<rect x="0" y="8529" width="215" height="94" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+<text x="107.5" y="8552.8" text-anchor="middle" font-size="15" font-weight="600" fill="#111827">开发由系统保证：任何模型在</text>
+<text x="107.5" y="8573.8" text-anchor="middle" font-size="15" font-weight="600" fill="#111827">DSH 里沿项目图干活，人在</text>
+<text x="107.5" y="8594.8" text-anchor="middle" font-size="15" font-weight="600" fill="#111827">图上编程</text>
+<text x="107.5" y="8611.4" text-anchor="middle" font-size="11" fill="#6b7280">hourness</text>
 </g>
 <g data-id="m0" data-type="feature" data-status="done" data-tone="done">
 <title>M0 文档沉淀
@@ -1081,10 +1083,10 @@ lessons-4 · 任务 · 完成</title>
 <text x="1379.5" y="4672.6" text-anchor="middle" font-size="13" fill="#111827">第一批经验</text>
 <text x="1379.5" y="4688.4" text-anchor="middle" font-size="11" fill="#6b7280">lessons-4</text>
 </g>
-<g data-id="zc-lessons-seed" data-type="task" data-status="doing" data-tone="doing">
+<g data-id="zc-lessons-seed" data-type="task" data-status="done" data-tone="done">
 <title>经验种子文件进仓库，新工作树不再手工复制
-zc-lessons-seed · 任务 · 进行中</title>
-<rect x="1274" y="4710" width="211" height="67" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+zc-lessons-seed · 任务 · 完成</title>
+<rect x="1274" y="4710" width="211" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
 <text x="1379.5" y="4731.6" text-anchor="middle" font-size="13" fill="#111827">经验种子文件进仓库，新工</text>
 <text x="1379.5" y="4749.6" text-anchor="middle" font-size="13" fill="#111827">作树不再手工复制</text>
 <text x="1379.5" y="4765.4" text-anchor="middle" font-size="11" fill="#6b7280">zc-lessons-seed</text>
@@ -2376,10 +2378,10 @@ docs-hygiene-2026-11-07 · 任务 · 完成</title>
 <text x="716.5" y="16129.6" text-anchor="middle" font-size="13" fill="#111827">理（2026-11-07）</text>
 <text x="716.5" y="16145.4" text-anchor="middle" font-size="11" fill="#6b7280">docs-hygiene-2026-11-07</text>
 </g>
-<g data-id="zc-design-context-ug" data-type="task" data-status="doing" data-tone="doing">
+<g data-id="zc-design-context-ug" data-type="task" data-status="done" data-tone="done">
 <title>设计上下文稿加「用户图」一节
-zc-design-context-ug · 任务 · 进行中</title>
-<rect x="572" y="16167" width="289" height="67" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+zc-design-context-ug · 任务 · 完成</title>
+<rect x="572" y="16167" width="289" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
 <text x="716.5" y="16188.6" text-anchor="middle" font-size="13" fill="#111827">设计上下文稿加「用户图」</text>
 <text x="716.5" y="16206.6" text-anchor="middle" font-size="13" fill="#111827">一节</text>
 <text x="716.5" y="16222.4" text-anchor="middle" font-size="11" fill="#6b7280">zc-design-context-ug</text>
@@ -2477,719 +2479,735 @@ zc-probe-runner · 任务 · 进行中</title>
 <text x="393.5" y="16970.6" text-anchor="middle" font-size="13" fill="#111827">与隔离断言按归属判</text>
 <text x="393.5" y="16986.4" text-anchor="middle" font-size="11" fill="#6b7280">zc-probe-runner</text>
 </g>
+<g data-id="zc-docs-drift" data-type="task" data-status="done" data-tone="done">
+<title>文档对账：11-21 以来的合入与文档条款对齐
+zc-docs-drift · 任务 · 完成</title>
+<rect x="279" y="17008" width="229" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="393.5" y="17029.6" text-anchor="middle" font-size="13" fill="#111827">文档对账：11-21 以来的合</text>
+<text x="393.5" y="17047.6" text-anchor="middle" font-size="13" fill="#111827">入与文档条款对齐</text>
+<text x="393.5" y="17063.4" text-anchor="middle" font-size="11" fill="#6b7280">zc-docs-drift</text>
+</g>
+<g data-id="zc-loop-wake-outcome" data-type="task" data-status="approved" data-tone="todo">
+<title>循环板叫醒的结果对账：投递记宿主，回合报错要出声
+zc-loop-wake-outcome · 任务 · 已批准</title>
+<rect x="279" y="17085" width="229" height="67" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="393.5" y="17106.6" text-anchor="middle" font-size="13" fill="#111827">循环板叫醒的结果对账：投</text>
+<text x="393.5" y="17124.6" text-anchor="middle" font-size="13" fill="#111827">递记宿主，回合报错要出声</text>
+<text x="393.5" y="17140.4" text-anchor="middle" font-size="11" fill="#6b7280">zc-loop-wake-outcome</text>
+</g>
 <g data-id="glm-house" data-type="goal" data-status="done" data-tone="done">
 <title>GLM 住进 DSH：以 ZCode 3.17.1 的训练分布工作，质量与官方 ZCode 一致
 glm-house · 目标 · 完成</title>
-<rect x="0" y="19040.5" width="215" height="115" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/>
-<text x="107.5" y="19064.3" text-anchor="middle" font-size="15" font-weight="600" fill="#111827">GLM 住进 DSH：以</text>
-<text x="107.5" y="19085.3" text-anchor="middle" font-size="15" font-weight="600" fill="#111827">ZCode 3.17.1 的训练分布</text>
-<text x="107.5" y="19106.3" text-anchor="middle" font-size="15" font-weight="600" fill="#111827">工作，质量与官方 ZCode</text>
-<text x="107.5" y="19127.3" text-anchor="middle" font-size="15" font-weight="600" fill="#111827">一致</text>
-<text x="107.5" y="19143.9" text-anchor="middle" font-size="11" fill="#6b7280">glm-house</text>
+<rect x="0" y="19194.5" width="215" height="115" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/>
+<text x="107.5" y="19218.3" text-anchor="middle" font-size="15" font-weight="600" fill="#111827">GLM 住进 DSH：以</text>
+<text x="107.5" y="19239.3" text-anchor="middle" font-size="15" font-weight="600" fill="#111827">ZCode 3.17.1 的训练分布</text>
+<text x="107.5" y="19260.3" text-anchor="middle" font-size="15" font-weight="600" fill="#111827">工作，质量与官方 ZCode</text>
+<text x="107.5" y="19281.3" text-anchor="middle" font-size="15" font-weight="600" fill="#111827">一致</text>
+<text x="107.5" y="19297.9" text-anchor="middle" font-size="11" fill="#6b7280">glm-house</text>
 </g>
 <g data-id="q-old-folder" data-type="question" data-status="done" data-tone="done">
 <title>删除旧文件夹 dsh-glm-dialect
 q-old-folder · 待决 · 完成
 拍板：A 删除</title>
-<polygon points="291,17038 496,17038 508,17071.5 496,17105 291,17105 279,17071.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="393.5" y="17059.6" text-anchor="middle" font-size="13" fill="#111827">删除旧文件夹</text>
-<text x="393.5" y="17077.6" text-anchor="middle" font-size="13" fill="#111827">dsh-glm-dialect</text>
-<text x="393.5" y="17093.4" text-anchor="middle" font-size="11" fill="#6b7280">q-old-folder · 选 A</text>
+<polygon points="291,17192 496,17192 508,17225.5 496,17259 291,17259 279,17225.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="393.5" y="17213.6" text-anchor="middle" font-size="13" fill="#111827">删除旧文件夹</text>
+<text x="393.5" y="17231.6" text-anchor="middle" font-size="13" fill="#111827">dsh-glm-dialect</text>
+<text x="393.5" y="17247.4" text-anchor="middle" font-size="11" fill="#6b7280">q-old-folder · 选 A</text>
 </g>
 <g data-id="zcode-3171" data-type="task" data-status="done" data-tone="done">
 <title>查清 ZCode 3.17.1 相对 3.16.3 改了什么，给出跟进方案
 zcode-3171 · 任务 · 完成</title>
-<rect x="279" y="17115" width="229" height="85" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="393.5" y="17136.6" text-anchor="middle" font-size="13" fill="#111827">查清 ZCode 3.17.1 相对</text>
-<text x="393.5" y="17154.6" text-anchor="middle" font-size="13" fill="#111827">3.16.3 改了什么，给出跟</text>
-<text x="393.5" y="17172.6" text-anchor="middle" font-size="13" fill="#111827">进方案</text>
-<text x="393.5" y="17188.4" text-anchor="middle" font-size="11" fill="#6b7280">zcode-3171</text>
+<rect x="279" y="17269" width="229" height="85" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="393.5" y="17290.6" text-anchor="middle" font-size="13" fill="#111827">查清 ZCode 3.17.1 相对</text>
+<text x="393.5" y="17308.6" text-anchor="middle" font-size="13" fill="#111827">3.16.3 改了什么，给出跟</text>
+<text x="393.5" y="17326.6" text-anchor="middle" font-size="13" fill="#111827">进方案</text>
+<text x="393.5" y="17342.4" text-anchor="middle" font-size="11" fill="#6b7280">zcode-3171</text>
 </g>
 <g data-id="zcode-3171-follow" data-type="task" data-status="done" data-tone="done">
 <title>GLM 通道跟到 ZCode 3.17.1
 zcode-3171-follow · 任务 · 完成</title>
-<rect x="279" y="17210" width="229" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="393.5" y="17231.6" text-anchor="middle" font-size="13" fill="#111827">GLM 通道跟到 ZCode</text>
-<text x="393.5" y="17249.6" text-anchor="middle" font-size="13" fill="#111827">3.17.1</text>
-<text x="393.5" y="17265.4" text-anchor="middle" font-size="11" fill="#6b7280">zcode-3171-follow</text>
+<rect x="279" y="17364" width="229" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="393.5" y="17385.6" text-anchor="middle" font-size="13" fill="#111827">GLM 通道跟到 ZCode</text>
+<text x="393.5" y="17403.6" text-anchor="middle" font-size="13" fill="#111827">3.17.1</text>
+<text x="393.5" y="17419.4" text-anchor="middle" font-size="11" fill="#6b7280">zcode-3171-follow</text>
 </g>
 <g data-id="d-zcode-3171" data-type="decision" data-status="approved" data-tone="todo">
 <title>ZCode 基线从 3.16.3 换到 3.17.1，用户的工程环境声明照旧
 d-zcode-3171 · 决策 · 已批准 · 未验证</title>
-<polygon points="291,17287 496,17287 508,17329.5 496,17372 291,17372 279,17329.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="393.5" y="17308.6" text-anchor="middle" font-size="13" fill="#111827">ZCode 基线从 3.16.3 换</text>
-<text x="393.5" y="17326.6" text-anchor="middle" font-size="13" fill="#111827">到 3.17.1，用户的工程环</text>
-<text x="393.5" y="17344.6" text-anchor="middle" font-size="13" fill="#111827">境声明照旧</text>
-<text x="393.5" y="17360.4" text-anchor="middle" font-size="11" fill="#6b7280">d-zcode-3171 · 未验证</text>
+<polygon points="291,17441 496,17441 508,17483.5 496,17526 291,17526 279,17483.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="393.5" y="17462.6" text-anchor="middle" font-size="13" fill="#111827">ZCode 基线从 3.16.3 换</text>
+<text x="393.5" y="17480.6" text-anchor="middle" font-size="13" fill="#111827">到 3.17.1，用户的工程环</text>
+<text x="393.5" y="17498.6" text-anchor="middle" font-size="13" fill="#111827">境声明照旧</text>
+<text x="393.5" y="17514.4" text-anchor="middle" font-size="11" fill="#6b7280">d-zcode-3171 · 未验证</text>
 </g>
 <g data-id="d-zcode-412" data-type="decision" data-status="approved" data-tone="todo">
 <title>ZCode 基线从 3.17.1 换到 4.1.2
 d-zcode-412 · 决策 · 已批准 · 未验证</title>
-<polygon points="291,17382 496,17382 508,17415.5 496,17449 291,17449 279,17415.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="393.5" y="17403.6" text-anchor="middle" font-size="13" fill="#111827">ZCode 基线从 3.17.1 换</text>
-<text x="393.5" y="17421.6" text-anchor="middle" font-size="13" fill="#111827">到 4.1.2</text>
-<text x="393.5" y="17437.4" text-anchor="middle" font-size="11" fill="#6b7280">d-zcode-412 · 未验证</text>
+<polygon points="291,17536 496,17536 508,17569.5 496,17603 291,17603 279,17569.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="393.5" y="17557.6" text-anchor="middle" font-size="13" fill="#111827">ZCode 基线从 3.17.1 换</text>
+<text x="393.5" y="17575.6" text-anchor="middle" font-size="13" fill="#111827">到 4.1.2</text>
+<text x="393.5" y="17591.4" text-anchor="middle" font-size="11" fill="#6b7280">d-zcode-412 · 未验证</text>
 </g>
 <g data-id="zc-zcode-412" data-type="task" data-status="doing" data-tone="doing">
 <title>基线换钉到 4.1.2：镜像、副本、版本常量与文档
 zc-zcode-412 · 任务 · 进行中</title>
-<rect x="279" y="17459" width="229" height="67" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
-<text x="393.5" y="17480.6" text-anchor="middle" font-size="13" fill="#111827">基线换钉到 4.1.2：镜像、</text>
-<text x="393.5" y="17498.6" text-anchor="middle" font-size="13" fill="#111827">副本、版本常量与文档</text>
-<text x="393.5" y="17514.4" text-anchor="middle" font-size="11" fill="#6b7280">zc-zcode-412</text>
+<rect x="279" y="17613" width="229" height="67" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+<text x="393.5" y="17634.6" text-anchor="middle" font-size="13" fill="#111827">基线换钉到 4.1.2：镜像、</text>
+<text x="393.5" y="17652.6" text-anchor="middle" font-size="13" fill="#111827">副本、版本常量与文档</text>
+<text x="393.5" y="17668.4" text-anchor="middle" font-size="11" fill="#6b7280">zc-zcode-412</text>
 </g>
 <g data-id="d-glm54" data-type="decision" data-status="approved" data-tone="todo">
 <title>GLM-5.4 加进通道目录，自带规则
 d-glm54 · 决策 · 已批准 · 未验证</title>
-<polygon points="291,17536 496,17536 508,17569.5 496,17603 291,17603 279,17569.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="393.5" y="17557.6" text-anchor="middle" font-size="13" fill="#111827">GLM-5.4 加进通道目录，</text>
-<text x="393.5" y="17575.6" text-anchor="middle" font-size="13" fill="#111827">自带规则</text>
-<text x="393.5" y="17591.4" text-anchor="middle" font-size="11" fill="#6b7280">d-glm54 · 未验证</text>
+<polygon points="291,17690 496,17690 508,17723.5 496,17757 291,17757 279,17723.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="393.5" y="17711.6" text-anchor="middle" font-size="13" fill="#111827">GLM-5.4 加进通道目录，</text>
+<text x="393.5" y="17729.6" text-anchor="middle" font-size="13" fill="#111827">自带规则</text>
+<text x="393.5" y="17745.4" text-anchor="middle" font-size="11" fill="#6b7280">d-glm54 · 未验证</text>
 </g>
 <g data-id="zc-glm54" data-type="task" data-status="doing" data-tone="doing">
 <title>GLM-5.4 上目录：规则、id 表、系数、文案与 spec
 zc-glm54 · 任务 · 进行中</title>
-<rect x="279" y="17613" width="229" height="67" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
-<text x="393.5" y="17634.6" text-anchor="middle" font-size="13" fill="#111827">GLM-5.4 上目录：规则、</text>
-<text x="393.5" y="17652.6" text-anchor="middle" font-size="13" fill="#111827">id 表、系数、文案与 spec</text>
-<text x="393.5" y="17668.4" text-anchor="middle" font-size="11" fill="#6b7280">zc-glm54</text>
+<rect x="279" y="17767" width="229" height="67" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+<text x="393.5" y="17788.6" text-anchor="middle" font-size="13" fill="#111827">GLM-5.4 上目录：规则、</text>
+<text x="393.5" y="17806.6" text-anchor="middle" font-size="13" fill="#111827">id 表、系数、文案与 spec</text>
+<text x="393.5" y="17822.4" text-anchor="middle" font-size="11" fill="#6b7280">zc-glm54</text>
 </g>
 <g data-id="zc-no-adapter" data-type="task" data-status="doing" data-tone="doing">
 <title>桌面 glm-zcode adapter 未注册（NO_ADAPTER）：归因与修复
 zc-no-adapter · 任务 · 进行中</title>
-<rect x="279" y="17690" width="229" height="103" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
-<text x="393.5" y="17711.6" text-anchor="middle" font-size="13" fill="#111827">桌面 glm-zcode</text>
-<text x="393.5" y="17729.6" text-anchor="middle" font-size="13" fill="#111827">adapter 未注册</text>
-<text x="393.5" y="17747.6" text-anchor="middle" font-size="13" fill="#111827">（NO_ADAPTER）：归因与</text>
-<text x="393.5" y="17765.6" text-anchor="middle" font-size="13" fill="#111827">修复</text>
-<text x="393.5" y="17781.4" text-anchor="middle" font-size="11" fill="#6b7280">zc-no-adapter</text>
+<rect x="279" y="17844" width="229" height="103" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+<text x="393.5" y="17865.6" text-anchor="middle" font-size="13" fill="#111827">桌面 glm-zcode</text>
+<text x="393.5" y="17883.6" text-anchor="middle" font-size="13" fill="#111827">adapter 未注册</text>
+<text x="393.5" y="17901.6" text-anchor="middle" font-size="13" fill="#111827">（NO_ADAPTER）：归因与</text>
+<text x="393.5" y="17919.6" text-anchor="middle" font-size="13" fill="#111827">修复</text>
+<text x="393.5" y="17935.4" text-anchor="middle" font-size="11" fill="#6b7280">zc-no-adapter</text>
 </g>
 <g data-id="bottom" data-type="feature" data-status="done" data-tone="done">
 <title>底层：通道与方言
 bottom · 特性 · 完成</title>
-<rect x="279" y="19462" width="229" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="393.5" y="19483.6" text-anchor="middle" font-size="13" fill="#111827">底层：通道与方言</text>
-<text x="393.5" y="19499.4" text-anchor="middle" font-size="11" fill="#6b7280">bottom</text>
+<rect x="279" y="19616" width="229" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="393.5" y="19637.6" text-anchor="middle" font-size="13" fill="#111827">底层：通道与方言</text>
+<text x="393.5" y="19653.4" text-anchor="middle" font-size="11" fill="#6b7280">bottom</text>
 </g>
 <g data-id="q-glm-route" data-type="question" data-status="done" data-tone="done">
 <title>8317 的 pi-ai glm 路由去留
 q-glm-route · 待决 · 完成
 拍板：A 保留到 L4 验收通过后再定</title>
-<polygon points="584,17815 849,17815 861,17848.5 849,17882 584,17882 572,17848.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="716.5" y="17836.6" text-anchor="middle" font-size="13" fill="#111827">8317 的 pi-ai glm 路由</text>
-<text x="716.5" y="17854.6" text-anchor="middle" font-size="13" fill="#111827">去留</text>
-<text x="716.5" y="17870.4" text-anchor="middle" font-size="11" fill="#6b7280">q-glm-route · 选 A</text>
+<polygon points="584,17969 849,17969 861,18002.5 849,18036 584,18036 572,18002.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="716.5" y="17990.6" text-anchor="middle" font-size="13" fill="#111827">8317 的 pi-ai glm 路由</text>
+<text x="716.5" y="18008.6" text-anchor="middle" font-size="13" fill="#111827">去留</text>
+<text x="716.5" y="18024.4" text-anchor="middle" font-size="11" fill="#6b7280">q-glm-route · 选 A</text>
 </g>
 <g data-id="risk-signing" data-type="risk" data-status="approved" data-tone="todo">
 <title>1.5 倍用量取决于请求与 ZCode 一致，用量上看不出
 risk-signing · 风险 · 已批准</title>
-<rect x="572" y="17892" width="289" height="67" rx="6" fill="#f3f4f6" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
-<text x="716.5" y="17913.6" text-anchor="middle" font-size="13" fill="#111827">1.5 倍用量取决于请求与</text>
-<text x="716.5" y="17931.6" text-anchor="middle" font-size="13" fill="#111827">ZCode 一致，用量上看不出</text>
-<text x="716.5" y="17947.4" text-anchor="middle" font-size="11" fill="#6b7280">risk-signing</text>
+<rect x="572" y="18046" width="289" height="67" rx="6" fill="#f3f4f6" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="716.5" y="18067.6" text-anchor="middle" font-size="13" fill="#111827">1.5 倍用量取决于请求与</text>
+<text x="716.5" y="18085.6" text-anchor="middle" font-size="13" fill="#111827">ZCode 一致，用量上看不出</text>
+<text x="716.5" y="18101.4" text-anchor="middle" font-size="11" fill="#6b7280">risk-signing</text>
 </g>
 <g data-id="d-direct" data-type="decision" data-status="approved" data-tone="todo">
 <title>原生通道在插件内直连，不经反向代理
 d-direct · 决策 · 已批准 · 沙盒验证</title>
-<polygon points="584,17969 849,17969 861,18002.5 849,18036 584,18036 572,18002.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="716.5" y="17990.6" text-anchor="middle" font-size="13" fill="#111827">原生通道在插件内直连，不</text>
-<text x="716.5" y="18008.6" text-anchor="middle" font-size="13" fill="#111827">经反向代理</text>
-<text x="716.5" y="18024.4" text-anchor="middle" font-size="11" fill="#6b7280">d-direct · 沙盒验证</text>
+<polygon points="584,18123 849,18123 861,18156.5 849,18190 584,18190 572,18156.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="716.5" y="18144.6" text-anchor="middle" font-size="13" fill="#111827">原生通道在插件内直连，不</text>
+<text x="716.5" y="18162.6" text-anchor="middle" font-size="13" fill="#111827">经反向代理</text>
+<text x="716.5" y="18178.4" text-anchor="middle" font-size="11" fill="#6b7280">d-direct · 沙盒验证</text>
 </g>
 <g data-id="d-baseline" data-type="decision" data-status="approved" data-tone="todo">
 <title>ZCode 基线统一为 3.16.3
 d-baseline · 决策 · 已批准 · 沙盒验证</title>
-<polygon points="584,18046 849,18046 861,18079.5 849,18113 584,18113 572,18079.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="716.5" y="18067.6" text-anchor="middle" font-size="13" fill="#111827">ZCode 基线统一为</text>
-<text x="716.5" y="18085.6" text-anchor="middle" font-size="13" fill="#111827">3.16.3</text>
-<text x="716.5" y="18101.4" text-anchor="middle" font-size="11" fill="#6b7280">d-baseline · 沙盒验证</text>
+<polygon points="584,18200 849,18200 861,18233.5 849,18267 584,18267 572,18233.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="716.5" y="18221.6" text-anchor="middle" font-size="13" fill="#111827">ZCode 基线统一为</text>
+<text x="716.5" y="18239.6" text-anchor="middle" font-size="13" fill="#111827">3.16.3</text>
+<text x="716.5" y="18255.4" text-anchor="middle" font-size="11" fill="#6b7280">d-baseline · 沙盒验证</text>
 </g>
 <g data-id="d-toolsearch" data-type="decision" data-status="approved" data-tone="todo">
 <title>工具检索默认开启，按 ZCode 3.16.3 local 模式实现
 d-toolsearch · 决策 · 已批准 · 沙盒验证</title>
-<polygon points="584,18123 849,18123 861,18165.5 849,18208 584,18208 572,18165.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="716.5" y="18144.6" text-anchor="middle" font-size="13" fill="#111827">工具检索默认开启，按</text>
-<text x="716.5" y="18162.6" text-anchor="middle" font-size="13" fill="#111827">ZCode 3.16.3 local 模</text>
-<text x="716.5" y="18180.6" text-anchor="middle" font-size="13" fill="#111827">式实现</text>
-<text x="716.5" y="18196.4" text-anchor="middle" font-size="11" fill="#6b7280">d-toolsearch · 沙盒验证</text>
+<polygon points="584,18277 849,18277 861,18319.5 849,18362 584,18362 572,18319.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="716.5" y="18298.6" text-anchor="middle" font-size="13" fill="#111827">工具检索默认开启，按</text>
+<text x="716.5" y="18316.6" text-anchor="middle" font-size="13" fill="#111827">ZCode 3.16.3 local 模</text>
+<text x="716.5" y="18334.6" text-anchor="middle" font-size="13" fill="#111827">式实现</text>
+<text x="716.5" y="18350.4" text-anchor="middle" font-size="11" fill="#6b7280">d-toolsearch · 沙盒验证</text>
 </g>
 <g data-id="q-cot" data-type="question" data-status="done" data-tone="done">
 <title>是否关闭 cot-translation 实验行
 q-cot · 待决 · 完成
 拍板：A 关闭，改 profile 前先备份</title>
-<polygon points="584,18218 849,18218 861,18251.5 849,18285 584,18285 572,18251.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="716.5" y="18239.6" text-anchor="middle" font-size="13" fill="#111827">是否关闭</text>
-<text x="716.5" y="18257.6" text-anchor="middle" font-size="13" fill="#111827">cot-translation 实验行</text>
-<text x="716.5" y="18273.4" text-anchor="middle" font-size="11" fill="#6b7280">q-cot · 选 A</text>
+<polygon points="584,18372 849,18372 861,18405.5 849,18439 584,18439 572,18405.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="716.5" y="18393.6" text-anchor="middle" font-size="13" fill="#111827">是否关闭</text>
+<text x="716.5" y="18411.6" text-anchor="middle" font-size="13" fill="#111827">cot-translation 实验行</text>
+<text x="716.5" y="18427.4" text-anchor="middle" font-size="11" fill="#6b7280">q-cot · 选 A</text>
 </g>
 <g data-id="risk-l3-only" data-type="risk" data-status="approved" data-tone="todo">
 <title>运行时的改动只在沙盒里验过，还没在真机上核对
 risk-l3-only · 风险 · 已批准</title>
-<rect x="572" y="18295" width="289" height="67" rx="6" fill="#f3f4f6" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
-<text x="716.5" y="18316.6" text-anchor="middle" font-size="13" fill="#111827">运行时的改动只在沙盒里验</text>
-<text x="716.5" y="18334.6" text-anchor="middle" font-size="13" fill="#111827">过，还没在真机上核对</text>
-<text x="716.5" y="18350.4" text-anchor="middle" font-size="11" fill="#6b7280">risk-l3-only</text>
+<rect x="572" y="18449" width="289" height="67" rx="6" fill="#f3f4f6" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="716.5" y="18470.6" text-anchor="middle" font-size="13" fill="#111827">运行时的改动只在沙盒里验</text>
+<text x="716.5" y="18488.6" text-anchor="middle" font-size="13" fill="#111827">过，还没在真机上核对</text>
+<text x="716.5" y="18504.4" text-anchor="middle" font-size="11" fill="#6b7280">risk-l3-only</text>
 </g>
 <g data-id="risk-rc3" data-type="risk" data-status="approved" data-tone="todo">
 <title>DSH rc.3 运行时与参考源码不一致，且还在变
 risk-rc3 · 风险 · 已批准</title>
-<rect x="572" y="18372" width="289" height="67" rx="6" fill="#f3f4f6" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
-<text x="716.5" y="18393.6" text-anchor="middle" font-size="13" fill="#111827">DSH rc.3 运行时与参考源</text>
-<text x="716.5" y="18411.6" text-anchor="middle" font-size="13" fill="#111827">码不一致，且还在变</text>
-<text x="716.5" y="18427.4" text-anchor="middle" font-size="11" fill="#6b7280">risk-rc3</text>
+<rect x="572" y="18526" width="289" height="67" rx="6" fill="#f3f4f6" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="716.5" y="18547.6" text-anchor="middle" font-size="13" fill="#111827">DSH rc.3 运行时与参考源</text>
+<text x="716.5" y="18565.6" text-anchor="middle" font-size="13" fill="#111827">码不一致，且还在变</text>
+<text x="716.5" y="18581.4" text-anchor="middle" font-size="11" fill="#6b7280">risk-rc3</text>
 </g>
 <g data-id="compact-recall" data-type="task" data-status="done" data-tone="done">
 <title>压缩后能查原文：照 ZCode 3.17.1 的续接原句加明文会话文件
 compact-recall · 任务 · 完成</title>
-<rect x="572" y="18449" width="289" height="85" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="716.5" y="18470.6" text-anchor="middle" font-size="13" fill="#111827">压缩后能查原文：照 ZCode</text>
-<text x="716.5" y="18488.6" text-anchor="middle" font-size="13" fill="#111827">3.17.1 的续接原句加明文</text>
-<text x="716.5" y="18506.6" text-anchor="middle" font-size="13" fill="#111827">会话文件</text>
-<text x="716.5" y="18522.4" text-anchor="middle" font-size="11" fill="#6b7280">compact-recall</text>
+<rect x="572" y="18603" width="289" height="85" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="716.5" y="18624.6" text-anchor="middle" font-size="13" fill="#111827">压缩后能查原文：照 ZCode</text>
+<text x="716.5" y="18642.6" text-anchor="middle" font-size="13" fill="#111827">3.17.1 的续接原句加明文</text>
+<text x="716.5" y="18660.6" text-anchor="middle" font-size="13" fill="#111827">会话文件</text>
+<text x="716.5" y="18676.4" text-anchor="middle" font-size="11" fill="#6b7280">compact-recall</text>
 </g>
 <g data-id="glm-context-window" data-type="task" data-status="done" data-tone="done">
 <title>GLM 通道的上下文窗口可以配置，缺省 512k
 glm-context-window · 任务 · 完成</title>
-<rect x="572" y="18544" width="289" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="716.5" y="18565.6" text-anchor="middle" font-size="13" fill="#111827">GLM 通道的上下文窗口可以</text>
-<text x="716.5" y="18583.6" text-anchor="middle" font-size="13" fill="#111827">配置，缺省 512k</text>
-<text x="716.5" y="18599.4" text-anchor="middle" font-size="11" fill="#6b7280">glm-context-window</text>
+<rect x="572" y="18698" width="289" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="716.5" y="18719.6" text-anchor="middle" font-size="13" fill="#111827">GLM 通道的上下文窗口可以</text>
+<text x="716.5" y="18737.6" text-anchor="middle" font-size="13" fill="#111827">配置，缺省 512k</text>
+<text x="716.5" y="18753.4" text-anchor="middle" font-size="11" fill="#6b7280">glm-context-window</text>
 </g>
 <g data-id="compact-recall-redact" data-type="task" data-status="done" data-tone="done">
 <title>压缩后导出的会话原文遮掉凭证
 compact-recall-redact · 任务 · 完成</title>
-<rect x="572" y="18621" width="289" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="716.5" y="18642.6" text-anchor="middle" font-size="13" fill="#111827">压缩后导出的会话原文遮掉</text>
-<text x="716.5" y="18660.6" text-anchor="middle" font-size="13" fill="#111827">凭证</text>
-<text x="716.5" y="18676.4" text-anchor="middle" font-size="11" fill="#6b7280">compact-recall-redact</text>
+<rect x="572" y="18775" width="289" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="716.5" y="18796.6" text-anchor="middle" font-size="13" fill="#111827">压缩后导出的会话原文遮掉</text>
+<text x="716.5" y="18814.6" text-anchor="middle" font-size="13" fill="#111827">凭证</text>
+<text x="716.5" y="18830.4" text-anchor="middle" font-size="11" fill="#6b7280">compact-recall-redact</text>
 </g>
 <g data-id="glm-subdir-instructions" data-type="task" data-status="done" data-tone="done">
 <title>GLM 路由上子目录 AGENTS.md 送不到模型：查 ZCode 3.17.1 的做法，定修法
 glm-subdir-instructions · 任务 · 完成</title>
-<rect x="572" y="18698" width="289" height="103" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="716.5" y="18719.6" text-anchor="middle" font-size="13" fill="#111827">GLM 路由上子目录</text>
-<text x="716.5" y="18737.6" text-anchor="middle" font-size="13" fill="#111827">AGENTS.md 送不到模型：</text>
-<text x="716.5" y="18755.6" text-anchor="middle" font-size="13" fill="#111827">查 ZCode 3.17.1 的做</text>
-<text x="716.5" y="18773.6" text-anchor="middle" font-size="13" fill="#111827">法，定修法</text>
-<text x="716.5" y="18789.4" text-anchor="middle" font-size="11" fill="#6b7280">glm-subdir-instructions</text>
+<rect x="572" y="18852" width="289" height="103" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="716.5" y="18873.6" text-anchor="middle" font-size="13" fill="#111827">GLM 路由上子目录</text>
+<text x="716.5" y="18891.6" text-anchor="middle" font-size="13" fill="#111827">AGENTS.md 送不到模型：</text>
+<text x="716.5" y="18909.6" text-anchor="middle" font-size="13" fill="#111827">查 ZCode 3.17.1 的做</text>
+<text x="716.5" y="18927.6" text-anchor="middle" font-size="13" fill="#111827">法，定修法</text>
+<text x="716.5" y="18943.4" text-anchor="middle" font-size="11" fill="#6b7280">glm-subdir-instructions</text>
 </g>
 <g data-id="m1" data-type="feature" data-status="done" data-tone="done">
 <title>M1 底层收口
 m1 · 特性 · 完成</title>
-<rect x="572" y="19966" width="289" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="716.5" y="19987.6" text-anchor="middle" font-size="13" fill="#111827">M1 底层收口</text>
-<text x="716.5" y="20003.4" text-anchor="middle" font-size="11" fill="#6b7280">m1</text>
+<rect x="572" y="20120" width="289" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="716.5" y="20141.6" text-anchor="middle" font-size="13" fill="#111827">M1 底层收口</text>
+<text x="716.5" y="20157.4" text-anchor="middle" font-size="11" fill="#6b7280">m1</text>
 </g>
 <g data-id="m1-1" data-type="task" data-status="done" data-tone="done">
 <title>1.1 版本基线 3.16.3 与方言文本重建
 m1-1 · 任务 · 完成</title>
-<rect x="925" y="18823" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="1067.5" y="18844.6" text-anchor="middle" font-size="13" fill="#111827">1.1 版本基线 3.16.3 与</text>
-<text x="1067.5" y="18862.6" text-anchor="middle" font-size="13" fill="#111827">方言文本重建</text>
-<text x="1067.5" y="18878.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-1</text>
+<rect x="925" y="18977" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="1067.5" y="18998.6" text-anchor="middle" font-size="13" fill="#111827">1.1 版本基线 3.16.3 与</text>
+<text x="1067.5" y="19016.6" text-anchor="middle" font-size="13" fill="#111827">方言文本重建</text>
+<text x="1067.5" y="19032.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-1</text>
 </g>
 <g data-id="m1-2" data-type="task" data-status="done" data-tone="done">
 <title>1.2 路由判定收口
 m1-2 · 任务 · 完成</title>
-<rect x="925" y="18900" width="285" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="1067.5" y="18921.6" text-anchor="middle" font-size="13" fill="#111827">1.2 路由判定收口</text>
-<text x="1067.5" y="18937.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-2</text>
+<rect x="925" y="19054" width="285" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="1067.5" y="19075.6" text-anchor="middle" font-size="13" fill="#111827">1.2 路由判定收口</text>
+<text x="1067.5" y="19091.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-2</text>
 </g>
 <g data-id="m1-3" data-type="task" data-status="done" data-tone="done">
 <title>1.3 删除反代判断与文案
 m1-3 · 任务 · 完成</title>
-<rect x="925" y="18959" width="285" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="1067.5" y="18980.6" text-anchor="middle" font-size="13" fill="#111827">1.3 删除反代判断与文案</text>
-<text x="1067.5" y="18996.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-3</text>
+<rect x="925" y="19113" width="285" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="1067.5" y="19134.6" text-anchor="middle" font-size="13" fill="#111827">1.3 删除反代判断与文案</text>
+<text x="1067.5" y="19150.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-3</text>
 </g>
 <g data-id="m1-6" data-type="task" data-status="done" data-tone="done">
 <title>1.6 DSH 契约对照与薄适配层
 m1-6 · 任务 · 完成</title>
-<rect x="925" y="19018" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="1067.5" y="19039.6" text-anchor="middle" font-size="13" fill="#111827">1.6 DSH 契约对照与薄适</text>
-<text x="1067.5" y="19057.6" text-anchor="middle" font-size="13" fill="#111827">配层</text>
-<text x="1067.5" y="19073.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-6</text>
+<rect x="925" y="19172" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="1067.5" y="19193.6" text-anchor="middle" font-size="13" fill="#111827">1.6 DSH 契约对照与薄适</text>
+<text x="1067.5" y="19211.6" text-anchor="middle" font-size="13" fill="#111827">配层</text>
+<text x="1067.5" y="19227.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-6</text>
 </g>
 <g data-id="m1-8" data-type="task" data-status="done" data-tone="done">
 <title>1.8 guard 引号感知与影子模式
 m1-8 · 任务 · 完成</title>
-<rect x="925" y="19095" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="1067.5" y="19116.6" text-anchor="middle" font-size="13" fill="#111827">1.8 guard 引号感知与影</text>
-<text x="1067.5" y="19134.6" text-anchor="middle" font-size="13" fill="#111827">子模式</text>
-<text x="1067.5" y="19150.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-8</text>
+<rect x="925" y="19249" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="1067.5" y="19270.6" text-anchor="middle" font-size="13" fill="#111827">1.8 guard 引号感知与影</text>
+<text x="1067.5" y="19288.6" text-anchor="middle" font-size="13" fill="#111827">子模式</text>
+<text x="1067.5" y="19304.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-8</text>
 </g>
 <g data-id="m1-7" data-type="task" data-status="done" data-tone="done">
 <title>1.7 L3 沙盒自动化与标定测试集
 m1-7 · 任务 · 完成</title>
-<rect x="925" y="19172" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="1067.5" y="19193.6" text-anchor="middle" font-size="13" fill="#111827">1.7 L3 沙盒自动化与标定</text>
-<text x="1067.5" y="19211.6" text-anchor="middle" font-size="13" fill="#111827">测试集</text>
-<text x="1067.5" y="19227.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-7</text>
+<rect x="925" y="19326" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="1067.5" y="19347.6" text-anchor="middle" font-size="13" fill="#111827">1.7 L3 沙盒自动化与标定</text>
+<text x="1067.5" y="19365.6" text-anchor="middle" font-size="13" fill="#111827">测试集</text>
+<text x="1067.5" y="19381.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-7</text>
 </g>
 <g data-id="q-profile-cleanup" data-type="question" data-status="done" data-tone="done">
 <title>清理 profile 里的备份与旧数据目录
 q-profile-cleanup · 待决 · 完成
 拍板：A 1.4 迁移并核对条数后删除两者</title>
-<polygon points="937,19249 1198,19249 1210,19282.5 1198,19316 937,19316 925,19282.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="1067.5" y="19270.6" text-anchor="middle" font-size="13" fill="#111827">清理 profile 里的备份与</text>
-<text x="1067.5" y="19288.6" text-anchor="middle" font-size="13" fill="#111827">旧数据目录</text>
-<text x="1067.5" y="19304.4" text-anchor="middle" font-size="11" fill="#6b7280">q-profile-cleanup · 选 A</text>
+<polygon points="937,19403 1198,19403 1210,19436.5 1198,19470 937,19470 925,19436.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="1067.5" y="19424.6" text-anchor="middle" font-size="13" fill="#111827">清理 profile 里的备份与</text>
+<text x="1067.5" y="19442.6" text-anchor="middle" font-size="13" fill="#111827">旧数据目录</text>
+<text x="1067.5" y="19458.4" text-anchor="middle" font-size="11" fill="#6b7280">q-profile-cleanup · 选 A</text>
 </g>
 <g data-id="m1-11" data-type="task" data-status="done" data-tone="done">
 <title>1.11 L4 真机验收
 m1-11 · 任务 · 完成</title>
-<rect x="925" y="19326" width="285" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="1067.5" y="19347.6" text-anchor="middle" font-size="13" fill="#111827">1.11 L4 真机验收</text>
-<text x="1067.5" y="19363.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-11</text>
+<rect x="925" y="19480" width="285" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="1067.5" y="19501.6" text-anchor="middle" font-size="13" fill="#111827">1.11 L4 真机验收</text>
+<text x="1067.5" y="19517.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-11</text>
 </g>
 <g data-id="m1-4" data-type="task" data-status="done" data-tone="done">
 <title>1.4 共享数据目录与审计服务
 m1-4 · 任务 · 完成</title>
-<rect x="925" y="19385" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="1067.5" y="19406.6" text-anchor="middle" font-size="13" fill="#111827">1.4 共享数据目录与审计服</text>
-<text x="1067.5" y="19424.6" text-anchor="middle" font-size="13" fill="#111827">务</text>
-<text x="1067.5" y="19440.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-4</text>
+<rect x="925" y="19539" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="1067.5" y="19560.6" text-anchor="middle" font-size="13" fill="#111827">1.4 共享数据目录与审计服</text>
+<text x="1067.5" y="19578.6" text-anchor="middle" font-size="13" fill="#111827">务</text>
+<text x="1067.5" y="19594.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-4</text>
 </g>
 <g data-id="m1-10" data-type="task" data-status="done" data-tone="done">
 <title>1.10 todo 提醒按助手轮次计数
 m1-10 · 任务 · 完成</title>
-<rect x="925" y="19462" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="1067.5" y="19483.6" text-anchor="middle" font-size="13" fill="#111827">1.10 todo 提醒按助手轮</text>
-<text x="1067.5" y="19501.6" text-anchor="middle" font-size="13" fill="#111827">次计数</text>
-<text x="1067.5" y="19517.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-10</text>
+<rect x="925" y="19616" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="1067.5" y="19637.6" text-anchor="middle" font-size="13" fill="#111827">1.10 todo 提醒按助手轮</text>
+<text x="1067.5" y="19655.6" text-anchor="middle" font-size="13" fill="#111827">次计数</text>
+<text x="1067.5" y="19671.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-10</text>
 </g>
 <g data-id="m1-cleanup" data-type="task" data-status="done" data-tone="done">
 <title>清理：profile 备份、旧目录、8317 路由、仓库内旧凭证、空 worktree
 m1-cleanup · 任务 · 完成</title>
-<rect x="925" y="19539" width="285" height="85" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="1067.5" y="19560.6" text-anchor="middle" font-size="13" fill="#111827">清理：profile 备份、旧目</text>
-<text x="1067.5" y="19578.6" text-anchor="middle" font-size="13" fill="#111827">录、8317 路由、仓库内旧</text>
-<text x="1067.5" y="19596.6" text-anchor="middle" font-size="13" fill="#111827">凭证、空 worktree</text>
-<text x="1067.5" y="19612.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-cleanup</text>
+<rect x="925" y="19693" width="285" height="85" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="1067.5" y="19714.6" text-anchor="middle" font-size="13" fill="#111827">清理：profile 备份、旧目</text>
+<text x="1067.5" y="19732.6" text-anchor="middle" font-size="13" fill="#111827">录、8317 路由、仓库内旧</text>
+<text x="1067.5" y="19750.6" text-anchor="middle" font-size="13" fill="#111827">凭证、空 worktree</text>
+<text x="1067.5" y="19766.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-cleanup</text>
 </g>
 <g data-id="m1-usage" data-type="task" data-status="done" data-tone="done">
 <title>用量块：输入与缓存计数
 m1-usage · 任务 · 完成</title>
-<rect x="925" y="19634" width="285" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="1067.5" y="19655.6" text-anchor="middle" font-size="13" fill="#111827">用量块：输入与缓存计数</text>
-<text x="1067.5" y="19671.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-usage</text>
+<rect x="925" y="19788" width="285" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="1067.5" y="19809.6" text-anchor="middle" font-size="13" fill="#111827">用量块：输入与缓存计数</text>
+<text x="1067.5" y="19825.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-usage</text>
 </g>
 <g data-id="m1-5" data-type="task" data-status="done" data-tone="done">
 <title>1.5 行健康上报与 /glm-status 健康表
 m1-5 · 任务 · 完成</title>
-<rect x="925" y="19693" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="1067.5" y="19714.6" text-anchor="middle" font-size="13" fill="#111827">1.5 行健康上报与</text>
-<text x="1067.5" y="19732.6" text-anchor="middle" font-size="13" fill="#111827">/glm-status 健康表</text>
-<text x="1067.5" y="19748.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-5</text>
+<rect x="925" y="19847" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="1067.5" y="19868.6" text-anchor="middle" font-size="13" fill="#111827">1.5 行健康上报与</text>
+<text x="1067.5" y="19886.6" text-anchor="middle" font-size="13" fill="#111827">/glm-status 健康表</text>
+<text x="1067.5" y="19902.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-5</text>
 </g>
 <g data-id="q-l4" data-type="question" data-status="done" data-tone="done">
 <title>L4 真机验收什么时候做
 q-l4 · 待决 · 完成
 拍板：B 先验收已完成的部分，之后每批运行时改动再验</title>
-<polygon points="937,19770 1198,19770 1210,19794.5 1198,19819 937,19819 925,19794.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="1067.5" y="19791.6" text-anchor="middle" font-size="13" fill="#111827">L4 真机验收什么时候做</text>
-<text x="1067.5" y="19807.4" text-anchor="middle" font-size="11" fill="#6b7280">q-l4 · 选 B</text>
+<polygon points="937,19924 1198,19924 1210,19948.5 1198,19973 937,19973 925,19948.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="1067.5" y="19945.6" text-anchor="middle" font-size="13" fill="#111827">L4 真机验收什么时候做</text>
+<text x="1067.5" y="19961.4" text-anchor="middle" font-size="11" fill="#6b7280">q-l4 · 选 B</text>
 </g>
 <g data-id="m1-compact" data-type="task" data-status="done" data-tone="done">
 <title>glm-compact 改走 llm/stream 瀑布
 m1-compact · 任务 · 完成</title>
-<rect x="925" y="19829" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="1067.5" y="19850.6" text-anchor="middle" font-size="13" fill="#111827">glm-compact 改走</text>
-<text x="1067.5" y="19868.6" text-anchor="middle" font-size="13" fill="#111827">llm/stream 瀑布</text>
-<text x="1067.5" y="19884.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-compact</text>
+<rect x="925" y="19983" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="1067.5" y="20004.6" text-anchor="middle" font-size="13" fill="#111827">glm-compact 改走</text>
+<text x="1067.5" y="20022.6" text-anchor="middle" font-size="13" fill="#111827">llm/stream 瀑布</text>
+<text x="1067.5" y="20038.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-compact</text>
 </g>
 <g data-id="q-checkers" data-type="question" data-status="done" data-tone="done">
 <title>M1.9 新增开发依赖与检查器
 q-checkers · 待决 · 完成
 拍板：A ESLint 与 typescript-eslint、knip、jscpd，精确版本的开发依赖，不加格式化器</title>
-<polygon points="937,19906 1198,19906 1210,19939.5 1198,19973 937,19973 925,19939.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="1067.5" y="19927.6" text-anchor="middle" font-size="13" fill="#111827">M1.9 新增开发依赖与检查</text>
-<text x="1067.5" y="19945.6" text-anchor="middle" font-size="13" fill="#111827">器</text>
-<text x="1067.5" y="19961.4" text-anchor="middle" font-size="11" fill="#6b7280">q-checkers · 选 A</text>
+<polygon points="937,20060 1198,20060 1210,20093.5 1198,20127 937,20127 925,20093.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="1067.5" y="20081.6" text-anchor="middle" font-size="13" fill="#111827">M1.9 新增开发依赖与检查</text>
+<text x="1067.5" y="20099.6" text-anchor="middle" font-size="13" fill="#111827">器</text>
+<text x="1067.5" y="20115.4" text-anchor="middle" font-size="11" fill="#6b7280">q-checkers · 选 A</text>
 </g>
 <g data-id="m1-images" data-type="task" data-status="done" data-tone="done">
 <title>原生通道读图与 rc.3 工具调用编码
 m1-images · 任务 · 完成</title>
-<rect x="925" y="19983" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="1067.5" y="20004.6" text-anchor="middle" font-size="13" fill="#111827">原生通道读图与 rc.3 工具</text>
-<text x="1067.5" y="20022.6" text-anchor="middle" font-size="13" fill="#111827">调用编码</text>
-<text x="1067.5" y="20038.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-images</text>
+<rect x="925" y="20137" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="1067.5" y="20158.6" text-anchor="middle" font-size="13" fill="#111827">原生通道读图与 rc.3 工具</text>
+<text x="1067.5" y="20176.6" text-anchor="middle" font-size="13" fill="#111827">调用编码</text>
+<text x="1067.5" y="20192.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-images</text>
 </g>
 <g data-id="m1-9" data-type="task" data-status="done" data-tone="done">
 <title>1.9 规范、死代码、重复检查与告警基线
 m1-9 · 任务 · 完成</title>
-<rect x="925" y="20060" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="1067.5" y="20081.6" text-anchor="middle" font-size="13" fill="#111827">1.9 规范、死代码、重复检</text>
-<text x="1067.5" y="20099.6" text-anchor="middle" font-size="13" fill="#111827">查与告警基线</text>
-<text x="1067.5" y="20115.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-9</text>
+<rect x="925" y="20214" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="1067.5" y="20235.6" text-anchor="middle" font-size="13" fill="#111827">1.9 规范、死代码、重复检</text>
+<text x="1067.5" y="20253.6" text-anchor="middle" font-size="13" fill="#111827">查与告警基线</text>
+<text x="1067.5" y="20269.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-9</text>
 </g>
 <g data-id="q-gitleaks" data-type="question" data-status="done" data-tone="done">
 <title>密钥扫描 gitleaks 装不装
 q-gitleaks · 待决 · 完成
 拍板：A 装到用户级工具目录，接成 npm test 的一道</title>
-<polygon points="937,20137 1198,20137 1210,20170.5 1198,20204 937,20204 925,20170.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="1067.5" y="20158.6" text-anchor="middle" font-size="13" fill="#111827">密钥扫描 gitleaks 装不</text>
-<text x="1067.5" y="20176.6" text-anchor="middle" font-size="13" fill="#111827">装</text>
-<text x="1067.5" y="20192.4" text-anchor="middle" font-size="11" fill="#6b7280">q-gitleaks · 选 A</text>
+<polygon points="937,20291 1198,20291 1210,20324.5 1198,20358 937,20358 925,20324.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="1067.5" y="20312.6" text-anchor="middle" font-size="13" fill="#111827">密钥扫描 gitleaks 装不</text>
+<text x="1067.5" y="20330.6" text-anchor="middle" font-size="13" fill="#111827">装</text>
+<text x="1067.5" y="20346.4" text-anchor="middle" font-size="11" fill="#6b7280">q-gitleaks · 选 A</text>
 </g>
 <g data-id="q-eslint-js" data-type="question" data-status="done" data-tone="done">
 <title>是否新增 @eslint/js
 q-eslint-js · 待决 · 完成
 拍板：A 加 @eslint/js 精确版本，配置改成社区常规写法</title>
-<polygon points="937,20214 1198,20214 1210,20238.5 1198,20263 937,20263 925,20238.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="1067.5" y="20235.6" text-anchor="middle" font-size="13" fill="#111827">是否新增 @eslint/js</text>
-<text x="1067.5" y="20251.4" text-anchor="middle" font-size="11" fill="#6b7280">q-eslint-js · 选 A</text>
+<polygon points="937,20368 1198,20368 1210,20392.5 1198,20417 937,20417 925,20392.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="1067.5" y="20389.6" text-anchor="middle" font-size="13" fill="#111827">是否新增 @eslint/js</text>
+<text x="1067.5" y="20405.4" text-anchor="middle" font-size="11" fill="#6b7280">q-eslint-js · 选 A</text>
 </g>
 <g data-id="q-scripts-dev" data-type="question" data-status="done" data-tone="done">
 <title>scripts/dev/ 的 9 个历史调试脚本去留
 q-scripts-dev · 待决 · 完成
 拍板：A 删除</title>
-<polygon points="937,20273 1198,20273 1210,20306.5 1198,20340 937,20340 925,20306.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="1067.5" y="20294.6" text-anchor="middle" font-size="13" fill="#111827">scripts/dev/ 的 9 个历</text>
-<text x="1067.5" y="20312.6" text-anchor="middle" font-size="13" fill="#111827">史调试脚本去留</text>
-<text x="1067.5" y="20328.4" text-anchor="middle" font-size="11" fill="#6b7280">q-scripts-dev · 选 A</text>
+<polygon points="937,20427 1198,20427 1210,20460.5 1198,20494 937,20494 925,20460.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="1067.5" y="20448.6" text-anchor="middle" font-size="13" fill="#111827">scripts/dev/ 的 9 个历</text>
+<text x="1067.5" y="20466.6" text-anchor="middle" font-size="13" fill="#111827">史调试脚本去留</text>
+<text x="1067.5" y="20482.4" text-anchor="middle" font-size="11" fill="#6b7280">q-scripts-dev · 选 A</text>
 </g>
 <g data-id="q-typescript" data-type="question" data-status="done" data-tone="done">
 <title>TypeScript 升级
 q-typescript · 待决 · 完成
 拍板：A 先按例行流程升到 5.9.3，7.x 等 typescript-eslint 支持后再议</title>
-<polygon points="937,20350 1198,20350 1210,20374.5 1198,20399 937,20399 925,20374.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="1067.5" y="20371.6" text-anchor="middle" font-size="13" fill="#111827">TypeScript 升级</text>
-<text x="1067.5" y="20387.4" text-anchor="middle" font-size="11" fill="#6b7280">q-typescript · 选 A</text>
+<polygon points="937,20504 1198,20504 1210,20528.5 1198,20553 937,20553 925,20528.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="1067.5" y="20525.6" text-anchor="middle" font-size="13" fill="#111827">TypeScript 升级</text>
+<text x="1067.5" y="20541.4" text-anchor="middle" font-size="11" fill="#6b7280">q-typescript · 选 A</text>
 </g>
 <g data-id="m1-followups" data-type="task" data-status="done" data-tone="done">
 <title>M1.9 跟进：gitleaks、@eslint/js、删 scripts/dev、TypeScript 5.9.3
 m1-followups · 任务 · 完成</title>
-<rect x="925" y="20409" width="285" height="103" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="1067.5" y="20430.6" text-anchor="middle" font-size="13" fill="#111827">M1.9 跟进：gitleaks、</text>
-<text x="1067.5" y="20448.6" text-anchor="middle" font-size="13" fill="#111827">@eslint/js、删</text>
-<text x="1067.5" y="20466.6" text-anchor="middle" font-size="13" fill="#111827">scripts/dev、</text>
-<text x="1067.5" y="20484.6" text-anchor="middle" font-size="13" fill="#111827">TypeScript 5.9.3</text>
-<text x="1067.5" y="20500.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-followups</text>
+<rect x="925" y="20563" width="285" height="103" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="1067.5" y="20584.6" text-anchor="middle" font-size="13" fill="#111827">M1.9 跟进：gitleaks、</text>
+<text x="1067.5" y="20602.6" text-anchor="middle" font-size="13" fill="#111827">@eslint/js、删</text>
+<text x="1067.5" y="20620.6" text-anchor="middle" font-size="13" fill="#111827">scripts/dev、</text>
+<text x="1067.5" y="20638.6" text-anchor="middle" font-size="13" fill="#111827">TypeScript 5.9.3</text>
+<text x="1067.5" y="20654.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-followups</text>
 </g>
 <g data-id="m1-signing" data-type="task" data-status="done" data-tone="done">
 <title>签名握手 404：找 3.16.3 的握手地址与失败缓存
 m1-signing · 任务 · 完成</title>
-<rect x="925" y="20534" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="1067.5" y="20555.6" text-anchor="middle" font-size="13" fill="#111827">签名握手 404：找 3.16.3</text>
-<text x="1067.5" y="20573.6" text-anchor="middle" font-size="13" fill="#111827">的握手地址与失败缓存</text>
-<text x="1067.5" y="20589.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-signing</text>
+<rect x="925" y="20688" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="1067.5" y="20709.6" text-anchor="middle" font-size="13" fill="#111827">签名握手 404：找 3.16.3</text>
+<text x="1067.5" y="20727.6" text-anchor="middle" font-size="13" fill="#111827">的握手地址与失败缓存</text>
+<text x="1067.5" y="20743.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-signing</text>
 </g>
 <g data-id="question-3" data-type="question" data-status="done" data-tone="done">
 <title>签名握手失败后怎么处理
 question-3 · 待决 · 完成
 拍板：A 失败冷却 60 秒，Authorization 改回原样</title>
-<polygon points="1286,20543 1473,20543 1485,20567.5 1473,20592 1286,20592 1274,20567.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="1379.5" y="20564.6" text-anchor="middle" font-size="13" fill="#111827">签名握手失败后怎么处理</text>
-<text x="1379.5" y="20580.4" text-anchor="middle" font-size="11" fill="#6b7280">question-3 · 选 A</text>
+<polygon points="1286,20697 1473,20697 1485,20721.5 1473,20746 1286,20746 1274,20721.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="1379.5" y="20718.6" text-anchor="middle" font-size="13" fill="#111827">签名握手失败后怎么处理</text>
+<text x="1379.5" y="20734.4" text-anchor="middle" font-size="11" fill="#6b7280">question-3 · 选 A</text>
 </g>
 <g data-id="m1-l4fix" data-type="task" data-status="done" data-tone="done">
 <title>L4 第一轮跟进修复
 m1-l4fix · 任务 · 完成</title>
-<rect x="925" y="20623" width="285" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="1067.5" y="20644.6" text-anchor="middle" font-size="13" fill="#111827">L4 第一轮跟进修复</text>
-<text x="1067.5" y="20660.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-l4fix</text>
+<rect x="925" y="20777" width="285" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="1067.5" y="20798.6" text-anchor="middle" font-size="13" fill="#111827">L4 第一轮跟进修复</text>
+<text x="1067.5" y="20814.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-l4fix</text>
 </g>
 <g data-id="m1-cache" data-type="task" data-status="done" data-tone="done">
 <title>提示词缓存：会话 id、线上对齐与保留思考
 m1-cache · 任务 · 完成</title>
-<rect x="925" y="20682" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="1067.5" y="20703.6" text-anchor="middle" font-size="13" fill="#111827">提示词缓存：会话 id、线上</text>
-<text x="1067.5" y="20721.6" text-anchor="middle" font-size="13" fill="#111827">对齐与保留思考</text>
-<text x="1067.5" y="20737.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-cache</text>
+<rect x="925" y="20836" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="1067.5" y="20857.6" text-anchor="middle" font-size="13" fill="#111827">提示词缓存：会话 id、线上</text>
+<text x="1067.5" y="20875.6" text-anchor="middle" font-size="13" fill="#111827">对齐与保留思考</text>
+<text x="1067.5" y="20891.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-cache</text>
 </g>
 <g data-id="m1-cache-flash" data-type="task" data-status="done" data-tone="done">
 <title>Flash 会话第二步缓存未命中
 m1-cache-flash · 任务 · 完成</title>
-<rect x="925" y="20771" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="1067.5" y="20792.6" text-anchor="middle" font-size="13" fill="#111827">Flash 会话第二步缓存未命</text>
-<text x="1067.5" y="20810.6" text-anchor="middle" font-size="13" fill="#111827">中</text>
-<text x="1067.5" y="20826.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-cache-flash</text>
+<rect x="925" y="20925" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="1067.5" y="20946.6" text-anchor="middle" font-size="13" fill="#111827">Flash 会话第二步缓存未命</text>
+<text x="1067.5" y="20964.6" text-anchor="middle" font-size="13" fill="#111827">中</text>
+<text x="1067.5" y="20980.4" text-anchor="middle" font-size="11" fill="#6b7280">m1-cache-flash</text>
 </g>
 <g data-id="question-5" data-type="question" data-status="done" data-tone="done">
 <title>缓存重放要不要再试 W 臂
 question-5 · 待决 · 完成
 拍板：A 不试，写进设计文档后关掉</title>
-<polygon points="1286,20780 1473,20780 1485,20804.5 1473,20829 1286,20829 1274,20804.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="1379.5" y="20801.6" text-anchor="middle" font-size="13" fill="#111827">缓存重放要不要再试 W 臂</text>
-<text x="1379.5" y="20817.4" text-anchor="middle" font-size="11" fill="#6b7280">question-5 · 选 A</text>
+<polygon points="1286,20934 1473,20934 1485,20958.5 1473,20983 1286,20983 1274,20958.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="1379.5" y="20955.6" text-anchor="middle" font-size="13" fill="#111827">缓存重放要不要再试 W 臂</text>
+<text x="1379.5" y="20971.4" text-anchor="middle" font-size="11" fill="#6b7280">question-5 · 选 A</text>
 </g>
 <g data-id="m1-parity" data-type="task" data-status="done" data-tone="done">
 <title>coding-plan 请求与 ZCode 3.16.3 一致（150% 加成）
 m1-parity · 任务 · 完成</title>
-<rect x="925" y="20966.5" width="285" height="85" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="1067.5" y="20988.1" text-anchor="middle" font-size="13" fill="#111827">coding-plan 请求与</text>
-<text x="1067.5" y="21006.1" text-anchor="middle" font-size="13" fill="#111827">ZCode 3.16.3 一致</text>
-<text x="1067.5" y="21024.1" text-anchor="middle" font-size="13" fill="#111827">（150% 加成）</text>
-<text x="1067.5" y="21039.9" text-anchor="middle" font-size="11" fill="#6b7280">m1-parity</text>
+<rect x="925" y="21120.5" width="285" height="85" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="1067.5" y="21142.1" text-anchor="middle" font-size="13" fill="#111827">coding-plan 请求与</text>
+<text x="1067.5" y="21160.1" text-anchor="middle" font-size="13" fill="#111827">ZCode 3.16.3 一致</text>
+<text x="1067.5" y="21178.1" text-anchor="middle" font-size="13" fill="#111827">（150% 加成）</text>
+<text x="1067.5" y="21193.9" text-anchor="middle" font-size="11" fill="#6b7280">m1-parity</text>
 </g>
 <g data-id="question-6" data-type="question" data-status="done" data-tone="done">
 <title>PAT 铸造失败时模型请求怎么办
 question-6 · 待决 · 完成
 拍板：B 照 3.16.3 报错</title>
-<polygon points="1286,20860 1473,20860 1485,20893.5 1473,20927 1286,20927 1274,20893.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="1379.5" y="20881.6" text-anchor="middle" font-size="13" fill="#111827">PAT 铸造失败时模型请求怎</text>
-<text x="1379.5" y="20899.6" text-anchor="middle" font-size="13" fill="#111827">么办</text>
-<text x="1379.5" y="20915.4" text-anchor="middle" font-size="11" fill="#6b7280">question-6 · 选 B</text>
+<polygon points="1286,21014 1473,21014 1485,21047.5 1473,21081 1286,21081 1274,21047.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="1379.5" y="21035.6" text-anchor="middle" font-size="13" fill="#111827">PAT 铸造失败时模型请求怎</text>
+<text x="1379.5" y="21053.6" text-anchor="middle" font-size="13" fill="#111827">么办</text>
+<text x="1379.5" y="21069.4" text-anchor="middle" font-size="11" fill="#6b7280">question-6 · 选 B</text>
 </g>
 <g data-id="question-7" data-type="question" data-status="done" data-tone="done">
 <title>max_tokens 要不要照 3.16.3 按上下文剩余裁剪
 question-7 · 待决 · 完成
 拍板：B 照 3.16.3 裁剪</title>
-<polygon points="1286,20937 1473,20937 1485,20970.5 1473,21004 1286,21004 1274,20970.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="1379.5" y="20958.6" text-anchor="middle" font-size="13" fill="#111827">max_tokens 要不要照</text>
-<text x="1379.5" y="20976.6" text-anchor="middle" font-size="13" fill="#111827">3.16.3 按上下文剩余裁剪</text>
-<text x="1379.5" y="20992.4" text-anchor="middle" font-size="11" fill="#6b7280">question-7 · 选 B</text>
+<polygon points="1286,21091 1473,21091 1485,21124.5 1473,21158 1286,21158 1274,21124.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="1379.5" y="21112.6" text-anchor="middle" font-size="13" fill="#111827">max_tokens 要不要照</text>
+<text x="1379.5" y="21130.6" text-anchor="middle" font-size="13" fill="#111827">3.16.3 按上下文剩余裁剪</text>
+<text x="1379.5" y="21146.4" text-anchor="middle" font-size="11" fill="#6b7280">question-7 · 选 B</text>
 </g>
 <g data-id="question-8" data-type="question" data-status="done" data-tone="done">
 <title>X-Title 报 cli 还是 electron
 question-8 · 待决 · 完成
 拍板：B 改为 Z Code@electron</title>
-<polygon points="1286,21014 1473,21014 1485,21047.5 1473,21081 1286,21081 1274,21047.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="1379.5" y="21035.6" text-anchor="middle" font-size="13" fill="#111827">X-Title 报 cli 还是</text>
-<text x="1379.5" y="21053.6" text-anchor="middle" font-size="13" fill="#111827">electron</text>
-<text x="1379.5" y="21069.4" text-anchor="middle" font-size="11" fill="#6b7280">question-8 · 选 B</text>
+<polygon points="1286,21168 1473,21168 1485,21201.5 1473,21235 1286,21235 1274,21201.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="1379.5" y="21189.6" text-anchor="middle" font-size="13" fill="#111827">X-Title 报 cli 还是</text>
+<text x="1379.5" y="21207.6" text-anchor="middle" font-size="13" fill="#111827">electron</text>
+<text x="1379.5" y="21223.4" text-anchor="middle" font-size="11" fill="#6b7280">question-8 · 选 B</text>
 </g>
 <g data-id="question-9" data-type="question" data-status="done" data-tone="done">
 <title>没有 ZCode 设备 id 时怎么办
 question-9 · 待决 · 完成
 拍板：A 照 ZCode 做：生成并写回 ~/.zcode</title>
-<polygon points="1286,21091 1473,21091 1485,21124.5 1473,21158 1286,21158 1274,21124.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="1379.5" y="21112.6" text-anchor="middle" font-size="13" fill="#111827">没有 ZCode 设备 id 时怎</text>
-<text x="1379.5" y="21130.6" text-anchor="middle" font-size="13" fill="#111827">么办</text>
-<text x="1379.5" y="21146.4" text-anchor="middle" font-size="11" fill="#6b7280">question-9 · 选 A</text>
+<polygon points="1286,21245 1473,21245 1485,21278.5 1473,21312 1286,21312 1274,21278.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="1379.5" y="21266.6" text-anchor="middle" font-size="13" fill="#111827">没有 ZCode 设备 id 时怎</text>
+<text x="1379.5" y="21284.6" text-anchor="middle" font-size="13" fill="#111827">么办</text>
+<text x="1379.5" y="21300.4" text-anchor="middle" font-size="11" fill="#6b7280">question-9 · 选 A</text>
 </g>
 <g data-id="goal-1" data-type="goal" data-status="approved" data-tone="todo">
 <title>进入自举：项目交给自己的编排层接管
 goal-1 · 目标 · 已批准</title>
-<rect x="0" y="21658.5" width="215" height="73" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2.5"/>
-<text x="107.5" y="21682.3" text-anchor="middle" font-size="15" font-weight="600" fill="#111827">进入自举：项目交给自己的编</text>
-<text x="107.5" y="21703.3" text-anchor="middle" font-size="15" font-weight="600" fill="#111827">排层接管</text>
-<text x="107.5" y="21719.9" text-anchor="middle" font-size="11" fill="#6b7280">goal-1</text>
+<rect x="0" y="21812.5" width="215" height="73" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2.5"/>
+<text x="107.5" y="21836.3" text-anchor="middle" font-size="15" font-weight="600" fill="#111827">进入自举：项目交给自己的编</text>
+<text x="107.5" y="21857.3" text-anchor="middle" font-size="15" font-weight="600" fill="#111827">排层接管</text>
+<text x="107.5" y="21873.9" text-anchor="middle" font-size="11" fill="#6b7280">goal-1</text>
 </g>
 <g data-id="risk-2" data-type="risk" data-status="done" data-tone="done">
 <title>运行时又漂移
 risk-2 · 风险 · 完成</title>
-<rect x="279" y="21198" width="229" height="49" rx="6" fill="#dcfce7" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
-<text x="393.5" y="21219.6" text-anchor="middle" font-size="13" fill="#111827">运行时又漂移</text>
-<text x="393.5" y="21235.4" text-anchor="middle" font-size="11" fill="#6b7280">risk-2</text>
+<rect x="279" y="21352" width="229" height="49" rx="6" fill="#dcfce7" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="393.5" y="21373.6" text-anchor="middle" font-size="13" fill="#111827">运行时又漂移</text>
+<text x="393.5" y="21389.4" text-anchor="middle" font-size="11" fill="#6b7280">risk-2</text>
 </g>
 <g data-id="risk-3" data-type="risk" data-status="approved" data-tone="todo">
 <title>问人问得太多太碎
 risk-3 · 风险 · 已批准</title>
-<rect x="279" y="21257" width="229" height="49" rx="6" fill="#f3f4f6" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
-<text x="393.5" y="21278.6" text-anchor="middle" font-size="13" fill="#111827">问人问得太多太碎</text>
-<text x="393.5" y="21294.4" text-anchor="middle" font-size="11" fill="#6b7280">risk-3</text>
+<rect x="279" y="21411" width="229" height="49" rx="6" fill="#f3f4f6" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="393.5" y="21432.6" text-anchor="middle" font-size="13" fill="#111827">问人问得太多太碎</text>
+<text x="393.5" y="21448.4" text-anchor="middle" font-size="11" fill="#6b7280">risk-3</text>
 </g>
 <g data-id="risk-4" data-type="risk" data-status="approved" data-tone="todo">
 <title>完成判定虚报
 risk-4 · 风险 · 已批准</title>
-<rect x="279" y="21316" width="229" height="49" rx="6" fill="#f3f4f6" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
-<text x="393.5" y="21337.6" text-anchor="middle" font-size="13" fill="#111827">完成判定虚报</text>
-<text x="393.5" y="21353.4" text-anchor="middle" font-size="11" fill="#6b7280">risk-4</text>
+<rect x="279" y="21470" width="229" height="49" rx="6" fill="#f3f4f6" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="393.5" y="21491.6" text-anchor="middle" font-size="13" fill="#111827">完成判定虚报</text>
+<text x="393.5" y="21507.4" text-anchor="middle" font-size="11" fill="#6b7280">risk-4</text>
 </g>
 <g data-id="question-42" data-type="question" data-status="done" data-tone="done">
 <title>自举第一波要不要等重基线
 question-42 · 待决 · 完成</title>
-<polygon points="291,21375 496,21375 508,21399.5 496,21424 291,21424 279,21399.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="393.5" y="21396.6" text-anchor="middle" font-size="13" fill="#111827">自举第一波要不要等重基线</text>
-<text x="393.5" y="21412.4" text-anchor="middle" font-size="11" fill="#6b7280">question-42</text>
+<polygon points="291,21529 496,21529 508,21553.5 496,21578 291,21578 279,21553.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="393.5" y="21550.6" text-anchor="middle" font-size="13" fill="#111827">自举第一波要不要等重基线</text>
+<text x="393.5" y="21566.4" text-anchor="middle" font-size="11" fill="#6b7280">question-42</text>
 </g>
 <g data-id="task-2" data-type="task" data-status="done" data-tone="done">
 <title>把许愿线走一遍
 task-2 · 任务 · 完成</title>
-<rect x="279" y="21434" width="229" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="393.5" y="21455.6" text-anchor="middle" font-size="13" fill="#111827">把许愿线走一遍</text>
-<text x="393.5" y="21471.4" text-anchor="middle" font-size="11" fill="#6b7280">task-2</text>
+<rect x="279" y="21588" width="229" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="393.5" y="21609.6" text-anchor="middle" font-size="13" fill="#111827">把许愿线走一遍</text>
+<text x="393.5" y="21625.4" text-anchor="middle" font-size="11" fill="#6b7280">task-2</text>
 </g>
 <g data-id="task-3" data-type="task" data-status="approved" data-tone="todo">
 <title>把拍板线走一遍
 task-3 · 任务 · 已批准</title>
-<rect x="279" y="21493" width="229" height="49" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
-<text x="393.5" y="21514.6" text-anchor="middle" font-size="13" fill="#111827">把拍板线走一遍</text>
-<text x="393.5" y="21530.4" text-anchor="middle" font-size="11" fill="#6b7280">task-3</text>
+<rect x="279" y="21647" width="229" height="49" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="393.5" y="21668.6" text-anchor="middle" font-size="13" fill="#111827">把拍板线走一遍</text>
+<text x="393.5" y="21684.4" text-anchor="middle" font-size="11" fill="#6b7280">task-3</text>
 </g>
 <g data-id="decision-1" data-type="decision" data-status="approved" data-tone="todo">
 <title>自举第一波：重基线与现成活并行
 decision-1 · 决策 · 已批准 · 未验证</title>
-<polygon points="291,21552 496,21552 508,21585.5 496,21619 291,21619 279,21585.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="393.5" y="21573.6" text-anchor="middle" font-size="13" fill="#111827">自举第一波：重基线与现成</text>
-<text x="393.5" y="21591.6" text-anchor="middle" font-size="13" fill="#111827">活并行</text>
-<text x="393.5" y="21607.4" text-anchor="middle" font-size="11" fill="#6b7280">decision-1 · 未验证</text>
+<polygon points="291,21706 496,21706 508,21739.5 496,21773 291,21773 279,21739.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="393.5" y="21727.6" text-anchor="middle" font-size="13" fill="#111827">自举第一波：重基线与现成</text>
+<text x="393.5" y="21745.6" text-anchor="middle" font-size="13" fill="#111827">活并行</text>
+<text x="393.5" y="21761.4" text-anchor="middle" font-size="11" fill="#6b7280">decision-1 · 未验证</text>
 </g>
 <g data-id="task-1" data-type="task" data-status="done" data-tone="done">
 <title>运行时升级后的全面体检
 task-1 · 任务 · 完成</title>
-<rect x="279" y="21650" width="229" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="393.5" y="21671.6" text-anchor="middle" font-size="13" fill="#111827">运行时升级后的全面体检</text>
-<text x="393.5" y="21687.4" text-anchor="middle" font-size="11" fill="#6b7280">task-1</text>
+<rect x="279" y="21804" width="229" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="393.5" y="21825.6" text-anchor="middle" font-size="13" fill="#111827">运行时升级后的全面体检</text>
+<text x="393.5" y="21841.4" text-anchor="middle" font-size="11" fill="#6b7280">task-1</text>
 </g>
 <g data-id="task-11" data-type="task" data-status="done" data-tone="done">
 <title>审查：运行时升级后的全面体检
 task-11 · 任务 · 完成</title>
-<rect x="572" y="21641" width="289" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="716.5" y="21662.6" text-anchor="middle" font-size="13" fill="#111827">审查：运行时升级后的全面</text>
-<text x="716.5" y="21680.6" text-anchor="middle" font-size="13" fill="#111827">体检</text>
-<text x="716.5" y="21696.4" text-anchor="middle" font-size="11" fill="#6b7280">task-11</text>
+<rect x="572" y="21795" width="289" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="716.5" y="21816.6" text-anchor="middle" font-size="13" fill="#111827">审查：运行时升级后的全面</text>
+<text x="716.5" y="21834.6" text-anchor="middle" font-size="13" fill="#111827">体检</text>
+<text x="716.5" y="21850.4" text-anchor="middle" font-size="11" fill="#6b7280">task-11</text>
 </g>
 <g data-id="task-4" data-type="task" data-status="approved" data-tone="todo">
 <title>把收成果线走一遍
 task-4 · 任务 · 已批准</title>
-<rect x="279" y="21730" width="229" height="49" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
-<text x="393.5" y="21751.6" text-anchor="middle" font-size="13" fill="#111827">把收成果线走一遍</text>
-<text x="393.5" y="21767.4" text-anchor="middle" font-size="11" fill="#6b7280">task-4</text>
+<rect x="279" y="21884" width="229" height="49" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="393.5" y="21905.6" text-anchor="middle" font-size="13" fill="#111827">把收成果线走一遍</text>
+<text x="393.5" y="21921.4" text-anchor="middle" font-size="11" fill="#6b7280">task-4</text>
 </g>
 <g data-id="question-43" data-type="question" data-status="done" data-tone="done">
 <title>重置提醒要不要预告
 question-43 · 待决 · 完成</title>
-<polygon points="291,21789 496,21789 508,21813.5 496,21838 291,21838 279,21813.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="393.5" y="21810.6" text-anchor="middle" font-size="13" fill="#111827">重置提醒要不要预告</text>
-<text x="393.5" y="21826.4" text-anchor="middle" font-size="11" fill="#6b7280">question-43</text>
+<polygon points="291,21943 496,21943 508,21967.5 496,21992 291,21992 279,21967.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="393.5" y="21964.6" text-anchor="middle" font-size="13" fill="#111827">重置提醒要不要预告</text>
+<text x="393.5" y="21980.4" text-anchor="middle" font-size="11" fill="#6b7280">question-43</text>
 </g>
 <g data-id="question-44" data-type="question" data-status="done" data-tone="done">
 <title>重置提醒第一版做哪几样
 question-44 · 待决 · 完成</title>
-<polygon points="291,21848 496,21848 508,21872.5 496,21897 291,21897 279,21872.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="393.5" y="21869.6" text-anchor="middle" font-size="13" fill="#111827">重置提醒第一版做哪几样</text>
-<text x="393.5" y="21885.4" text-anchor="middle" font-size="11" fill="#6b7280">question-44</text>
+<polygon points="291,22002 496,22002 508,22026.5 496,22051 291,22051 279,22026.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="393.5" y="22023.6" text-anchor="middle" font-size="13" fill="#111827">重置提醒第一版做哪几样</text>
+<text x="393.5" y="22039.4" text-anchor="middle" font-size="11" fill="#6b7280">question-44</text>
 </g>
 <g data-id="question-45" data-type="question" data-status="done" data-tone="done">
 <title>额度预警要多吵
 question-45 · 待决 · 完成</title>
-<polygon points="291,21907 496,21907 508,21931.5 496,21956 291,21956 279,21931.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="393.5" y="21928.6" text-anchor="middle" font-size="13" fill="#111827">额度预警要多吵</text>
-<text x="393.5" y="21944.4" text-anchor="middle" font-size="11" fill="#6b7280">question-45</text>
+<polygon points="291,22061 496,22061 508,22085.5 496,22110 291,22110 279,22085.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="393.5" y="22082.6" text-anchor="middle" font-size="13" fill="#111827">额度预警要多吵</text>
+<text x="393.5" y="22098.4" text-anchor="middle" font-size="11" fill="#6b7280">question-45</text>
 </g>
 <g data-id="risk-8" data-type="risk" data-status="approved" data-tone="todo">
 <title>自举后没人能占桌面锁
 risk-8 · 风险 · 已批准</title>
-<rect x="279" y="21966" width="229" height="49" rx="6" fill="#f3f4f6" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
-<text x="393.5" y="21987.6" text-anchor="middle" font-size="13" fill="#111827">自举后没人能占桌面锁</text>
-<text x="393.5" y="22003.4" text-anchor="middle" font-size="11" fill="#6b7280">risk-8</text>
+<rect x="279" y="22120" width="229" height="49" rx="6" fill="#f3f4f6" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="393.5" y="22141.6" text-anchor="middle" font-size="13" fill="#111827">自举后没人能占桌面锁</text>
+<text x="393.5" y="22157.4" text-anchor="middle" font-size="11" fill="#6b7280">risk-8</text>
 </g>
 <g data-id="question-47" data-type="question" data-status="done" data-tone="done">
 <title>桌面验证零输入注入
 question-47 · 待决 · 完成</title>
-<polygon points="291,22025 496,22025 508,22049.5 496,22074 291,22074 279,22049.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="393.5" y="22046.6" text-anchor="middle" font-size="13" fill="#111827">桌面验证零输入注入</text>
-<text x="393.5" y="22062.4" text-anchor="middle" font-size="11" fill="#6b7280">question-47</text>
+<polygon points="291,22179 496,22179 508,22203.5 496,22228 291,22228 279,22203.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="393.5" y="22200.6" text-anchor="middle" font-size="13" fill="#111827">桌面验证零输入注入</text>
+<text x="393.5" y="22216.4" text-anchor="middle" font-size="11" fill="#6b7280">question-47</text>
 </g>
 <g data-id="question-48" data-type="question" data-status="done" data-tone="done">
 <title>两个依赖 major 升不升
 question-48 · 待决 · 完成</title>
-<polygon points="291,22084 496,22084 508,22108.5 496,22133 291,22133 279,22108.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="393.5" y="22105.6" text-anchor="middle" font-size="13" fill="#111827">两个依赖 major 升不升</text>
-<text x="393.5" y="22121.4" text-anchor="middle" font-size="11" fill="#6b7280">question-48</text>
+<polygon points="291,22238 496,22238 508,22262.5 496,22287 291,22287 279,22262.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="393.5" y="22259.6" text-anchor="middle" font-size="13" fill="#111827">两个依赖 major 升不升</text>
+<text x="393.5" y="22275.4" text-anchor="middle" font-size="11" fill="#6b7280">question-48</text>
 </g>
 <g data-id="question-49" data-type="question" data-status="done" data-tone="done">
 <title>task-6 终审怎么走
 question-49 · 待决 · 完成</title>
-<polygon points="291,22143 496,22143 508,22167.5 496,22192 291,22192 279,22167.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="393.5" y="22164.6" text-anchor="middle" font-size="13" fill="#111827">task-6 终审怎么走</text>
-<text x="393.5" y="22180.4" text-anchor="middle" font-size="11" fill="#6b7280">question-49</text>
+<polygon points="291,22297 496,22297 508,22321.5 496,22346 291,22346 279,22321.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="393.5" y="22318.6" text-anchor="middle" font-size="13" fill="#111827">task-6 终审怎么走</text>
+<text x="393.5" y="22334.4" text-anchor="middle" font-size="11" fill="#6b7280">question-49</text>
 </g>
 <g data-id="goal-2" data-type="goal" data-status="approved" data-tone="todo">
 <title>额度一眼可见：圆圈与重置提醒
 goal-2 · 目标 · 已批准</title>
-<rect x="0" y="22551.5" width="215" height="73" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2.5"/>
-<text x="107.5" y="22575.3" text-anchor="middle" font-size="15" font-weight="600" fill="#111827">额度一眼可见：圆圈与重置提</text>
-<text x="107.5" y="22596.3" text-anchor="middle" font-size="15" font-weight="600" fill="#111827">醒</text>
-<text x="107.5" y="22612.9" text-anchor="middle" font-size="11" fill="#6b7280">goal-2</text>
+<rect x="0" y="22705.5" width="215" height="73" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2.5"/>
+<text x="107.5" y="22729.3" text-anchor="middle" font-size="15" font-weight="600" fill="#111827">额度一眼可见：圆圈与重置提</text>
+<text x="107.5" y="22750.3" text-anchor="middle" font-size="15" font-weight="600" fill="#111827">醒</text>
+<text x="107.5" y="22766.9" text-anchor="middle" font-size="11" fill="#6b7280">goal-2</text>
 </g>
 <g data-id="risk-5" data-type="risk" data-status="approved" data-tone="todo">
 <title>客户端接口又变
 risk-5 · 风险 · 已批准</title>
-<rect x="279" y="22232" width="229" height="49" rx="6" fill="#f3f4f6" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
-<text x="393.5" y="22253.6" text-anchor="middle" font-size="13" fill="#111827">客户端接口又变</text>
-<text x="393.5" y="22269.4" text-anchor="middle" font-size="11" fill="#6b7280">risk-5</text>
+<rect x="279" y="22386" width="229" height="49" rx="6" fill="#f3f4f6" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="393.5" y="22407.6" text-anchor="middle" font-size="13" fill="#111827">客户端接口又变</text>
+<text x="393.5" y="22423.4" text-anchor="middle" font-size="11" fill="#6b7280">risk-5</text>
 </g>
 <g data-id="risk-6" data-type="risk" data-status="approved" data-tone="todo">
 <title>读数抖动圆圈跳变
 risk-6 · 风险 · 已批准</title>
-<rect x="279" y="22291" width="229" height="49" rx="6" fill="#f3f4f6" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
-<text x="393.5" y="22312.6" text-anchor="middle" font-size="13" fill="#111827">读数抖动圆圈跳变</text>
-<text x="393.5" y="22328.4" text-anchor="middle" font-size="11" fill="#6b7280">risk-6</text>
+<rect x="279" y="22445" width="229" height="49" rx="6" fill="#f3f4f6" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="393.5" y="22466.6" text-anchor="middle" font-size="13" fill="#111827">读数抖动圆圈跳变</text>
+<text x="393.5" y="22482.4" text-anchor="middle" font-size="11" fill="#6b7280">risk-6</text>
 </g>
 <g data-id="risk-7" data-type="risk" data-status="approved" data-tone="todo">
 <title>按钮挤到输入框
 risk-7 · 风险 · 已批准</title>
-<rect x="279" y="22350" width="229" height="49" rx="6" fill="#f3f4f6" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
-<text x="393.5" y="22371.6" text-anchor="middle" font-size="13" fill="#111827">按钮挤到输入框</text>
-<text x="393.5" y="22387.4" text-anchor="middle" font-size="11" fill="#6b7280">risk-7</text>
+<rect x="279" y="22504" width="229" height="49" rx="6" fill="#f3f4f6" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="393.5" y="22525.6" text-anchor="middle" font-size="13" fill="#111827">按钮挤到输入框</text>
+<text x="393.5" y="22541.4" text-anchor="middle" font-size="11" fill="#6b7280">risk-7</text>
 </g>
 <g data-id="question-46" data-type="question" data-status="done" data-tone="done">
 <title>额度预警要多吵
 question-46 · 待决 · 完成</title>
-<polygon points="291,22409 496,22409 508,22433.5 496,22458 291,22458 279,22433.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="393.5" y="22430.6" text-anchor="middle" font-size="13" fill="#111827">额度预警要多吵</text>
-<text x="393.5" y="22446.4" text-anchor="middle" font-size="11" fill="#6b7280">question-46</text>
+<polygon points="291,22563 496,22563 508,22587.5 496,22612 291,22612 279,22587.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="393.5" y="22584.6" text-anchor="middle" font-size="13" fill="#111827">额度预警要多吵</text>
+<text x="393.5" y="22600.4" text-anchor="middle" font-size="11" fill="#6b7280">question-46</text>
 </g>
 <g data-id="decision-3" data-type="decision" data-status="approved" data-tone="todo">
 <title>圆圈画在 GLM 按钮上，不碰宿主
 decision-3 · 决策 · 已批准 · 未验证</title>
-<polygon points="291,22468 496,22468 508,22501.5 496,22535 291,22535 279,22501.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="393.5" y="22489.6" text-anchor="middle" font-size="13" fill="#111827">圆圈画在 GLM 按钮上，不</text>
-<text x="393.5" y="22507.6" text-anchor="middle" font-size="13" fill="#111827">碰宿主</text>
-<text x="393.5" y="22523.4" text-anchor="middle" font-size="11" fill="#6b7280">decision-3 · 未验证</text>
+<polygon points="291,22622 496,22622 508,22655.5 496,22689 291,22689 279,22655.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="393.5" y="22643.6" text-anchor="middle" font-size="13" fill="#111827">圆圈画在 GLM 按钮上，不</text>
+<text x="393.5" y="22661.6" text-anchor="middle" font-size="13" fill="#111827">碰宿主</text>
+<text x="393.5" y="22677.4" text-anchor="middle" font-size="11" fill="#6b7280">decision-3 · 未验证</text>
 </g>
 <g data-id="task-6" data-type="task" data-status="doing" data-tone="doing">
 <title>GLM 按钮圆圈与大图
 task-6 · 任务 · 进行中</title>
-<rect x="279" y="22557" width="229" height="49" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
-<text x="393.5" y="22578.6" text-anchor="middle" font-size="13" fill="#111827">GLM 按钮圆圈与大图</text>
-<text x="393.5" y="22594.4" text-anchor="middle" font-size="11" fill="#6b7280">task-6</text>
+<rect x="279" y="22711" width="229" height="49" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+<text x="393.5" y="22732.6" text-anchor="middle" font-size="13" fill="#111827">GLM 按钮圆圈与大图</text>
+<text x="393.5" y="22748.4" text-anchor="middle" font-size="11" fill="#6b7280">task-6</text>
 </g>
 <g data-id="task-14" data-type="task" data-status="done" data-tone="done">
 <title>审查：GLM 按钮圆圈与大图
 task-14 · 任务 · 完成</title>
-<rect x="572" y="22557" width="289" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="716.5" y="22578.6" text-anchor="middle" font-size="13" fill="#111827">审查：GLM 按钮圆圈与大图</text>
-<text x="716.5" y="22594.4" text-anchor="middle" font-size="11" fill="#6b7280">task-14</text>
+<rect x="572" y="22711" width="289" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="716.5" y="22732.6" text-anchor="middle" font-size="13" fill="#111827">审查：GLM 按钮圆圈与大图</text>
+<text x="716.5" y="22748.4" text-anchor="middle" font-size="11" fill="#6b7280">task-14</text>
 </g>
 <g data-id="decision-2" data-type="decision" data-status="approved" data-tone="todo">
 <title>速率推算进共享层，一处第三处用
 decision-2 · 决策 · 已批准 · 未验证</title>
-<polygon points="291,22628 496,22628 508,22661.5 496,22695 291,22695 279,22661.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="393.5" y="22649.6" text-anchor="middle" font-size="13" fill="#111827">速率推算进共享层，一处第</text>
-<text x="393.5" y="22667.6" text-anchor="middle" font-size="13" fill="#111827">三处用</text>
-<text x="393.5" y="22683.4" text-anchor="middle" font-size="11" fill="#6b7280">decision-2 · 未验证</text>
+<polygon points="291,22782 496,22782 508,22815.5 496,22849 291,22849 279,22815.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="393.5" y="22803.6" text-anchor="middle" font-size="13" fill="#111827">速率推算进共享层，一处第</text>
+<text x="393.5" y="22821.6" text-anchor="middle" font-size="13" fill="#111827">三处用</text>
+<text x="393.5" y="22837.4" text-anchor="middle" font-size="11" fill="#6b7280">decision-2 · 未验证</text>
 </g>
 <g data-id="task-5" data-type="task" data-status="done" data-tone="done">
 <title>共享层：速率与撑不到判定
 task-5 · 任务 · 完成</title>
-<rect x="279" y="22726" width="229" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="393.5" y="22747.6" text-anchor="middle" font-size="13" fill="#111827">共享层：速率与撑不到判定</text>
-<text x="393.5" y="22763.4" text-anchor="middle" font-size="11" fill="#6b7280">task-5</text>
+<rect x="279" y="22880" width="229" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="393.5" y="22901.6" text-anchor="middle" font-size="13" fill="#111827">共享层：速率与撑不到判定</text>
+<text x="393.5" y="22917.4" text-anchor="middle" font-size="11" fill="#6b7280">task-5</text>
 </g>
 <g data-id="task-10" data-type="task" data-status="done" data-tone="done">
 <title>审查：共享层：速率与撑不到判定
 task-10 · 任务 · 完成</title>
-<rect x="572" y="22717" width="289" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="716.5" y="22738.6" text-anchor="middle" font-size="13" fill="#111827">审查：共享层：速率与撑不</text>
-<text x="716.5" y="22756.6" text-anchor="middle" font-size="13" fill="#111827">到判定</text>
-<text x="716.5" y="22772.4" text-anchor="middle" font-size="11" fill="#6b7280">task-10</text>
+<rect x="572" y="22871" width="289" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="716.5" y="22892.6" text-anchor="middle" font-size="13" fill="#111827">审查：共享层：速率与撑不</text>
+<text x="716.5" y="22910.6" text-anchor="middle" font-size="13" fill="#111827">到判定</text>
+<text x="716.5" y="22926.4" text-anchor="middle" font-size="11" fill="#6b7280">task-10</text>
 </g>
 <g data-id="task-7" data-type="task" data-status="done" data-tone="done">
 <title>循环板三样提醒
 task-7 · 任务 · 完成</title>
-<rect x="279" y="22806" width="229" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="393.5" y="22827.6" text-anchor="middle" font-size="13" fill="#111827">循环板三样提醒</text>
-<text x="393.5" y="22843.4" text-anchor="middle" font-size="11" fill="#6b7280">task-7</text>
+<rect x="279" y="22960" width="229" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="393.5" y="22981.6" text-anchor="middle" font-size="13" fill="#111827">循环板三样提醒</text>
+<text x="393.5" y="22997.4" text-anchor="middle" font-size="11" fill="#6b7280">task-7</text>
 </g>
 <g data-id="task-15" data-type="task" data-status="done" data-tone="done">
 <title>审查：循环板三样提醒
 task-15 · 任务 · 完成</title>
-<rect x="572" y="22806" width="289" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-<text x="716.5" y="22827.6" text-anchor="middle" font-size="13" fill="#111827">审查：循环板三样提醒</text>
-<text x="716.5" y="22843.4" text-anchor="middle" font-size="11" fill="#6b7280">task-15</text>
+<rect x="572" y="22960" width="289" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="716.5" y="22981.6" text-anchor="middle" font-size="13" fill="#111827">审查：循环板三样提醒</text>
+<text x="716.5" y="22997.4" text-anchor="middle" font-size="11" fill="#6b7280">task-15</text>
 </g>
 <g data-id="decision-4" data-type="decision" data-status="approved" data-tone="todo">
 <title>提醒走循环板机器级，高危才说话
 decision-4 · 决策 · 已批准 · 未验证</title>
-<polygon points="291,22877 496,22877 508,22910.5 496,22944 291,22944 279,22910.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="393.5" y="22898.6" text-anchor="middle" font-size="13" fill="#111827">提醒走循环板机器级，高危</text>
-<text x="393.5" y="22916.6" text-anchor="middle" font-size="13" fill="#111827">才说话</text>
-<text x="393.5" y="22932.4" text-anchor="middle" font-size="11" fill="#6b7280">decision-4 · 未验证</text>
+<polygon points="291,23031 496,23031 508,23064.5 496,23098 291,23098 279,23064.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="393.5" y="23052.6" text-anchor="middle" font-size="13" fill="#111827">提醒走循环板机器级，高危</text>
+<text x="393.5" y="23070.6" text-anchor="middle" font-size="13" fill="#111827">才说话</text>
+<text x="393.5" y="23086.4" text-anchor="middle" font-size="11" fill="#6b7280">decision-4 · 未验证</text>
 </g>
 </g>
 </svg>

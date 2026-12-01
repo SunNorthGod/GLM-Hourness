@@ -31,6 +31,12 @@
       "reason": "ZCode 侧车道已开工",
       "from": "approved",
       "to": "doing"
+    },
+    {
+      "at": "2026-12-01T18:44:51.875Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "归因 2026-12-02（只读车道，报告 .agents/tasks/zc-1202/no-adapter-2026-12-02.md，不入库；推断，高置信，多源指纹交叉）：glm-zcode 的 adapter 没有坏。11-30 12:45 起的三次投递由新起的 web profile 宿主投出——该 profile 11-30 12:44:34 创建，bundle 只有 dsh-base、dsh-web-app、classroom-rollcall，不含两个 glm 束，但经全局共享的 ~/.dsh/storages/schedule.json 与 ~/.dsh/sessions 接走了对持位会话的投递；回合跑在没装 GLM 通道的宿主里，provider 查无 adapter，30 毫秒内报错收场。指纹：回合请求里出现 rollcall 工具（只装在 web profile）、ZCode 人设丢失、glm 与 hourness 的工具被登记移除、新会话拿 workspace-write 预设、同日另一项目会话用 deepseek-flash 请求成功。桌面宿主九天里没变：DSH 0.2.2-rc.5、profile patch、dist（0.3.1+95fb6b2.dirty）、凭证都没动；最后一次成功的 GLM 请求是 11-25 03:17:57；装机 ZCode 4.1.2 晚于故障起点约 25 小时，牵连排除；会话绑的 model id 在目录内。查不到的：投递台账不带宿主标识；桌面宿主上 glm 行 11-30 后没被真实请求经过，完好是推断。修法：人的部分——停掉 web profile 宿主或给它独立的 DSH_HOME，刷新或重启桌面宿主，等下一次 18:05 投递确认回合完成；代码侧不改两个包，另立任务 zc-loop-wake-outcome。"
     }
   ]
 }

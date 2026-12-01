@@ -175,6 +175,12 @@
       "actor": "llm",
       "op": "comment",
       "text": "2026-12-02 ZCode 侧编排方接手推进。人在 ZCode 会话里的原话：「先暂时继续在你这里做吧。你先跟一下进度，然后尽量拆分一下任务，派出去」，随后「下面你就自己推进就好了，不用等我」。桌面侧的工作停在 2026-11-25 03:17。接手后已做：图上 11-21 至 11-25 的未提交改动落库（23015ec7，含人 2026-11-24 批的规则 r-desktop-no-input，docs/rules/rules.json）；已审过而没合入的两条合入 main——task-9（合并 cf329f5b）、task-6（合并 2d2aae41），门禁与探针结论见各自节点；m7-10 按 question-50 的推荐项进入修复轮；task-13、goal-2 的探针验证、探针运行器加固、文档对账、risk-8 的治本各自开车道；上游两件（risk-9）派三路摸底。桌面侧恢复时：先读各节点批注与 git log，别重派已在做的活。"
+    },
+    {
+      "at": "2026-12-01T18:44:52.837Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "2026-12-02 补记：桌面侧主 Agent 自 11-30 起的回合报错（no adapter registered for provider glm-zcode）已归因——通道没坏，是 11-30 12:44 新起的 web profile 宿主经共享的 ~/.dsh 存储接走了 18:05 的定时投递，回合跑在没装 GLM 通道的宿主里。桌面侧恢复时先确认只 desktop 一个宿主在用这份 DSH_HOME；细节见 zc-no-adapter。"
     }
   ]
 }

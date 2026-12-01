@@ -37,6 +37,12 @@
       "actor": "llm",
       "op": "comment",
       "text": "真火核查 2026-12-02（.agents/tasks/docs-at-hand/real-fire-2026-12-02.md §1）：loops.unsynced-daily 投递六次。11-21、11-22 准点，11-25 01:01 与 11-30 12:45 补投（本地时间）。前三次主 Agent 都被唤醒并按提醒只读查 git，树脏才出声，无 commit/push——条 1、条 2 与条 3 的前三个 occurrence 成立。11-30 12:45 起的三次回合都立即报 no adapter registered for provider \"glm-zcode\"，主 Agent 零动作，loop 记账自 11-30T04:54:47Z 停写。归因与修复立了任务 zc-no-adapter；本节点等它修好、下一次提醒回合正常再关。"
+    },
+    {
+      "at": "2026-12-01T18:44:52.335Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "NO_ADAPTER 归因 2026-12-02：不是通道坏了，是 web profile 第二宿主接走了投递（详见任务 zc-no-adapter 的批注与 .agents/tasks/zc-1202/no-adapter-2026-12-02.md）。验收条 3 的桌面真火要等人在 18:05 前只留着桌面宿主（或给 web 宿主独立的 DSH_HOME），下一次投递后回合正常、loop 记账恢复再关。"
     }
   ]
 }
