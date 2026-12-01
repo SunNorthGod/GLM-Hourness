@@ -138,11 +138,11 @@
  * project again across the same boundary, whose key is consumed, so no second
  * reminder goes out. The quota reminders scenario (loops-quota, task-7) runs
  * the machine-level runner over a seeded account: a quota journal whose
- * reading names a passed five-hour reset and an ahead weekly one, and a held
- * exhausts event in the runner's state — the runner delivers the held event
- * and the two resets into the project of the main agent's last step, the
- * entries tell it once per period (the told marks), and no request reaches
- * the quota endpoint.
+ * reading names a five-hour window and a weekly one whose resets have both
+ * passed, and a held exhausts event in the runner's state — the runner
+ * delivers the held event and the two resets into the project of the main
+ * agent's last step, the entries tell it once per period (the told marks),
+ * and no request reaches the quota endpoint.
  * The graph panel scenarios run the
  * bundle's /graph-run handler mid-step for the session;
  * the GLM and non-GLM scenarios run /hourness and /hourness-status at their
@@ -1780,45 +1780,46 @@ const loopsPeakRestartNoticeSteps = loopsPeakRestart.steps.filter(step => loopNo
 // The loop board's three quota reminders of the GLM channel (task-7, goal-2
 // acceptance 5; docs/ORCHESTRATION.md §18.9), seeded the way a running
 // account looks: the glm-login home holds a quota journal whose one reading
-// names a five-hour window whose reset has already passed and a weekly one
-// still ahead (nameWindows names them by the distance to their reset), and
+// names a five-hour window and a weekly one whose resets have both already
+// passed (nameWindows still names them: the five-hour row is the candidate
+// within five hours of the reading, the weekly one the row beyond it), and
 // the machine runner's state carries one held `quota-exhausts` event. The
 // exhausts derivation itself needs a successful quota read, which a
 // credential-less probe cannot make (not-logged-in fails the view), so the
 // held event stands for one an earlier process derived; the derivation is
 // pinned in tests/loops-machine.spec.ts. The scripted agent becomes the main
 // agent with /wish — the machine hands account events to the project of its
-// last step (reminder.ts) — and waits out a beat: the runner delivers the
-// held event and the five-hour reset into the project's inbox and the two
-// entries tell the main agent. Then it shifts the clock past the weekly
-// reset and waits out a second beat: the weekly reset is told once, and the
-// first two are not repeated (the runner's told marks, one line per period).
-// The board's quota view refreshes on every beat from the cached reading and
-// the usage journal with no request of its own (fillQuotaBoard), and the one
-// real read the machine runner starts fails at the credential without a
-// request: the net log and the quota journal pin both.
-const LOOPS_QUOTA_BOOT_AT = '2026-10-28T00:00:00.000Z'
-const LOOPS_QUOTA_READ_AT = '2026-10-27T23:44:00.000Z'
-const LOOPS_QUOTA_FIVE_RESET = '2026-10-27T23:14:00.000Z'
-const LOOPS_QUOTA_WEEK_RESET = '2026-10-28T04:49:00.000Z'
-const LOOPS_QUOTA_SHIFT_TO = '2026-10-28T05:44:00.000Z'
-const LOOPS_QUOTA_EXHAUSTS_PERIOD = '2026-10-28T03:14:00.000Z'
+// last step (reminder.ts) — and holds its turn with two ping waits (a shell
+// sleep or a named timeout past 30 s is refused by main-agent-no-wait, and a
+// wait under the guard's line is what holds the run over the board's
+// 60-second beats): the first beat delivers the held event and the two
+// resets into the project's inbox and the three entries tell the main agent,
+// the second beat tells none of them again (the runner's told marks, one
+// line per period), and the model request after the waits carries the three
+// sentences. The board's quota view refreshes on every beat from the cached
+// reading and the usage journal with no request of its own (fillQuotaBoard),
+// and the one real read the machine runner starts — the usage the second
+// wait's own request added — fails at the credential without a request: the
+// net log and the quota journal pin both.
+const LOOPS_QUOTA_READ_AT = '2026-10-27T18:00:00.000Z'
+const LOOPS_QUOTA_FIVE_RESET = '2026-10-27T17:30:00.000Z'
+const LOOPS_QUOTA_WEEK_RESET = '2026-10-27T23:05:00.000Z'
+const LOOPS_QUOTA_EXHAUSTS_PERIOD = '2026-10-27T22:30:00.000Z'
 const LOOPS_QUOTA_EXHAUSTS_KEY = `quota-exhausts:five-hour:${LOOPS_QUOTA_EXHAUSTS_PERIOD}`
-const LOOPS_QUOTA_EXHAUSTS_LINE = '5 小时额度撑不到重置，已用 60%，到 11:14 重置，照 5 小时平均速度预计到时约 104%'
+const LOOPS_QUOTA_EXHAUSTS_LINE = '5 小时额度撑不到重置，已用 60%，到 06:30 重置，照 5 小时平均速度预计到时约 104%'
 const loopsQuotaProject = rulesProject('loops-quota')
 mkdirSync(join(loopsQuotaProject.ws, 'docs', 'graph'), { recursive: true })
 mkdirSync(join(runDir, 'loops-quota', 'home', 'audit'), { recursive: true })
 writeFileSync(join(runDir, 'loops-quota', 'home', 'audit', 'quota.jsonl'), `${JSON.stringify({ at: LOOPS_QUOTA_READ_AT, kind: 'reading', limits: [{ type: 'TOKENS_LIMIT', percentage: 85, nextResetTime: Date.parse(LOOPS_QUOTA_FIVE_RESET) }, { type: 'TOKENS_LIMIT', percentage: 40, nextResetTime: Date.parse(LOOPS_QUOTA_WEEK_RESET) }], dropped: 0 })}\n`)
 const loopsQuotaMachineDir = join(runDir, 'loops-quota', 'dsh-home', 'glm-hourness', 'loops', 'machine')
 mkdirSync(loopsQuotaMachineDir, { recursive: true })
-writeFileSync(join(loopsQuotaMachineDir, 'state.json'), `${JSON.stringify({ held: [{ at: LOOPS_QUOTA_BOOT_AT, event: 'channel.quota-exhausts', key: LOOPS_QUOTA_EXHAUSTS_KEY, payload: { window: 'five-hour', usedPercent: 60, resetAt: LOOPS_QUOTA_EXHAUSTS_PERIOD, line: LOOPS_QUOTA_EXHAUSTS_LINE }, mark: { kind: 'quota', key: LOOPS_QUOTA_EXHAUSTS_KEY, window: 'five-hour', period: LOOPS_QUOTA_EXHAUSTS_PERIOD } }] }, null, 2)}\n`)
+writeFileSync(join(loopsQuotaMachineDir, 'state.json'), `${JSON.stringify({ held: [{ at: new Date().toISOString(), event: 'channel.quota-exhausts', key: LOOPS_QUOTA_EXHAUSTS_KEY, payload: { window: 'five-hour', usedPercent: 60, resetAt: LOOPS_QUOTA_EXHAUSTS_PERIOD, line: LOOPS_QUOTA_EXHAUSTS_LINE }, mark: { kind: 'quota', key: LOOPS_QUOTA_EXHAUSTS_KEY, window: 'five-hour', period: LOOPS_QUOTA_EXHAUSTS_PERIOD } }] }, null, 2)}\n`)
 const loopsQuota = runScenario('loops-quota', 'glm-5.3', [
   { tool: { name: 'Read', arguments: { file_path: join(repo, 'package.json') } }, line: '/wish' },
-  { tool: { name: 'Bash', arguments: { command: 'Start-Sleep -Seconds 62', timeout: 120000 } } },
-  { tool: { name: 'DeferredToolCall', arguments: { name: SHIFT_TOOL, input: { at: LOOPS_QUOTA_SHIFT_TO } } } },
-  { tool: { name: 'Bash', arguments: { command: 'Start-Sleep -Seconds 62', timeout: 120000 } } },
+  { tool: { name: 'Bash', arguments: { command: 'ping -n 63 127.0.0.1 | Out-Null', description: 'probe: hold the turn over the board\'s first beat' } } },
+  { tool: { name: 'Bash', arguments: { command: 'ping -n 63 127.0.0.1 | Out-Null', description: 'probe: hold the turn over the board\'s second beat' } } },
   { text: 'done' },
-], 'Become the main agent, read package.json, wait for the loop board\'s beat, shift the clock past the weekly quota reset, wait again, then reply done.', [...RULES_ROW, ...LOOPS_ROW, ...SESSIONS_ROW, ...clockRow(LOOPS_QUOTA_BOOT_AT, SHIFT_TOOL), ...designRows({ record: slash(join(runDir, 'loops-quota', 'design.jsonl')) })], loopsQuotaProject.ws)
+], 'Become the main agent, read package.json, hold the turn while the loop board beats twice, then reply done.', [...RULES_ROW, ...LOOPS_ROW, ...SESSIONS_ROW, ...designRows({ record: slash(join(runDir, 'loops-quota', 'design.jsonl')) })], loopsQuotaProject.ws)
 const loopsQuotaNotices = loopsQuota.steps.flatMap(step => loopNotices(step).map(notice => notice.text))
 const loopsQuotaRuns = () => loopRunsOf(loopsQuotaProject.ws)
 const loopsQuotaInbox = () => jsonl(join(loopsQuotaProject.ws, '.llm', 'loops', 'events.jsonl'))
@@ -6195,7 +6196,7 @@ const checks = [
   ['loops-peak: the boot reached the provider and ran its steps clean', loopsPeak.steps.length >= 5 && loopsPeak.status === 0 && pluginStderrClean('loops-peak'), `exit ${loopsPeak.status}, ${loopsPeak.steps.length} step(s); ${stderrOf('loops-peak').split('\n').find(line => line.includes('loops')) ?? 'no stderr line mentions loops'}`],
   ['loops-peak: after the shifted clock crossed the peak\'s end, the board waked the idle main agent that worked in the peak once — one delivered run, whose reminder the woken request carries (a followup persists, so the turn the child\'s completion woke still carries it) and says the words of the table\'s row 10', loopsPeakRuns().filter(record => record.kind === 'loop-done' && record.entry === 'loops.peak-end' && record.outcome === 'delivered').length === 1 && loopsPeakNoticeSteps.length >= 1 && loopNotices(loopsPeakNoticeSteps[0])[0].text.includes('Work you moved to after peak can start now.') && loopsPeakNoticeSteps[0].clock > LOOPS_PEAK_END_MS, `${loopsPeakNoticeSteps.length} step(s) with the reminder at ${JSON.stringify(loopsPeakNoticeSteps.map(step => step.clock))}; runs ${JSON.stringify(loopsPeakRuns().filter(record => record.entry === 'loops.peak-end').map(record => [record.kind, record.outcome]))}`],
   ['loops-peak restart: the re-emitted end edge of the same peak is a duplicate, so no second reminder goes out after the restart, and the journal still carries the one delivered run', loopsPeakRestartNoticeSteps.length === 0 && loopsPeakRuns().some(record => record.kind === 'loop-duplicate' && record.key === `peak-changed:end:${LOOPS_PEAK_END}`) && loopsPeakRuns().filter(record => record.kind === 'loop-done' && record.entry === 'loops.peak-end').length === 1 && loopsPeakRestart.status === 0 && pluginStderrClean('loops-peak-restart'), `${loopsPeakRestartNoticeSteps.length} step(s) with a notice; duplicates ${loopsPeakRuns().filter(record => record.kind === 'loop-duplicate').length}; runs ${JSON.stringify(loopsPeakRuns().filter(record => record.entry === 'loops.peak-end').map(record => [record.kind, record.outcome]))}; exit ${loopsPeakRestart.status}`],
-  ['loops-quota: the boot reached the provider and ran its steps clean', loopsQuota.steps.length >= 5 && loopsQuota.status === 0 && pluginStderrClean('loops-quota'), `exit ${loopsQuota.status}, ${loopsQuota.steps.length} step(s); ${stderrOf('loops-quota').split('\n').find(line => line.includes('loops')) ?? 'no stderr line mentions loops'}`],
+  ['loops-quota: the boot reached the provider and ran its steps clean', loopsQuota.steps.length >= 4 && loopsQuota.status === 0 && pluginStderrClean('loops-quota'), `exit ${loopsQuota.status}, ${loopsQuota.steps.length} step(s); ${stderrOf('loops-quota').split('\n').find(line => line.includes('loops')) ?? 'no stderr line mentions loops'}`],
   ['loops-quota: the machine runner delivered the held exhausts event and the two resets into the project\'s inbox, one line each in the order they were told, none twice', isDeepStrictEqual(loopsQuotaInbox().map(line => [line.event, line.key]), [['channel.quota-exhausts', LOOPS_QUOTA_EXHAUSTS_KEY], ['channel.quota-reset', `quota-reset:five-hour:${LOOPS_QUOTA_FIVE_RESET}`], ['channel.quota-reset', `quota-reset:weekly:${LOOPS_QUOTA_WEEK_RESET}`]]), `inbox ${JSON.stringify(loopsQuotaInbox().map(line => [line.event, line.key]))}`],
   ['loops-quota: the runner holds the told mark of each of the three (one line per period) and its held list is empty at the end', isDeepStrictEqual(loopsQuotaToldKeys(), [...LOOPS_QUOTA_EXPECTED_KEYS].sort()) && (loopsQuotaMachine('state.json')?.held ?? []).length === 0, `told ${JSON.stringify(loopsQuotaToldKeys())}; held ${JSON.stringify(loopsQuotaMachine('state.json')?.held ?? 'no state file')}`],
   ['loops-quota: the main agent\'s session received the three sentences — the two reset lines the seeded reading named and the exhausts line of the held event', loopsQuotaNotices.some(text => text.includes('[GLM] The five-hour quota window has reset') && text.includes('5 小时额度已重置')) && loopsQuotaNotices.some(text => text.includes('[GLM] The weekly quota window has reset') && text.includes('每周额度已重置')) && loopsQuotaNotices.some(text => text.includes('[GLM] The quota is on pace to run out before it resets') && text.includes(LOOPS_QUOTA_EXHAUSTS_LINE)), `${loopsQuotaNotices.length} notice(s): ${JSON.stringify(loopsQuotaNotices.map(text => text.slice(0, 120)))}`],
