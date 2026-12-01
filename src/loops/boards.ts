@@ -19,10 +19,9 @@
  */
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { unlink } from 'node:fs/promises'
+import { readFile, unlink } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import type { LockEnvironment } from '../data/lock.ts'
-import { readDrive } from '../execute/drive-log.ts'
 import { projectKey } from '../graph/main-agent-holder.ts'
 import type { StatusItem } from '../shared/status.ts'
 import { readText, writeAtomic, type StoreIo } from '../rules/store.ts'
@@ -37,7 +36,7 @@ import type { LoopsRegistry } from './registry.ts'
 import { ensureRuntimeDir, openLoopStore, type BoardRead, type LoopStore } from './store.ts'
 import { staleEntriesOf, timeoutEntriesOf, type StaleCandidate, type TimeoutCandidate } from './status.ts'
 import type { StaleEntry, TimeoutEntry } from './service.ts'
-import { attentionOf, buildView, momentText, quotaWaitOfJournal, type HolderView, type LoopsView, type PeakView, type ScriptStanding, type ViewRuntime } from './view.ts'
+import { attentionOf, buildView, momentText, quotaWaitOfJournal, type HolderView, type LoopsView, type PeakView, type QuotaWaitJournalLine, type ScriptStanding, type ViewRuntime } from './view.ts'
 
 /** How often `view.json` of one project is written at most. */
 const VIEW_EVERY_MS = 2_000
@@ -300,16 +299,31 @@ export function createBoards(deps: BoardsDeps): Boards {
   /**
    * The quota stop the drive of the project holds (G15, plain-ui 1.3 §4.7
    * item 8 (d)), read from the drive journal the same path derives for every
-   * reader (`<root>/.llm/execute`, src/execute/index.ts, src/operate). A
-   * journal that cannot be read leaves the field out and says nothing.
+   * reader (`<root>/.llm/execute`, src/execute/index.ts, src/operate). The
+   * rows' tables stay apart — src/loops imports no other row (pinned in
+   * tests/loops-registry.spec.ts) — so the board parses the few fields the
+   * wait judges from the file itself; the file's owner is
+   * src/execute/drive-log.ts. A journal that cannot be read leaves the field
+   * out and says nothing.
    */
   async function quotaWaitOf(root: string, nowMs: number): Promise<LoopsView['quotaWait'] | undefined> {
+    const lines: QuotaWaitJournalLine[] = []
     try {
-      return quotaWaitOfJournal(await readDrive(join(root, '.llm', 'execute')), nowMs)
+      const text = await readFile(join(root, '.llm', 'execute', 'drive.jsonl'), 'utf8')
+      for (const raw of text.split('\n')) {
+        if (raw.trim() === '') continue
+        try {
+          lines.push(JSON.parse(raw) as QuotaWaitJournalLine)
+        }
+        catch {
+          // A line that does not parse names no line.
+        }
+      }
     }
     catch {
       return undefined
     }
+    return quotaWaitOfJournal(lines, nowMs)
   }
 
   /** Make the view from a read of the files and write it; note what is wrong with the files. */
