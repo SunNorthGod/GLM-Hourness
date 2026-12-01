@@ -1,0 +1,52 @@
+{
+  "id": "task-17",
+  "type": "task",
+  "title": "审查：练习题只查有没有改坏",
+  "status": "doing",
+  "parent": "m7-10",
+  "kind": "review",
+  "acceptance": [
+    "verdict APPROVED under the docs/DEVELOPMENT.md §1.1 standard, at the depth recorded in the latest dispatch"
+  ],
+  "edges": [
+    {
+      "type": "source",
+      "to": "m7-10"
+    }
+  ],
+  "history": [
+    {
+      "at": "2026-11-24T18:47:20.011Z",
+      "actor": "harness",
+      "op": "propose",
+      "reason": "review task of m7-10 (handback hz-m7-10-a1-nt240s)",
+      "to": "approved"
+    },
+    {
+      "at": "2026-11-24T18:47:55.003Z",
+      "actor": "harness",
+      "op": "comment",
+      "text": "第 1 次派发 · hz-task-17-a1-1lxg68 · 模型 glm-start-plan/glm-5.3，理由：主人放开销额度且要求收尾前全过审；练习题体系口径多，glm-5.3 稳\"} · 审查：全审 · 简报 39da9c1736c8\npins: task-17@66d246235d96 m7-10@b1a742c26019 m7@3eda932b3687 orch@4a4a3483a26d hourness@b97762051045\npolicy: gate@04296c2e28a8 floor@609d16bdc327 rules@a94a775efadc checker@4f53cda18c2b"
+    },
+    {
+      "at": "2026-11-24T18:47:55.237Z",
+      "actor": "harness",
+      "op": "status",
+      "reason": "dispatch hz-task-17-a1-1lxg68",
+      "from": "approved",
+      "to": "doing"
+    },
+    {
+      "at": "2026-11-24T19:16:59.468Z",
+      "actor": "harness",
+      "op": "comment",
+      "text": "审查交回 · hz-task-17-a1-1lxg68 · CHANGES_REQUESTED · 提交 db1a5a4c3216 · 挡路 1 · 不挡路 5\n- [blocking] acceptance:1 at scripts/calibrate/run-calibrate.mjs:222-230（docs/ORCHESTRATION.md:1291）: `env.desktop` 读的是 exe 的 `VersionInfo.ProductVersion`。本机实测：ProductVersion `0.2.2.0`，FileVersion `0.2.2-rc.5`，装机的运行时按项目文档的叫法是 `0.2.2-rc.5`（docs/HANDOFF.md:218）。四段数字没有 rc 段，0.2.2 的各 rc 版都读成同一个值。这个项目里 rc.1、rc.3、rc.5 每换一次运行时 headless 行为都变（HANDOFF.md 第 125、203、218 行），§10.5 又把「DSH 升级回归」列为用途：两批分别跑在 rc.3 与 rc.5 上，`env.desktop` 相同，事后从结果里分不出哪批跑在哪个运行时上；读取成功，所以也不告警。判的边界：「记下当时的环境」算满足，须记下的运行时版本能分开项目所分的版本（rc 号）；各 rc 版读成同一个常量不算满足。 (fix: 读 `.VersionInfo.FileVersion`（本机得 `0.2.2-rc.5`），或两个字段都记；docs/ORCHESTRATION.md:1291 的「exe 的 ProductVersion」随改。)\n- [non-blocking] acceptance:1（非阻断） at scripts/calibrate/score.mjs:93-128；tests/calibrate-score.spec.ts:91-101: pass^K 的分母收进了计入运行不足 k 次的格：`cells` 只按计入运行分组，组内全过即记过，`passK.k` 恒为 `--repeat`。一格里 3 次有 1 次无效（或环境错、停在边界），余下 2 次都过就报成 pass^3 过。判的边界：算满足——acceptance:0 把无效运行从每个分母里拿掉，停在边界的运行此前就单列，汇总每组都单列 `invalid`、`infra`、`boundaryTooTight`。留下的只是报告里看不出哪一格不足 k 次。 (fix: 按格记计入运行数，或只把计入运行满 k 次的格收进 `passK`、不满的单列。)\n- [non-blocking] acceptance:0（非阻断） at scripts/calibrate/run-calibrate.mjs:522: 收尾那一行的「N/M completed」仍把无效、环境错、停在边界的运行算在分子分母里，再追加「; 1 invalid (out-of-fence read, out of the summary)」。例：2 次里 1 次无效但完成，打印 2/2 completed。判的边界：算满足——§10.5.1 的「汇总」指 `results.json` 的 `summary`（bySet、byTaskAndModel、byModel），无效运行不进；这一行是带注记的计数。 (fix: 这一行的分数只数计入运行，或把 `passAt1`、`passK` 打在这里。)\n- [non-blocking] none：文档过期（非阻断） at docs/ORCHESTRATION.md:1274, 1277, 1312；docs/HANDOFF.md:27, 163: ORCHESTRATION.md:1274 仍写「每次运行的 `bounds`」，本提交把它挪到了 `env.bounds`；:1277 写「`result.json` 记 `arm`」，现在只在 `profile.arm`。HANDOFF.md:27 写 `tests/calibration/` 三个任务，现在六个（本提交给六个都标了集别）；HANDOFF.md:163 的 M7 行没有 m7-10。§10.5.3 标「已实现」，但第 1 步依赖的复盘节点正文标签「候选标定题：」在 `src/` 里没有写入方也没有读取方（harness 还不写复盘节点，src/execute/drive.ts:27「D5: comment only, no retro node」），流程今天只有主 Agent 自己写标签才走得通；「挂在进行中的任务下直接批准」已有（src/graph/tools.ts:300）。 (fix: 1274 改指 `env.bounds`，1277 改指 `profile.arm`；HANDOFF 两处在落地提交里补；§10.5.3 标题或第 1 步写明标签由主 Agent 写、§3.15 落地前没有 harness 写入。)\n- [non-blocking] acceptance:1（非阻断） at tests/calibration/bugfix-shell-redirect/task.json、tests/calibration/graph-memory-reuse/task.json；docs/ORCHESTRATION.md:1271: 两题归 regression。A0 上 shell-redirect 是 9/11（.agents/tasks/ablation/results.md:21,24），2026-11-15 一轮 2/2；graph-memory-reuse 只在 A3 臂跑过 1 次。按 §3.14.5 复盘收来的题固定归回归题，做法合设计；acceptance:2 点名的两道起步题也对。判的边界：集别标注算满足。只是这两题在 80% 上下的基线上，「掉分即回退」的信号分不清噪声，文档里没记各自的基线。 (fix: 在 §10.5.1 每题旁记下归集时的基线（如 shell-redirect A0 9/11），或等基线饱和再归回归题。)\n- [non-blocking] none：diff 之外的偶发红（非阻断） at tests/glm-metrics.spec.ts:216: 「one event per read started…」在全链 `npm test` 里红过一次：实际 `{dir: 'C:/work/beta'}`，期望 `{sessionId: 'starter'}`，两个并发 `view()` 谁先起读是竞态。单独重跑 4 次 16/16，之后 test:2 链里也过；diff 不碰 `packages/glm`。它在 test:1 链尾，红一次就让后面的 test:2、test:3 不跑，改动自带的 spec 看不到结果。 (fix: 测试里等第一次 `view` 起读之后（`gate.release` 已设）再发第二次调用；链在 test:1 断掉时，单独重跑红的 spec 判断偶发，再显式跑 test:2、test:3。)"
+    },
+    {
+      "at": "2026-11-24T19:16:59.684Z",
+      "actor": "harness",
+      "op": "comment",
+      "text": "第 1 轮：挡路 1，不挡路 5 · 全审 · hz-task-17-a1-1lxg68 · 停下"
+    }
+  ]
+}

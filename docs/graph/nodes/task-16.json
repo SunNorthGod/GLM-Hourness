@@ -1,0 +1,76 @@
+{
+  "id": "task-16",
+  "type": "task",
+  "title": "审查：仓库规则补根因修复一条",
+  "status": "done",
+  "parent": "task-9",
+  "kind": "review",
+  "acceptance": [
+    "verdict APPROVED under the docs/DEVELOPMENT.md §1.1 standard, at the depth recorded in the latest dispatch"
+  ],
+  "edges": [
+    {
+      "type": "source",
+      "to": "task-9"
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "check",
+      "ref": "review hz-task-16-a1-bd5732",
+      "exit": 0,
+      "note": "82886367 · 全审 · patch 245dcf64313ad2c510f4bf872f1ca41e516b41a5 · glm-zcode/glm-5.3"
+    }
+  ],
+  "history": [
+    {
+      "at": "2026-11-24T17:42:34.000Z",
+      "actor": "harness",
+      "op": "propose",
+      "reason": "review task of task-9 (handback hz-task-9-a1-3w90zz)",
+      "to": "approved"
+    },
+    {
+      "at": "2026-11-24T17:42:59.032Z",
+      "actor": "harness",
+      "op": "comment",
+      "text": "第 1 次派发 · hz-task-16-a1-bd5732 · 模型 glm-zcode/glm-5.3，理由：主人放开销额度；虽是单条款审查，must-list 升了全审，glm-5.3 保裁决一次过\"} · 审查：全审 · 简报 bd5634646883 · 免费套餐暂不可用（empty），已自动切换个人套餐\npins: task-16@66d246235d96 task-9@3ba15eab9b6c hourness@b97762051045\npolicy: gate@04296c2e28a8 floor@609d16bdc327 rules@a94a775efadc checker@4f53cda18c2b"
+    },
+    {
+      "at": "2026-11-24T17:42:59.221Z",
+      "actor": "harness",
+      "op": "status",
+      "reason": "dispatch hz-task-16-a1-bd5732",
+      "from": "approved",
+      "to": "doing"
+    },
+    {
+      "at": "2026-11-24T17:44:03.862Z",
+      "actor": "harness",
+      "op": "comment",
+      "text": "审查交回 · hz-task-16-a1-bd5732 · APPROVED · 提交 82886367 · 挡路 0 · 不挡路 1\n- [non-blocking] acceptance:1 at AGENTS.md 代码节新条款 vs 文档节既有条款: 新条款尾部「改规则/文档同理，条款过时就整条重写或删除」与文档节既有「被取代的条款整条重写，旧文本留在 git 历史中」在「整条重写」上部分重叠。判为不重复：文档节条款管文档更新流程（同批提交、旧文本留 git 历史），新条款管不打叠加补丁的原则并新增「删除」选项，主旨不同且与用户级规则五同构；既有条款全部原样未动。 (fix: 无需改动；若后续再动 AGENTS.md，可考虑让代码节条款只管代码、文档节条款管条款重写，避免两处各说一半。)"
+    },
+    {
+      "at": "2026-11-24T17:44:04.008Z",
+      "actor": "harness",
+      "op": "comment",
+      "text": "第 1 轮：挡路 0，不挡路 1 · 全审 · hz-task-16-a1-bd5732"
+    },
+    {
+      "at": "2026-11-24T17:44:04.186Z",
+      "actor": "harness",
+      "op": "status",
+      "reason": "review passed (hz-task-16-a1-bd5732)",
+      "from": "doing",
+      "to": "done",
+      "evidence": [
+        {
+          "kind": "check",
+          "ref": "review hz-task-16-a1-bd5732",
+          "exit": 0,
+          "note": "82886367 · 全审 · patch 245dcf64313ad2c510f4bf872f1ca41e516b41a5 · glm-zcode/glm-5.3"
+        }
+      ]
+    }
+  ]
+}

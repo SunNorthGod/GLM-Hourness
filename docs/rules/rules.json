@@ -1,0 +1,39 @@
+{
+  "rules": {
+    "r-desktop-no-input": {
+      "action": {
+        "kind": "block"
+      },
+      "filter": {
+        "command": {
+          "matches": "Input\\.dispatch(Mouse|Key)Event|Input\\.insertText"
+        }
+      },
+      "id": "r-desktop-no-input",
+      "lifetime": {
+        "kind": "until-lifted"
+      },
+      "origin": {
+        "actor": "llm",
+        "at": "2026-11-24T17:03:51.132Z",
+        "proposedBy": {
+          "agentId": "session-02bc89c4-1218-4cf3-9a18-acff254b8a22",
+          "sessionId": "session-02bc89c4-1218-4cf3-9a18-acff254b8a22"
+        },
+        "question": "question-47",
+        "relay": "都按你推荐的来"
+      },
+      "reason": "主人 2026-11-21 红线：程序不许碰主人的鼠标键盘。CDP 的 Input 合成事件就是注入，桌面点验一律改页面内 DOM 触发或纯 spec，真要碰桌面先问主人",
+      "scope": "project",
+      "status": "active",
+      "title": "桌面验证不注入鼠标键盘",
+      "when": {
+        "events": [
+          "gate.tool-call"
+        ],
+        "kind": "event"
+      }
+    }
+  },
+  "version": 2
+}

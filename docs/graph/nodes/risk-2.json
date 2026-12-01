@@ -3,9 +3,16 @@
   "type": "risk",
   "title": "运行时又漂移",
   "why": "适配与基线停在 rc.3，桌面已是 rc.5",
-  "status": "approved",
+  "status": "done",
   "parent": "goal-1",
   "body": "桌面运行时已是 0.2.2-rc.5，全量探针与桌面点验还停在 rc.3（2026-11-18）；rc.3 当年就砍过导出、拍平过参数，rc.5 可能又动了。开工后第一批就立重基线任务。",
+  "evidence": [
+    {
+      "kind": "commit",
+      "ref": "a5ae479c",
+      "note": "rc.5 重基线完成：全量探针 633/635（两红归因并发会话）、桌面隔离实例点验过、HANDOFF §11 记现行基线"
+    }
+  ],
   "history": [
     {
       "at": "2026-11-21T04:31:52.393Z",
@@ -13,6 +20,21 @@
       "op": "propose",
       "reason": "访谈风险一：最可能出岔子的地方",
       "to": "approved"
+    },
+    {
+      "at": "2026-11-21T13:47:47.534Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "rc.5 漂移已按决策一处置：重基线体检完成，无适配车道需要",
+      "from": "approved",
+      "to": "done",
+      "evidence": [
+        {
+          "kind": "commit",
+          "ref": "a5ae479c",
+          "note": "rc.5 重基线完成：全量探针 633/635（两红归因并发会话）、桌面隔离实例点验过、HANDOFF §11 记现行基线"
+        }
+      ]
     }
   ]
 }

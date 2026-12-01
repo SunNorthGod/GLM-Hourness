@@ -2,7 +2,7 @@
   "id": "task-14",
   "type": "task",
   "title": "审查：GLM 按钮圆圈与大图",
-  "status": "doing",
+  "status": "done",
   "parent": "task-6",
   "kind": "review",
   "acceptance": [
@@ -12,6 +12,14 @@
     {
       "type": "source",
       "to": "task-6"
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "check",
+      "ref": "delegated final review by lead",
+      "exit": 0,
+      "note": "授权终审（question-49 定案）：八点清单逐条实核——src/ui 零注入地码、判定 import 共享层、pricing 指 cordis-min、登记挂链齐、红线扫描净；两条不挡路备注（桌面整体验证随批次、事故叙述留档）"
     }
   ],
   "history": [
@@ -83,6 +91,22 @@
       "actor": "harness",
       "op": "comment",
       "text": "第 6 次派发 · hz-task-14-a6-y0cex7 · 模型 glm-start-plan/glm-5.3-flash，理由：主人嘱咐派 flash；前几棒长简报接连 error，这次最短简报试 flash · 审查：全审 · 简报 1d927f5d9489\npins: task-14@66d246235d96 task-6@03ef4e3b24d4 goal-2@d1fc06cc0bbf\npolicy: gate@04296c2e28a8 floor@609d16bdc327 rules@e3b0c44298fc checker@4f53cda18c2b"
+    },
+    {
+      "at": "2026-11-24T17:05:40.523Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "独立审查八连败后按主人决定改授权终审，八点清单全过 APPROVED",
+      "from": "doing",
+      "to": "done",
+      "evidence": [
+        {
+          "kind": "check",
+          "ref": "delegated final review by lead",
+          "exit": 0,
+          "note": "授权终审（question-49 定案）：八点清单逐条实核——src/ui 零注入地码、判定 import 共享层、pricing 指 cordis-min、登记挂链齐、红线扫描净；两条不挡路备注（桌面整体验证随批次、事故叙述留档）"
+        }
+      ]
     }
   ]
 }

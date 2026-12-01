@@ -1,0 +1,26 @@
+{
+  "id": "question-50",
+  "type": "question",
+  "title": "练习题再修一轮",
+  "ask": "「练习题只查有没有改坏」审了 1 轮还没过，我建议按这 1 处再修一轮，还不过就停下问人，因为挡路项小而明确（版本字段读错），修一轮就过，可以吗？",
+  "form": "recommend",
+  "status": "approved",
+  "parent": "m7-10",
+  "proposal": "按这 1 处再修一轮，还不过就停下问人",
+  "reason": "挡路项小而明确（版本字段读错），修一轮就过",
+  "edges": [
+    {
+      "type": "source",
+      "to": "task-17"
+    }
+  ],
+  "history": [
+    {
+      "at": "2026-11-24T19:17:27.293Z",
+      "actor": "llm",
+      "op": "propose",
+      "reason": "主 Agent 在对话里把这件事交给人（propose_to_human call_b8a5b49ea7244bbfa395079e）",
+      "to": "approved"
+    }
+  ]
+}

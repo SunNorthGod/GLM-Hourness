@@ -1,0 +1,48 @@
+{
+  "id": "question-49",
+  "type": "question",
+  "title": "task-6 终审怎么走",
+  "ask": "task-6 的独立审查七连败败在裁决格式，喵桃逐条核清单更快更稳，接下来怎么走，可以吗？",
+  "form": "choose",
+  "status": "done",
+  "parent": "goal-1",
+  "proposal": "授权喵桃终审代替：逐条核八点清单写进图，圆圈装好后主人亲眼把关",
+  "reason": "七连败败在裁决格式，喵桃逐条核清单更快更稳",
+  "ways": [
+    "拆两笔小 diff 重派独立审查（pricing 一行、圆圈一笔）",
+    "挂起 task-6 合入，先推已审的活",
+    "授权喵桃终审代替：逐条核八点清单写进图，圆圈装好后主人亲眼把关"
+  ],
+  "conclusion": "授权主 Agent 终审代替：八点清单逐条核进图，圆圈装好后主人亲眼把关",
+  "evidence": [
+    {
+      "kind": "decision",
+      "ref": "conclusion"
+    }
+  ],
+  "history": [
+    {
+      "at": "2026-11-21T13:49:24.307Z",
+      "actor": "llm",
+      "op": "propose",
+      "reason": "主 Agent 在对话里把这件事交给人（propose_to_human call_8c6c88e99f64403eac03578b）",
+      "to": "approved"
+    },
+    {
+      "at": "2026-11-24T17:03:51.567Z",
+      "actor": "llm",
+      "op": "decide",
+      "reason": "人在对话里同意（record_human_answer call_03256f9297624904a8c86a6d）",
+      "relay": "都按你推荐的来",
+      "from": "approved",
+      "to": "done",
+      "conclusion": "授权主 Agent 终审代替：八点清单逐条核进图，圆圈装好后主人亲眼把关",
+      "evidence": [
+        {
+          "kind": "decision",
+          "ref": "conclusion"
+        }
+      ]
+    }
+  ]
+}

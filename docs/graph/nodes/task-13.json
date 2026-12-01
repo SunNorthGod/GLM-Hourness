@@ -3,7 +3,7 @@
   "type": "task",
   "title": "委派子会话面裁剪补漏",
   "why": "给模型一件永远用不了的工具，正是面契约说要省掉的",
-  "status": "proposed",
+  "status": "approved",
   "parent": "hourness",
   "kind": "implement",
   "tier": "simple",
@@ -28,6 +28,15 @@
       "op": "propose",
       "reason": "task-8 核查的实现缺口发现，对齐已定设计，主 Agent 按分级自断立任务",
       "to": "proposed"
+    },
+    {
+      "at": "2026-11-24T17:04:07.702Z",
+      "actor": "llm",
+      "op": "approve",
+      "reason": "主人对四件事回复「都按你推荐的来」，其一即批准本任务",
+      "relay": "都按你推荐的来",
+      "from": "proposed",
+      "to": "approved"
     }
   ]
 }

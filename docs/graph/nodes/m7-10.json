@@ -3,15 +3,23 @@
   "type": "task",
   "title": "练习题只查有没有改坏",
   "why": "练习题只用来查改动有没有把系统改坏，偷看答案的那一次不算数",
-  "status": "approved",
+  "status": "doing",
   "parent": "m7",
   "kind": "implement",
-  "body": "M7 设计 0.4（.agents/tasks/m7/design.md）§1.2 的 m7-10。验证层：L2、L3；练习题运行按 §12 的时机。实现顺序与接口见设计 §8 与 §3.14。运行目录在仓库外与事后扫描属于 ablation。",
+  "tier": "standard",
+  "worktree": true,
+  "body": "M7 设计 0.4（.agents/tasks/m7/design.md）§1.2 的 m7-10。验证层：L2、L3；练习题运行按 §12 的时机。实现顺序与接口见设计 §8 与 §3.14。运行目录在仓库外与事后扫描属于 ablation。\n\n## 计划\n第 2 版 · 主 Agent 已批 · 摘要 79d93b387497\n1. 新建纯函数模块 scripts/calibrate/score.mjs（有效性、环境错、题目字段校验、汇总）＋L2 tests/calibrate-score.spec.ts（并登进 package.json 的 test:3 链）\n   路径：scripts/calibrate/score.mjs、tests/calibrate-score.spec.ts、package.json · 验证：L2\n2. run-calibrate.mjs 接线：开跑前校验题目字段；result.json 记 set/origin/valid/invalidWhy/infra/env；汇总按集分开报 pass@1 与 pass^k，带一句 caveat\n   路径：scripts/calibrate/run-calibrate.mjs、scripts/sandbox.mjs · 验证：L2\n3. 六道题补 set/origin/isolation；探针场景 calib-fence 扩出「判无效＋不进汇总」核对\n   路径：tests/calibration/feature-parse-duration/task.json、tests/calibration/bugfix-csv-quotes/task.json、tests/calibration/bugfix-shell-redirect/task.json、tests/calibration/interview-expense-log/task.json、tests/calibration/interview-expense-log-modules/task.json、tests/calibration/graph-memory-reuse/task.json、scripts/probe/run-probe.mjs · 验证：L2\n4. docs/ORCHESTRATION.md：§10.5 写明窄问题与题目字段；记分口径补 valid/infra/env/pass 口径；新增 §10.5.3 收题流程；改掉 §10.6 两处过期的「（8）未做」\n   路径：docs/ORCHESTRATION.md · 验证：L2\n5. 门禁三件 ＋ 探针（后台跑一次全量，锁被占则交给合入门禁）；提交与交回报告（报告路径由派单指定）\n   路径：scripts/ · 验证：L2",
   "acceptance": [
     "练习题运行时，被测的模型读本次练习目录以外的文件被拦下并记一笔；有越界读取的那一次判作无效，不算进汇总",
     "每道题写明是回归题（应该一直做对的）还是能力题（现在还做不好的）、从哪来；结果记下当时的环境，环境本身出的错单列；汇总报一次做对的比例和连做 k 次都对的比例",
     "现有两题归回归题；文档写明练习题的作用是查改动有没有把系统改坏，不证明系统好用",
     "自举中记下的复盘可以收成新的练习题，有一条收题流程"
+  ],
+  "writeScope": [
+    "scripts/",
+    "tests/",
+    "docs/ORCHESTRATION.md",
+    "package.json"
   ],
   "edges": [
     {
@@ -87,6 +95,149 @@
       "actor": "llm",
       "op": "comment",
       "text": "落地（2026-11-16，metrics 第 8 步练习题运行器，分支 metrics-s8）：每次标定运行的 result.json 新增 metrics 一节，公式取流水自己的 runTotals（src/metrics/calc.ts，与记分表同一套过滤），steps、toolCalls、credits 三个数附 F8 依据行；§13 的跨核对（节与运行器自己的记分对账）不符时标准错误告警，不算运行失败。credits 按 §7.2 的口径数窗口内全部 llm 事件的 credits（会话标题的 purpose 调用也计，彩排跑里两数分叉就是这条跨核对查出来的）；steps 仍按记分表的过滤。验收（2026-11-15，两题 × glm-5.3/glm-5.3-flash，4/4 PASS）：steps 与工具调用逐项相等，credits 差在半分以内（流水 4 位小数与运行器 2 位小数的舍入次序），四次跨核对零告警，杂项文件为空（harness 工件已从 changedFiles 滤除）。合入门禁：build、preflight、npm test 全绿（eslint 73 / knip 18 / jscpd 1 持平，231 个 spec 全 fail 0），探针 608/608（日志前缀 ms8land-，合入树）。节点保持 approved；上一条对账批注的「练习题运行器即 metrics 第 8 步，未开工」至此清账。"
+    },
+    {
+      "at": "2026-11-24T17:24:36.422Z",
+      "actor": "llm",
+      "op": "edit",
+      "reason": "老节点补派发属性：先对账 11-16 已落地的部分，再补缺的口径与流程",
+      "changes": {
+        "tier": {
+          "from": null,
+          "to": "standard"
+        },
+        "worktree": {
+          "from": null,
+          "to": true
+        },
+        "writeScope": {
+          "from": null,
+          "to": [
+            "scripts/",
+            "tests/",
+            "docs/ORCHESTRATION.md"
+          ]
+        }
+      }
+    },
+    {
+      "at": "2026-11-24T17:24:56.689Z",
+      "actor": "harness",
+      "op": "comment",
+      "text": "第 1 次派发 · hz-m7-10-a1-nt240s · 基线 main@3ee22537a6a1 · 模型 glm-zcode/glm-5.3，理由：主人放开销额度；对账加补缺用 glm-5.3 稳\"} · 审查：全审，理由：练习题体系牵标定与检查口径，全审 · 简报 139c83337e3d · 免费套餐暂不可用（empty），已自动切换个人套餐\npins: m7-10@b1a742c26019 m7@3eda932b3687 orch@4a4a3483a26d hourness@b97762051045 risk-calib-read@6c6e698408c7\npolicy: gate@04296c2e28a8 floor@609d16bdc327 rules@a94a775efadc checker@4f53cda18c2b"
+    },
+    {
+      "at": "2026-11-24T17:24:56.939Z",
+      "actor": "harness",
+      "op": "status",
+      "reason": "dispatch hz-m7-10-a1-nt240s",
+      "from": "approved",
+      "to": "doing"
+    },
+    {
+      "at": "2026-11-24T17:41:23.163Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "对账（2026-11-25，基线 3ee22537）：11-16 随 metrics-s8 落地的是指标设计 §12 第 8 步——result.json 的 metrics 一节与跨核对，不覆盖本节点四条做完条件。四条里已在 main 的：①前半（fence.mjs 在 tools/pre-execute 拦越界读取＋fence.jsonl 记一笔，result.json 记 fence 计数；2026-11-06 随 ablation 入 main）；②的环境一半（commit＋配置戳 profile{rows,arm,permission}＋bounds，2026-11-20 定案）。缺口：①valid:false 与无效运行不进汇总；②task.json 的 set/origin/isolation 三字段、环境错单列（infra 类别）、汇总报 pass@1 与 pass^k、env 补桌面运行时版本；③两起步题标回归＋§10.5 写明「查改坏，不证好用」；④收题流程（设计 §3.14.5 落进 ORCHESTRATION）。另发现：§10.6 头部与「未做」清单仍写「练习题运行器（8）未做」，与 §10.5.1 表内 2026-11-15 已实现的记录矛盾（metrics-s8 漏改），随本批改写。"
+    },
+    {
+      "at": "2026-11-24T17:42:43.470Z",
+      "actor": "harness",
+      "op": "edit",
+      "reason": "计划第 1 版待审（submit_plan R-ejepsi）",
+      "changes": {
+        "body": {
+          "from": "M7 设计 0.4（.agents/tasks/m7/design.md）§1.2 的 m7-10。验证层：L2、L3；练习题运行按 §12 的时机。实现顺序与接口见设计 §8 与 §3.14。运行目录在仓库外与事后扫描属于 ablation。",
+          "to": "M7 设计 0.4（.agents/tasks/m7/design.md）§1.2 的 m7-10。验证层：L2、L3；练习题运行按 §12 的时机。实现顺序与接口见设计 §8 与 §3.14。运行目录在仓库外与事后扫描属于 ablation。\n\n## 计划\n第 1 版 · 等主 Agent 审 · 摘要 8def901d51fa\n1. 新建纯函数模块 scripts/calibrate/score.mjs（有效性、环境错、题目字段校验、汇总）＋L2 tests/calibrate-score.spec.ts\n   路径：scripts/calibrate/score.mjs、tests/calibrate-score.spec.ts · 验证：L2\n2. run-calibrate.mjs 接线：开跑前校验题目字段；result.json 记 set/origin/valid/invalidWhy/infra/env；汇总按集分开报 pass@1 与 pass^k，带一句 caveat\n   路径：scripts/calibrate/run-calibrate.mjs · 验证：L2\n3. 六道题补 set/origin/isolation；探针场景 calib-fence 扩出「判无效＋不进汇总」核对\n   路径：tests/calibration/feature-parse-duration/task.json、tests/calibration/bugfix-csv-quotes/task.json、tests/calibration/bugfix-shell-redirect/task.json、tests/calibration/interview-expense-log/task.json、tests/calibration/interview-expense-log-modules/task.json、tests/calibration/graph-memory-reuse/task.json、scripts/probe/run-probe.mjs · 验证：L2\n4. docs/ORCHESTRATION.md：§10.5 写明窄问题与题目字段；记分口径补 valid/infra/env/pass 口径；新增 §10.5.3 收题流程；改掉 §10.6 两处过期的「（8）未做」\n   路径：docs/ORCHESTRATION.md · 验证：L2\n5. 门禁三件 ＋ 探针（后台跑一次全量，锁被占则交给合入门禁）；提交与交回报告（报告路径由派单指定，不入计划写域）\n   路径：scripts/ · 验证：L2"
+        }
+      }
+    },
+    {
+      "at": "2026-11-24T17:42:59.901Z",
+      "actor": "harness",
+      "op": "edit",
+      "reason": "主 Agent 批准计划第 1 版（answer_worker R-ejepsi）",
+      "changes": {
+        "body": {
+          "from": "M7 设计 0.4（.agents/tasks/m7/design.md）§1.2 的 m7-10。验证层：L2、L3；练习题运行按 §12 的时机。实现顺序与接口见设计 §8 与 §3.14。运行目录在仓库外与事后扫描属于 ablation。\n\n## 计划\n第 1 版 · 等主 Agent 审 · 摘要 8def901d51fa\n1. 新建纯函数模块 scripts/calibrate/score.mjs（有效性、环境错、题目字段校验、汇总）＋L2 tests/calibrate-score.spec.ts\n   路径：scripts/calibrate/score.mjs、tests/calibrate-score.spec.ts · 验证：L2\n2. run-calibrate.mjs 接线：开跑前校验题目字段；result.json 记 set/origin/valid/invalidWhy/infra/env；汇总按集分开报 pass@1 与 pass^k，带一句 caveat\n   路径：scripts/calibrate/run-calibrate.mjs · 验证：L2\n3. 六道题补 set/origin/isolation；探针场景 calib-fence 扩出「判无效＋不进汇总」核对\n   路径：tests/calibration/feature-parse-duration/task.json、tests/calibration/bugfix-csv-quotes/task.json、tests/calibration/bugfix-shell-redirect/task.json、tests/calibration/interview-expense-log/task.json、tests/calibration/interview-expense-log-modules/task.json、tests/calibration/graph-memory-reuse/task.json、scripts/probe/run-probe.mjs · 验证：L2\n4. docs/ORCHESTRATION.md：§10.5 写明窄问题与题目字段；记分口径补 valid/infra/env/pass 口径；新增 §10.5.3 收题流程；改掉 §10.6 两处过期的「（8）未做」\n   路径：docs/ORCHESTRATION.md · 验证：L2\n5. 门禁三件 ＋ 探针（后台跑一次全量，锁被占则交给合入门禁）；提交与交回报告（报告路径由派单指定，不入计划写域）\n   路径：scripts/ · 验证：L2",
+          "to": "M7 设计 0.4（.agents/tasks/m7/design.md）§1.2 的 m7-10。验证层：L2、L3；练习题运行按 §12 的时机。实现顺序与接口见设计 §8 与 §3.14。运行目录在仓库外与事后扫描属于 ablation。\n\n## 计划\n第 1 版 · 主 Agent 已批 · 摘要 8def901d51fa\n1. 新建纯函数模块 scripts/calibrate/score.mjs（有效性、环境错、题目字段校验、汇总）＋L2 tests/calibrate-score.spec.ts\n   路径：scripts/calibrate/score.mjs、tests/calibrate-score.spec.ts · 验证：L2\n2. run-calibrate.mjs 接线：开跑前校验题目字段；result.json 记 set/origin/valid/invalidWhy/infra/env；汇总按集分开报 pass@1 与 pass^k，带一句 caveat\n   路径：scripts/calibrate/run-calibrate.mjs · 验证：L2\n3. 六道题补 set/origin/isolation；探针场景 calib-fence 扩出「判无效＋不进汇总」核对\n   路径：tests/calibration/feature-parse-duration/task.json、tests/calibration/bugfix-csv-quotes/task.json、tests/calibration/bugfix-shell-redirect/task.json、tests/calibration/interview-expense-log/task.json、tests/calibration/interview-expense-log-modules/task.json、tests/calibration/graph-memory-reuse/task.json、scripts/probe/run-probe.mjs · 验证：L2\n4. docs/ORCHESTRATION.md：§10.5 写明窄问题与题目字段；记分口径补 valid/infra/env/pass 口径；新增 §10.5.3 收题流程；改掉 §10.6 两处过期的「（8）未做」\n   路径：docs/ORCHESTRATION.md · 验证：L2\n5. 门禁三件 ＋ 探针（后台跑一次全量，锁被占则交给合入门禁）；提交与交回报告（报告路径由派单指定，不入计划写域）\n   路径：scripts/ · 验证：L2"
+        }
+      }
+    },
+    {
+      "at": "2026-11-24T17:42:59.995Z",
+      "actor": "harness",
+      "op": "comment",
+      "text": "计划第 1 版已批 · 摘要 8def901d51fa · hz-m7-10-a1-nt240s · call_b85ed75ff4754005910eda0c"
+    },
+    {
+      "at": "2026-11-24T17:48:01.682Z",
+      "actor": "llm",
+      "op": "edit",
+      "reason": "新 spec 要登 test:3 清单，补 package.json 进写域",
+      "changes": {
+        "writeScope": {
+          "from": [
+            "scripts/",
+            "tests/",
+            "docs/ORCHESTRATION.md"
+          ],
+          "to": [
+            "scripts/",
+            "tests/",
+            "docs/ORCHESTRATION.md",
+            "package.json"
+          ]
+        }
+      }
+    },
+    {
+      "at": "2026-11-24T17:48:51.154Z",
+      "actor": "harness",
+      "op": "edit",
+      "reason": "计划第 2 版待审（submit_plan R-pke7vq）",
+      "changes": {
+        "body": {
+          "from": "M7 设计 0.4（.agents/tasks/m7/design.md）§1.2 的 m7-10。验证层：L2、L3；练习题运行按 §12 的时机。实现顺序与接口见设计 §8 与 §3.14。运行目录在仓库外与事后扫描属于 ablation。\n\n## 计划\n第 1 版 · 主 Agent 已批 · 摘要 8def901d51fa\n1. 新建纯函数模块 scripts/calibrate/score.mjs（有效性、环境错、题目字段校验、汇总）＋L2 tests/calibrate-score.spec.ts\n   路径：scripts/calibrate/score.mjs、tests/calibrate-score.spec.ts · 验证：L2\n2. run-calibrate.mjs 接线：开跑前校验题目字段；result.json 记 set/origin/valid/invalidWhy/infra/env；汇总按集分开报 pass@1 与 pass^k，带一句 caveat\n   路径：scripts/calibrate/run-calibrate.mjs · 验证：L2\n3. 六道题补 set/origin/isolation；探针场景 calib-fence 扩出「判无效＋不进汇总」核对\n   路径：tests/calibration/feature-parse-duration/task.json、tests/calibration/bugfix-csv-quotes/task.json、tests/calibration/bugfix-shell-redirect/task.json、tests/calibration/interview-expense-log/task.json、tests/calibration/interview-expense-log-modules/task.json、tests/calibration/graph-memory-reuse/task.json、scripts/probe/run-probe.mjs · 验证：L2\n4. docs/ORCHESTRATION.md：§10.5 写明窄问题与题目字段；记分口径补 valid/infra/env/pass 口径；新增 §10.5.3 收题流程；改掉 §10.6 两处过期的「（8）未做」\n   路径：docs/ORCHESTRATION.md · 验证：L2\n5. 门禁三件 ＋ 探针（后台跑一次全量，锁被占则交给合入门禁）；提交与交回报告（报告路径由派单指定，不入计划写域）\n   路径：scripts/ · 验证：L2",
+          "to": "M7 设计 0.4（.agents/tasks/m7/design.md）§1.2 的 m7-10。验证层：L2、L3；练习题运行按 §12 的时机。实现顺序与接口见设计 §8 与 §3.14。运行目录在仓库外与事后扫描属于 ablation。\n\n## 计划\n第 2 版 · 等主 Agent 审 · 摘要 79d93b387497\n1. 新建纯函数模块 scripts/calibrate/score.mjs（有效性、环境错、题目字段校验、汇总）＋L2 tests/calibrate-score.spec.ts（并登进 package.json 的 test:3 链）\n   路径：scripts/calibrate/score.mjs、tests/calibrate-score.spec.ts、package.json · 验证：L2\n2. run-calibrate.mjs 接线：开跑前校验题目字段；result.json 记 set/origin/valid/invalidWhy/infra/env；汇总按集分开报 pass@1 与 pass^k，带一句 caveat\n   路径：scripts/calibrate/run-calibrate.mjs、scripts/sandbox.mjs · 验证：L2\n3. 六道题补 set/origin/isolation；探针场景 calib-fence 扩出「判无效＋不进汇总」核对\n   路径：tests/calibration/feature-parse-duration/task.json、tests/calibration/bugfix-csv-quotes/task.json、tests/calibration/bugfix-shell-redirect/task.json、tests/calibration/interview-expense-log/task.json、tests/calibration/interview-expense-log-modules/task.json、tests/calibration/graph-memory-reuse/task.json、scripts/probe/run-probe.mjs · 验证：L2\n4. docs/ORCHESTRATION.md：§10.5 写明窄问题与题目字段；记分口径补 valid/infra/env/pass 口径；新增 §10.5.3 收题流程；改掉 §10.6 两处过期的「（8）未做」\n   路径：docs/ORCHESTRATION.md · 验证：L2\n5. 门禁三件 ＋ 探针（后台跑一次全量，锁被占则交给合入门禁）；提交与交回报告（报告路径由派单指定）\n   路径：scripts/ · 验证：L2"
+        }
+      }
+    },
+    {
+      "at": "2026-11-24T17:48:56.654Z",
+      "actor": "harness",
+      "op": "edit",
+      "reason": "主 Agent 批准计划第 2 版（answer_worker R-pke7vq）",
+      "changes": {
+        "body": {
+          "from": "M7 设计 0.4（.agents/tasks/m7/design.md）§1.2 的 m7-10。验证层：L2、L3；练习题运行按 §12 的时机。实现顺序与接口见设计 §8 与 §3.14。运行目录在仓库外与事后扫描属于 ablation。\n\n## 计划\n第 2 版 · 等主 Agent 审 · 摘要 79d93b387497\n1. 新建纯函数模块 scripts/calibrate/score.mjs（有效性、环境错、题目字段校验、汇总）＋L2 tests/calibrate-score.spec.ts（并登进 package.json 的 test:3 链）\n   路径：scripts/calibrate/score.mjs、tests/calibrate-score.spec.ts、package.json · 验证：L2\n2. run-calibrate.mjs 接线：开跑前校验题目字段；result.json 记 set/origin/valid/invalidWhy/infra/env；汇总按集分开报 pass@1 与 pass^k，带一句 caveat\n   路径：scripts/calibrate/run-calibrate.mjs、scripts/sandbox.mjs · 验证：L2\n3. 六道题补 set/origin/isolation；探针场景 calib-fence 扩出「判无效＋不进汇总」核对\n   路径：tests/calibration/feature-parse-duration/task.json、tests/calibration/bugfix-csv-quotes/task.json、tests/calibration/bugfix-shell-redirect/task.json、tests/calibration/interview-expense-log/task.json、tests/calibration/interview-expense-log-modules/task.json、tests/calibration/graph-memory-reuse/task.json、scripts/probe/run-probe.mjs · 验证：L2\n4. docs/ORCHESTRATION.md：§10.5 写明窄问题与题目字段；记分口径补 valid/infra/env/pass 口径；新增 §10.5.3 收题流程；改掉 §10.6 两处过期的「（8）未做」\n   路径：docs/ORCHESTRATION.md · 验证：L2\n5. 门禁三件 ＋ 探针（后台跑一次全量，锁被占则交给合入门禁）；提交与交回报告（报告路径由派单指定）\n   路径：scripts/ · 验证：L2",
+          "to": "M7 设计 0.4（.agents/tasks/m7/design.md）§1.2 的 m7-10。验证层：L2、L3；练习题运行按 §12 的时机。实现顺序与接口见设计 §8 与 §3.14。运行目录在仓库外与事后扫描属于 ablation。\n\n## 计划\n第 2 版 · 主 Agent 已批 · 摘要 79d93b387497\n1. 新建纯函数模块 scripts/calibrate/score.mjs（有效性、环境错、题目字段校验、汇总）＋L2 tests/calibrate-score.spec.ts（并登进 package.json 的 test:3 链）\n   路径：scripts/calibrate/score.mjs、tests/calibrate-score.spec.ts、package.json · 验证：L2\n2. run-calibrate.mjs 接线：开跑前校验题目字段；result.json 记 set/origin/valid/invalidWhy/infra/env；汇总按集分开报 pass@1 与 pass^k，带一句 caveat\n   路径：scripts/calibrate/run-calibrate.mjs、scripts/sandbox.mjs · 验证：L2\n3. 六道题补 set/origin/isolation；探针场景 calib-fence 扩出「判无效＋不进汇总」核对\n   路径：tests/calibration/feature-parse-duration/task.json、tests/calibration/bugfix-csv-quotes/task.json、tests/calibration/bugfix-shell-redirect/task.json、tests/calibration/interview-expense-log/task.json、tests/calibration/interview-expense-log-modules/task.json、tests/calibration/graph-memory-reuse/task.json、scripts/probe/run-probe.mjs · 验证：L2\n4. docs/ORCHESTRATION.md：§10.5 写明窄问题与题目字段；记分口径补 valid/infra/env/pass 口径；新增 §10.5.3 收题流程；改掉 §10.6 两处过期的「（8）未做」\n   路径：docs/ORCHESTRATION.md · 验证：L2\n5. 门禁三件 ＋ 探针（后台跑一次全量，锁被占则交给合入门禁）；提交与交回报告（报告路径由派单指定）\n   路径：scripts/ · 验证：L2"
+        }
+      }
+    },
+    {
+      "at": "2026-11-24T17:48:56.746Z",
+      "actor": "harness",
+      "op": "comment",
+      "text": "计划第 2 版已批 · 摘要 79d93b387497 · hz-m7-10-a1-nt240s · call_fb907ce8a0b7480bb9c63a53"
+    },
+    {
+      "at": "2026-11-24T18:22:22.124Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "落地（2026-11-25，分支 hz/m7-10，提交 864fef9d＋db1a5a4c）：①越界读取（拦下或事后扫到）→ valid:false＋invalidWhy，不进汇总的均数与通过率，单列；②六题补 set/origin/isolation，运行器开跑前校验（缺了退出码 2）；result.json 记 set/origin/env{desktop,bounds,peakCalls,fence}（arm/权限留配置戳不重复），环境错单列 infra（spawn/no-steps/checker）不算模型失败；汇总新增 bySet、passAt1 与 pass^K（k=repeat，计入运行＝有效非环境错非边界）；③两起步题归回归（bugfix-shell-redirect 亦回归，origin retro 指 29211edf；graph-memory-reuse 回归，22990cdd 采纳核验；两访谈题能力）；§10.5 开头改写为窄问题定案＋results.json caveat＋compare 带一句；④新增 §10.5.3 收题流程（候选标定题→门槛→test 任务→夹具≤30 文件→origin 指复盘节点→运行器校验兜底）。纯函数在 scripts/calibrate/score.mjs（L2 tests/calibrate-score.spec.ts 已登 test:3）；calib-fence 场景扩「判无效＋不进汇总」两行核对。门禁：build/preflight/npm test 全绿（另修主干遗留：3ee22537 改节点未重渲染 graph.svg，干净基线复现后单独一笔 864fef9d，主 agent 授权）；§10.6 两处「练习题运行器（8）未做」过期文本随批改掉。全量探针后台在跑，结论进交回。"
+    },
+    {
+      "at": "2026-11-24T18:46:18.078Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "验证补记（2026-11-25）：门禁三件全绿（build 0、preflight 0、npm test 0，236 spec）；全量探针 636/637，两行新 calib-fence 核对均 PASS（判无效双因齐、汇总排除 passAt1=1/1 且 invalid 单列），唯一红是「usage 只落用户级目录」检查——经验板 L-f19031 已记录的误报（探针窗口里本会话自己的真实 GLM 用量照常写进 ~/.dsh 流水，增长 1006 行被当成违规），与本批无关。"
+    },
+    {
+      "at": "2026-11-24T18:47:19.894Z",
+      "actor": "harness",
+      "op": "comment",
+      "text": "第 1 次交回 · done · hz-m7-10-a1-nt240s\n提交 2 个（最新 db1a5a4c3216） · 文件 14 个 · 报告 C:\\Users\\29596\\Desktop\\Project\\GLM-Hourness\\.llm\\execute\\reports\\hz-m7-10-a1-nt240s.md · 基线 3ee22537a6a1\n问题 4 · 假设 5 · 问了 2 次（答 2、超时 0）· 计划 2 版 · 主 Agent 发来 0 条 · 候选经验 2 条\n有效深浅 全审（审查改为全审：碰到必须全审清单第 2 类（删东西、推送这类收不回的操作：删文件或分支（清理已合入的除外）、推送、改写提交历史 `deletes` `commands git push, git branch -d, git branch -D, git update-ref -d, git filter-branch, git filter-repo`））\n改动 `docs/ORCHESTRATION.md` `docs/graph/graph.svg` `package.json` `scripts/calibrate/run-calibrate.mjs` `scripts/calibrate/score.mjs` `scripts/probe/run-probe.mjs` `scripts/sandbox.mjs` `tests/calibrate-score.spec.ts` `tests/calibration/bugfix-csv-quotes/task.json` `tests/calibration/bugfix-shell-redirect/task.json` `tests/calibration/feature-parse-duration/task.json` `tests/calibration/graph-memory-reuse/task.json` `tests/calibration/interview-expense-log-modules/task.json` `tests/calibration/interview-expense-log/task.json`\nDocs: updated: 练习题运行器（scripts/calibrate 与 ORCHESTRATION.md §10.5–10.6）"
     }
   ]
 }

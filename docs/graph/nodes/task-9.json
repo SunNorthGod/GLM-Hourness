@@ -3,12 +3,12 @@
   "type": "task",
   "title": "仓库规则补根因修复一条",
   "why": "全局 md 退役时工程规则不丢，重复的不搬运",
-  "status": "approved",
+  "status": "doing",
   "parent": "hourness",
   "kind": "docs",
   "tier": "simple",
   "worktree": true,
-  "body": "全局 md 退役计划的一环：主人把人设与文风贴进 design 行 persona 配置后整份删掉 ~/.dsh/AGENTS.md；其中工程规则大多仓库 AGENTS.md 已有，只缺根因修复条款（同一处被第三次修时停下来重查根因，禁止反复打补丁；改规则/文档同理不叠补丁）。把这条补进仓库 AGENTS.md 的代码节，写法与周边条款一致，不加重复。",
+  "body": "全局 md 退役计划的一环：主人把人设与文风贴进 design 行 persona 配置后整份删掉 ~/.dsh/AGENTS.md；其中工程规则大多仓库 AGENTS.md 已有，只缺根因修复条款（同一处被第三次修时停下来重查根因，禁止反复打补丁；改规则/文档同理不叠补丁）。把这条补进仓库 AGENTS.md 的代码节，写法与周边条款一致，不加重复。\n\n## 计划\n第 1 版 · 主 Agent 已批 · 摘要 65ed969f5e47\n1. AGENTS.md 代码节插入根因修复条款\n   路径：AGENTS.md · 验证：L2\n2. 跑三道检查并提交\n   路径：无 · 验证：L3",
   "acceptance": [
     "仓库 AGENTS.md 的代码节新增根因修复条款（同一处第三次修先停下重查根因，不打叠加补丁），与既有条款同风格",
     "不新增重复条款：已有的不动（干净区、不留死代码、长会话重读等）",
@@ -37,6 +37,62 @@
       "relay": "批准",
       "from": "proposed",
       "to": "approved"
+    },
+    {
+      "at": "2026-11-24T17:24:13.336Z",
+      "actor": "harness",
+      "op": "comment",
+      "text": "第 1 次派发 · hz-task-9-a1-3w90zz · 基线 main@3ee22537a6a1 · 模型 glm-start-plan/glm-5.3，理由：主人放开销额度，glm-5.3 保证一次过；一条文档改动本也轻\"} · 审查：轻审，理由：单文件加一条规则，对照周边条款即可 · 简报 dc9192caca7e\npins: task-9@3ba15eab9b6c hourness@b97762051045\npolicy: gate@04296c2e28a8 floor@609d16bdc327 rules@a94a775efadc checker@4f53cda18c2b"
+    },
+    {
+      "at": "2026-11-24T17:24:13.552Z",
+      "actor": "harness",
+      "op": "status",
+      "reason": "dispatch hz-task-9-a1-3w90zz",
+      "from": "approved",
+      "to": "doing"
+    },
+    {
+      "at": "2026-11-24T17:24:47.730Z",
+      "actor": "harness",
+      "op": "edit",
+      "reason": "计划第 1 版待审（submit_plan R-fh69gd）",
+      "changes": {
+        "body": {
+          "from": "全局 md 退役计划的一环：主人把人设与文风贴进 design 行 persona 配置后整份删掉 ~/.dsh/AGENTS.md；其中工程规则大多仓库 AGENTS.md 已有，只缺根因修复条款（同一处被第三次修时停下来重查根因，禁止反复打补丁；改规则/文档同理不叠补丁）。把这条补进仓库 AGENTS.md 的代码节，写法与周边条款一致，不加重复。",
+          "to": "全局 md 退役计划的一环：主人把人设与文风贴进 design 行 persona 配置后整份删掉 ~/.dsh/AGENTS.md；其中工程规则大多仓库 AGENTS.md 已有，只缺根因修复条款（同一处被第三次修时停下来重查根因，禁止反复打补丁；改规则/文档同理不叠补丁）。把这条补进仓库 AGENTS.md 的代码节，写法与周边条款一致，不加重复。\n\n## 计划\n第 1 版 · 等主 Agent 审 · 摘要 65ed969f5e47\n1. AGENTS.md 代码节插入根因修复条款\n   路径：AGENTS.md · 验证：L2\n2. 跑三道检查并提交\n   路径：无 · 验证：L3"
+        }
+      }
+    },
+    {
+      "at": "2026-11-24T17:25:05.941Z",
+      "actor": "harness",
+      "op": "edit",
+      "reason": "主 Agent 批准计划第 1 版（answer_worker R-fh69gd）",
+      "changes": {
+        "body": {
+          "from": "全局 md 退役计划的一环：主人把人设与文风贴进 design 行 persona 配置后整份删掉 ~/.dsh/AGENTS.md；其中工程规则大多仓库 AGENTS.md 已有，只缺根因修复条款（同一处被第三次修时停下来重查根因，禁止反复打补丁；改规则/文档同理不叠补丁）。把这条补进仓库 AGENTS.md 的代码节，写法与周边条款一致，不加重复。\n\n## 计划\n第 1 版 · 等主 Agent 审 · 摘要 65ed969f5e47\n1. AGENTS.md 代码节插入根因修复条款\n   路径：AGENTS.md · 验证：L2\n2. 跑三道检查并提交\n   路径：无 · 验证：L3",
+          "to": "全局 md 退役计划的一环：主人把人设与文风贴进 design 行 persona 配置后整份删掉 ~/.dsh/AGENTS.md；其中工程规则大多仓库 AGENTS.md 已有，只缺根因修复条款（同一处被第三次修时停下来重查根因，禁止反复打补丁；改规则/文档同理不叠补丁）。把这条补进仓库 AGENTS.md 的代码节，写法与周边条款一致，不加重复。\n\n## 计划\n第 1 版 · 主 Agent 已批 · 摘要 65ed969f5e47\n1. AGENTS.md 代码节插入根因修复条款\n   路径：AGENTS.md · 验证：L2\n2. 跑三道检查并提交\n   路径：无 · 验证：L3"
+        }
+      }
+    },
+    {
+      "at": "2026-11-24T17:25:06.042Z",
+      "actor": "harness",
+      "op": "comment",
+      "text": "计划第 1 版已批 · 摘要 65ed969f5e47 · hz-task-9-a1-3w90zz · call_7025dcf551544feab442faa3"
+    },
+    {
+      "at": "2026-11-24T17:42:33.919Z",
+      "actor": "harness",
+      "op": "comment",
+      "text": "第 1 次交回 · done · hz-task-9-a1-3w90zz\n提交 1 个（最新 82886367） · 文件 1 个 · 报告 C:\\Users\\29596\\Desktop\\Project\\GLM-Hourness\\.llm\\execute\\reports\\hz-task-9-a1-3w90zz.md · 基线 3ee22537a6a1\n问题 1 · 假设 0 · 问了 0 次（答 0、超时 0）· 计划 1 版 · 主 Agent 发来 0 条 · 候选经验 0 条\n有效深浅 全审（审查改为全审：碰到必须全审清单第 2 类（删东西、推送这类收不回的操作：删文件或分支（清理已合入的除外）、推送、改写提交历史 `deletes` `commands git push, git branch -d, git branch -D, git update-ref -d, git filter-branch, git filter-repo`））\n改动 `AGENTS.md`\nDocs: updated: 仓库 AGENTS.md 代码节新增根因修复条款（修在根上：第三次修先重查根因，不打叠加补丁）"
+    },
+    {
+      "at": "2026-11-24T17:49:33.611Z",
+      "actor": "harness",
+      "op": "comment",
+      "text": "检查第 1 次没过：npm test exit 1 · .llm/execute/checks/dfaceec297fc95bebdecf34160a5299500d8fecc/2026-11-24T17-48-02-107Z/3.log"
     }
   ]
 }
