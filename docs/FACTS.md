@@ -152,6 +152,7 @@
 | 事实 | 来源 |
 | --- | --- |
 | 桌面版运行时接口以 `reference/dsh-desktop-0.2.2-rc.1/` 为准：已提供 `tools.executable()`、`tools.register(definition, {when?})` 激活谓词与 `tools.execute` 批量接口；`system-prompt/assemble` 载荷只含 sections/contexts/variables、无 `tools`（工具面归 provider 所有） | `DESIGN.md` §2.4a〔实读〕 |
+| 装机桌面版 2026-11-21 起为 0.2.2-rc.5：rc.5 的探针重基线 633/635（两条红归因编排并发会话写真实用量与经验流水）、隔离实例点验走完 rc.5 的应用内 onboarding——rc.3 profile 键 `desktopNextOnboarding` 已不存在（引导状态移到 `dsh-client-ui-settings-account` 的设备本地 step/completion）；`reference/` 尚无 rc.5 导出，接口证据仍以 rc.1 导出为准 | `HANDOFF.md` §11；`.agents/tasks/rc5-rebaseline/progress.md`〔实读，2026-11-21〕 |
 | rc.3 桌面版在 `agent/created` 与 `agent/pre-step` 上：`agent.model.current()` 返回空对象；主会话 agent 的 `pre-step` 载荷 `modelSelection` 为空（会话标题 agent 有 provider） | 桌面方言排查记录（git 历史，`docs/legacy/desktop-dialect-triage.md`）〔实测〕 |
 | 路由信息在 `system-prompt/assemble` 瀑布的 `variables.provider` / `variables.model` 中可见 | `src/glm-prompt/assembly.ts`〔实读〕 |
 | 会话存储：`~/.dsh/sessions/<workspace-slug>/<session>/session.v4.jsonl.zstd`，多帧 zstd；`system/message` 事件含完整组装后的系统提示词 | 排查记录〔实测〕 |
