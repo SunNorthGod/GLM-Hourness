@@ -1,0 +1,226 @@
+[
+  {
+    "action": "new",
+    "reason": "seed from docs/HANDOFF.md §6",
+    "situation": {
+      "tools": ["pwsh"],
+      "commands": ["Get-Content", "Set-Content", "Out-File", "Add-Content"]
+    },
+    "pitfall": "Windows PowerShell 5.1 reads and writes the ANSI code page when -Encoding is omitted; a UTF-8 file round-tripped this way loses its non-ASCII characters.",
+    "fix": "Edit files with the file tools or a Node script; when PowerShell must read or write text, pass -Encoding UTF8; never redirect output into source files.",
+    "evidence": ["docs/HANDOFF.md §6"]
+  },
+  {
+    "action": "new",
+    "reason": "seed from docs/DEVELOPMENT.md §7 (2026-10-27, row 1)",
+    "situation": {
+      "files": ["src/*/index.ts"]
+    },
+    "pitfall": "A row whose apply() throws during activation takes the whole DSH host startup down.",
+    "fix": "Never throw in apply: degrade to a warning plus no-op and report row health; boot the bundle in the headless sandbox (npm run probe) before installing.",
+    "evidence": ["docs/DEVELOPMENT.md §7", "AGENTS.md"]
+  },
+  {
+    "action": "new",
+    "reason": "seed from docs/DEVELOPMENT.md §7 (2026-10-27, row 2)",
+    "situation": {
+      "files": ["ui/**", "packages/*/cordis.patch.yml"],
+      "errors": ["resolves from multiple active Loader sources"]
+    },
+    "pitfall": "A client half declared in a package with several rows makes client-modules see one package from several Loader sources, and the host fails to start.",
+    "fix": "Keep each client half in its own single-row client package; npm run preflight checks it.",
+    "evidence": ["docs/DEVELOPMENT.md §7"]
+  },
+  {
+    "action": "new",
+    "reason": "seed from docs/DEVELOPMENT.md §7 (2026-10-27, row 3)",
+    "situation": {
+      "files": ["src/glm-llm/**"],
+      "errors": ["adapter returned invalid or duplicate model"]
+    },
+    "pitfall": "listModels returned models without provider and the host rejected the adapter.",
+    "fix": "Check the adapter against the official .d.ts with AdapterContractCheck; tsc then catches it.",
+    "evidence": ["docs/DEVELOPMENT.md §7"]
+  },
+  {
+    "action": "new",
+    "reason": "seed from docs/DEVELOPMENT.md §7 (2026-10-27, row 4)",
+    "situation": {
+      "files": ["ui/src/**"],
+      "errors": ["styles is not defined"]
+    },
+    "pitfall": "A static package's client half used the styles builtin of dynamic packages, which does not exist there.",
+    "fix": "Static client halves get only require (the module table); render styles with a <style> element in the component.",
+    "evidence": ["docs/DEVELOPMENT.md §7"]
+  },
+  {
+    "action": "new",
+    "reason": "seed from docs/DEVELOPMENT.md §7 (2026-10-27, row 5)",
+    "situation": {
+      "files": ["src/*/index.ts", "packages/*/cordis.patch.yml"]
+    },
+    "pitfall": "Rows that configured their own home wrote 190 usage records and a memory into ~/.dsh/profiles/desktop/.llm/, where /hourness could not read them.",
+    "fix": "Resolve data directories through the data service glmHournessData (docs/DESIGN.md §2.4); never give a row its own data path.",
+    "evidence": ["docs/DEVELOPMENT.md §7", "docs/DESIGN.md §2.4"]
+  },
+  {
+    "action": "new",
+    "reason": "seed from docs/DEVELOPMENT.md §7 (2026-10-27, row 6)",
+    "situation": {
+      "files": ["src/guard/**"],
+      "tools": ["pwsh", "bash"]
+    },
+    "pitfall": "Regex shell detection without quote awareness treated =>, >>> and -> inside quoted text as redirects and denied harmless commands.",
+    "fix": "Parse shell text quote-aware (src/guard/shell.ts) and put the harmless forms (=>, >>> and -> inside quotes, git subcommands) into tests before the row is enabled; a rule written in code enforces from the day its row is enabled, so a false denial shows up as a block recorded with its rule id.",
+    "evidence": ["docs/DEVELOPMENT.md §7", "docs/ROADMAP.md M1.8"]
+  },
+  {
+    "action": "new",
+    "reason": "seed from docs/DEVELOPMENT.md §7 (2026-10-28, three rows)",
+    "situation": {
+      "files": ["src/shared/dsh-min.ts", "src/shared/lm-min.ts"]
+    },
+    "pitfall": "reference/deepseek-harness is the 2026-10-23 trunk, not the desktop runtime; fields read from it (toolCalls, exec.agentId, terminal_send.command) do not exist in rc.3 and the code silently did nothing.",
+    "fix": "Read the runtime package in reference/dsh-desktop-0.2.1-rc.3/<package>/lib/index.js, record package:line in docs/DESIGN.md §2.4a, and type it in the thin adapter layer.",
+    "evidence": ["docs/DEVELOPMENT.md §7", "docs/DESIGN.md §2.4a"]
+  },
+  {
+    "action": "new",
+    "reason": "seed from docs/DEVELOPMENT.md §7 (2026-10-28, the relative-path row)",
+    "situation": {
+      "files": ["src/guard/**"],
+      "tools": ["write", "edit"]
+    },
+    "pitfall": "The guard judged relative paths as outside the workspace and let C:\\ws\\..\\elsewhere through, because it only normalised case and separators.",
+    "fix": "Resolve paths against the session working directory with path.resolve, as the file tools do; test relative paths and \"..\".",
+    "evidence": ["docs/DEVELOPMENT.md §7"]
+  },
+  {
+    "action": "new",
+    "reason": "seed from docs/DEVELOPMENT.md §7 (2026-10-28, the cache row)",
+    "situation": {
+      "files": ["src/glm-llm/**"]
+    },
+    "pitfall": "A random x-session-id per request broke the gateway's cache affinity, so follow-up requests missed the latest prefix.",
+    "fix": "Keep the session id fixed per DSH session (docs/DESIGN.md §4.5b) and check cache hits per step in the usage journal.",
+    "evidence": ["docs/DEVELOPMENT.md §7", "docs/DESIGN.md §4.5b"]
+  },
+  {
+    "action": "new",
+    "reason": "seed from docs/DEVELOPMENT.md §7 (2026-10-28, the signing and request rows)",
+    "situation": {
+      "files": ["src/glm-llm/**"]
+    },
+    "pitfall": "Ported code lost details of its source: the signing handshake got the routed URL (404 on every request) and four request fields were dropped.",
+    "fix": "Port line by line against reference/zcode-api (body-transformer.ts, client-signing) and assert complete URLs and headers in assembly tests.",
+    "evidence": ["docs/DEVELOPMENT.md §7", "docs/DESIGN.md §4.3"]
+  },
+  {
+    "action": "new",
+    "reason": "seed from docs/DEVELOPMENT.md §7 (2026-10-28, the client 404 row)",
+    "situation": {
+      "files": ["ui/**"],
+      "errors": ["entry did not activate"]
+    },
+    "pitfall": "After rebuilding a client half, refreshing the desktop page requested a stale revision and the client package failed to import (404).",
+    "fix": "Restart the desktop app after rebuilding a client half; a page refresh is not enough.",
+    "evidence": ["docs/DEVELOPMENT.md §7"]
+  },
+  {
+    "action": "new",
+    "reason": "seed from docs/HANDOFF.md §6",
+    "situation": {
+      "files": ["cordis.patch.yml"],
+      "commands": ["restart.ps1"]
+    },
+    "pitfall": "Switching the model in the desktop's input menu writes it into the profile's agent-default-model, so later sessions start on that model.",
+    "fix": "After a check, switch back through the same menu and verify agent-default-model in the profile patch.",
+    "evidence": ["docs/HANDOFF.md §6"]
+  },
+  {
+    "action": "new",
+    "reason": "seed from docs/DEVELOPMENT.md §3",
+    "situation": {
+      "commands": ["dsh", "DeepSeek Harness.exe"],
+      "errors": ["'dsh' is not recognized"]
+    },
+    "pitfall": "dsh is not on PATH on the desktop install, and --profile desktop is refused because the desktop app owns that profile.",
+    "fix": "Run DSH through the Electron node mode of \"DeepSeek Harness.exe\" with a separate temporary profile (docs/DEVELOPMENT.md §3).",
+    "evidence": ["docs/DEVELOPMENT.md §3"]
+  },
+  {
+    "action": "new",
+    "reason": "seed from docs/HANDOFF.md §6",
+    "situation": {
+      "commands": ["npm run probe", "npm run calibrate"]
+    },
+    "pitfall": "A probe and a calibration run started together share the sandbox and disturb each other.",
+    "fix": "Run one at a time; wait for the other to finish before starting the next (docs/HANDOFF.md §6).",
+    "evidence": ["docs/HANDOFF.md §6"]
+  },
+  {
+    "action": "new",
+    "reason": "seed from docs/HANDOFF.md §6",
+    "situation": {
+      "commands": ["npm test", "npm run check:secrets"]
+    },
+    "pitfall": "npm test fails when gitleaks is not installed; the secret scan has no skip.",
+    "fix": "Install gitleaks 8.30.1 to %LOCALAPPDATA%\\Programs\\gitleaks or set GITLEAKS_PATH (docs/DEVELOPMENT.md §11).",
+    "evidence": ["docs/HANDOFF.md §6", "docs/DEVELOPMENT.md §10"]
+  },
+  {
+    "action": "new",
+    "reason": "seed from docs/HANDOFF.md §6",
+    "situation": {
+      "commands": ["cdp.mjs"],
+      "tools": ["pwsh"]
+    },
+    "pitfall": "Sending Chinese text to the desktop page through CDP from PowerShell 5.1 garbles it.",
+    "fix": "Use evalfile or typefile of .agents/tasks/m2-panel/cdp.mjs to send non-ASCII text from a file.",
+    "evidence": ["docs/HANDOFF.md §6"]
+  },
+  {
+    "action": "new",
+    "reason": "seed from docs/DEVELOPMENT.md §5 (rule 7)",
+    "situation": {
+      "files": ["ui/src/**"],
+      "errors": ["without inject"]
+    },
+    "pitfall": "Declaring only a nested service name (remote.commands) in inject throws when the code reads ctx.remote.",
+    "fix": "Declare the whole service path chain in inject, e.g. 'remote' and 'remote.commands', copied from the official package's inject list.",
+    "evidence": ["docs/DEVELOPMENT.md §5 第 7 条"]
+  },
+  {
+    "action": "new",
+    "reason": "seed from commit:cae6ddf",
+    "situation": {
+      "files": ["docs/graph/**"],
+      "tools": ["graph_comment", "graph_status"],
+      "commands": ["git commit"]
+    },
+    "pitfall": "A worker committed a graph comment on local main although its brief said not to touch the graph; a constraint that lives only in a brief is not kept.",
+    "fix": "Report graph changes in the handback (questions, lessons) and let the main agent write the graph; constraints that matter belong in a harness gate (M7 worker-graph-readonly, write scope).",
+    "evidence": ["commit:cae6ddf", "node:recommend-last@2026-10-29T11:39"]
+  },
+  {
+    "action": "new",
+    "reason": "seed from node:orch@2026-10-29T12:41",
+    "situation": {
+      "files": [".agents/tasks/**", "docs/graph/nodes/**"]
+    },
+    "pitfall": "A brief written before the user's decision was not updated; the worker implemented the superseded rule and two reviews passed it.",
+    "fix": "Generate the brief from the graph at dispatch and re-brief when a pinned node changes (M7 pins); before writing a design, read .agents/tasks/design-context.md and the graph node, and the node wins.",
+    "evidence": [".agents/tasks/reading-2026-10-29/digest.md §6 K5", "node:orch@2026-10-29T12:41", ".agents/tasks/design-context.md"]
+  },
+  {
+    "action": "new",
+    "reason": "seed from .agents/tasks/reading-2026-10-29/digest.md §6 K4",
+    "situation": {
+      "files": ["**/*state*.json"],
+      "tools": ["write"]
+    },
+    "pitfall": "A crash zeroed a workflow's state file and the run could not resume, while the graph, written by temp file plus rename, kept the real progress.",
+    "fix": "Keep orchestration state on the graph or in git; write any state file to a temp file and rename it over the old one.",
+    "evidence": [".agents/tasks/reading-2026-10-29/digest.md §6 K4"]
+  }
+]

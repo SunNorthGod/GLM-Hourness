@@ -1,20 +1,19 @@
 /**
  * The first lessons (src/lessons/cli.ts, M5 design §4.8, node lessons-4):
  * the operations file .agents/tasks/m5/lessons-seed.json carries the 21 seed
- * lessons and is not kept in git (the orchestrator writes it from the
- * design), so a missing file is a setup error of the checkout and fails this
- * spec instead of passing over it. Every entry must pass the checks the
- * command line applies; two of the entries (the PowerShell one and the
- * worker-writes-the-graph one, which the pinned queries name) go through the
- * real command line into a temporary git project of its own, a second apply
- * adds nothing, and the two pinned queries of lessons-4 return the pinned
- * lessons there.
+ * lessons and is kept in git as this spec's fixed fixture (written once from
+ * design §4.8 for the first import, frozen since; the gitignore whitelist
+ * keeps it tracked), so every checkout ships it and this spec pins its
+ * content. Every entry must pass the checks the command line applies; two of
+ * the entries (the PowerShell one and the worker-writes-the-graph one, which
+ * the pinned queries name) go through the real command line into a temporary
+ * git project of its own, a second apply adds nothing, and the two pinned
+ * queries of lessons-4 return the pinned lessons there.
  */
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import test from 'node:test'
 import { realLockEnvironment } from '../src/data/lock.ts'
 import { runCli } from '../src/lessons/cli.ts'
@@ -26,18 +25,7 @@ import { lessonsTools } from '../src/lessons/tools.ts'
 import type { SessionLike } from '../src/shared/dsh-min.ts'
 import { agentOf, runTool } from './memory-helpers.ts'
 
-function seedPath(): string {
-  const repoRoot = join(import.meta.dirname, '..')
-  const own = join(repoRoot, '.agents', 'tasks', 'm5', 'lessons-seed.json')
-  if (existsSync(own)) return own
-  const git = spawnSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: repoRoot, encoding: 'utf8' })
-  const common = git.status === 0 ? git.stdout.trim() : ''
-  if (common === '') return own
-  const main = join(dirname(common), '.agents', 'tasks', 'm5', 'lessons-seed.json')
-  return existsSync(main) ? main : own
-}
-
-const SEED = seedPath()
+const SEED = join(import.meta.dirname, '..', '.agents', 'tasks', 'm5', 'lessons-seed.json')
 const NOW = new Date('2026-11-01T12:00:00Z')
 const POWERSHELL = 'Windows PowerShell 5.1 reads and writes the ANSI code page'
 const WORKER_GRAPH = 'A worker committed a graph comment on local main'
@@ -46,7 +34,7 @@ const WORKER_GRAPH = 'A worker committed a graph comment on local main'
 function seedEntries(): readonly unknown[] {
   assert.ok(
     existsSync(SEED),
-    `setup error: ${SEED} does not exist. The operations file is written from design.md §4.8 and stays out of git; write it into this checkout before running this spec.`,
+    `setup error: ${SEED} does not exist. The file is tracked in git at this path; a missing file means an incomplete checkout.`,
   )
   const parsed: unknown = JSON.parse(readFileSync(SEED, 'utf8'))
   assert.ok(Array.isArray(parsed), 'the operations file must be a JSON list of lessons_merge requests')
