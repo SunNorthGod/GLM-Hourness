@@ -28,6 +28,8 @@ export interface ButtonsProps {
   readonly openGoal: boolean
   /** The native Button size: md on the opening card (the approval card's action row), sm in the popover. */
   readonly size?: 'sm' | 'md'
+  /** The start button's words, for an entry that starts the same way under another name (the no-graph card's 建一张项目图). */
+  readonly label?: string
   /** Called after the draft was written: the popover closes and the caret is in the input. */
   readonly onDrafted?: () => void
 }
@@ -56,7 +58,7 @@ function focusComposerEnd(sessionId: string): void {
   })
 }
 
-export function WishButtons({ services, enter, openGoal, size = 'sm', onDrafted }: ButtonsProps): ReactElement {
+export function WishButtons({ services, enter, openGoal, size = 'sm', label, onDrafted }: ButtonsProps): ReactElement {
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<Note | null>(null)
   const [fallback, setFallback] = useState(false)
@@ -101,7 +103,7 @@ export function WishButtons({ services, enter, openGoal, size = 'sm', onDrafted 
       <div className="hw-actions">
         {enter
           ? cardActions(openGoal).map(action => action === 'start'
-              ? <Button key={action} variant="primary" size={size} disabled={busy} onClick={start}>{WISH_TEXT.start}</Button>
+              ? <Button key={action} variant="primary" size={size} disabled={busy} onClick={start}>{label ?? WISH_TEXT.start}</Button>
               : <Button key={action} variant="outline" size={size} disabled={busy} onClick={() => { run(WISH_COMMAND) }}>{WISH_TEXT.resume}</Button>)
           : <Button variant="outline" size={size} disabled={busy} onClick={() => { run(WISH_OFF_COMMAND) }}>{WISH_TEXT.exit}</Button>}
       </div>

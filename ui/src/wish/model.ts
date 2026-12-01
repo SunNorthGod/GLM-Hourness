@@ -39,6 +39,8 @@ export const WISH_TEXT = {
   cardTitle: '把这个工作区交给主 Agent',
   cardBody: '说一句你想做的。主 Agent 先问清楚、出方案给你批，再分给子 agent 去做；它自己不写代码。',
   start: '写一句你想做的',
+  /** The no-graph card's button (plain-ui 1.3 §1.4 item 14, §6.6): the same start click, the road of 写一句你想做的, under another name. */
+  buildGraph: '建一张项目图',
   resume: '接着推进现有项目',
   strongModel: '主 Agent 用强一点的模型',
   commandHint: '命令是 /wish，随时 /wish off 退出。',
@@ -119,6 +121,17 @@ export type CardAction = 'start' | 'resume'
 /** The buttons of the full card; the second only while a goal is open. */
 export function cardActions(openGoal: boolean): readonly CardAction[] {
   return openGoal ? ['start', 'resume'] : ['start']
+}
+
+/**
+ * Whether the no-graph card carries the 建一张项目图 button (plain-ui 1.3
+ * §1.4 item 14, §6.6): the takeover row is in. The takeover row and /wish
+ * ship together in the hourness package, so /wish being among the session's
+ * commands is the reading the panel can make; undefined (not read yet, or
+ * the read failed) shows no button.
+ */
+export function buildGraphButtonShown(wishRegistered: boolean | undefined): boolean {
+  return wishRegistered === true
 }
 
 export type CardBlock = 'title' | 'body' | 'actions' | 'strong' | 'hint' | 'first-visit-line'
