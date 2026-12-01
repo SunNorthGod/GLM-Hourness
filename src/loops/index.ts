@@ -433,7 +433,8 @@ export function apply(ctx: LoopsContext, config: LoopsConfig = {}): () => void {
    * `loops/timeouts`, from the same computed lists the service's readers
    * hand out. A project the board has not read yet has none, and the weekly
    * report omits its section.
-   */  function loopsStatusItemsOf(root: string): readonly StatusItem[] {
+   */
+  function loopsStatusItemsOf(root: string): readonly StatusItem[] {
     const lists = boards.listsOf(root)
     if (lists === undefined) return []
     const nowMs = io.now()
