@@ -3755,6 +3755,9 @@ const quotaMain = [
 const execQuota = designScenario(EXEC_QUOTA, 'glm-5.3-flash', ws => [
   { tool: { name: 'Read', arguments: { file_path: join(ws, 'README.md') } }, other: { line: '/wish', say: DRIVE_PERSON.start } },
   { tool: { name: 'DeferredToolCall', arguments: { name: 'probe_wait_goal', input: { steps: [{ phase: 'blocked', code: 'hourness-quota-wait' }], timeoutMs: 90_000 } } } },
+  // The loop board beats every 60 s and rewrites view.json after the beat; the sleep lets one
+  // beat land past the quota-wait line, so the view check below finds quotaWait on disk.
+  mergeSleep(65, 'let the loop board beat once and carry the quota stop into view.json'),
   { text: 'done' },
 ], { git: true, extra: [...DRIVE_ON, ...dispatchRow(join(runDir, EXEC_QUOTA, 'dispatch.jsonl'), { watch: 'probe-other-' })], others: [quotaMain] })
 
