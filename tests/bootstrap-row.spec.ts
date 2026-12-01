@@ -28,10 +28,13 @@ import { STAGE_SOURCE } from '../src/design/stage-notice.ts'
 import { openEngine } from '../src/graph/engine.ts'
 import { labeledSections } from '../src/graph/stage.ts'
 import { loadGraph } from '../src/graph/store.ts'
+import { wireFace } from '../src/glm-llm/face-wire.ts'
 import type { UserNotice } from '../src/shared/dsh-min.ts'
+import type { FacePolicyRegistry } from '../src/shared/face-policy.ts'
 import { healthServiceName, type RowHealthView } from '../src/shared/health.ts'
+import { BOOTSTRAP_TOOL_NAMES } from '../src/shared/tool-names.ts'
 import { git, init, journal, rootAgent, takeoverHost as host, transitionAgent } from './bootstrap-host.ts'
-import { designHost, type DesignHost, type FakeAgent } from './design-host.ts'
+import { BASE_TOOLS, designHost, type DesignHost, type FakeAgent } from './design-host.ts'
 import { captureWarnings } from './graph-helpers.ts'
 import { serviceStore } from './fake-rc3.ts'
 
@@ -519,6 +522,47 @@ test('/wish off names the open takeover it leaves running and closes nothing (de
   assert.match((await made.execute(second, '/wish off'))?.result.text ?? '', /^这个会话本来就不是主 Agent。接管 tk-[0-9a-z]{8} 还开着，要放弃发 \/hourness-init off$/)
   assert.equal((await init(made, first, 'off')).kind, 'success')
   assert.equal((await made.execute(first, '/wish off'))?.result.text, '这个会话本来就不是主 Agent', 'closed: no line, and the role went with the takeover')
+})
+
+// ---------------------------------------------------------------- the wire face (face-migration 0.1 §6 D: bootstrap_review only on the face of the main agent of a project with an open takeover)
+
+const registryOf = (made: DesignHost): FacePolicyRegistry => {
+  const registry = made.services.get('glmHournessFaces') as FacePolicyRegistry | undefined
+  assert.ok(registry !== undefined, 'the host provides the face-policy registry')
+  return registry
+}
+
+/** The collected face of a session the review tool is registered into, as the wire layer receives it. */
+const collectedFace = (): typeof BASE_TOOLS => [
+  ...BASE_TOOLS,
+  ...BOOTSTRAP_TOOL_NAMES.map(name => ({ name, description: name, parameters: { type: 'object', properties: {} } })),
+]
+
+test('the wire face: a delegated child loses bootstrap_review from its face; a session the host does not have keeps its face whole', async () => {
+  const made = host()
+  made.workspace('wface')
+  const agent = await rootAgent(made, 's-face', 'wface', false)
+  assert.equal((await made.execute(agent, '/wish'))?.result.kind, 'success')
+  const child = made.addAgent('s-face-child', { workspace: 'wface', origin: 'subagent', parentSession: agent.id })
+  await made.created(child)
+  const face = collectedFace()
+  assert.ok(face.some(tool => tool.name === 'bootstrap_review'), 'the review tool is registered into every session')
+  const childFace = wireFace(face, { glm: true, sessionId: child.id, policy: registryOf(made) })
+  assert.ok(childFace.some(tool => tool.name === 'bootstrap_review') === false, `a delegated child is never the main agent of an open takeover: ${childFace.map(tool => tool.name).join(', ')}`)
+  const unknownFace = wireFace(face, { glm: true, sessionId: 'session-absent', policy: registryOf(made) })
+  assert.ok(unknownFace.some(tool => tool.name === 'bootstrap_review'), 'a session the host does not have counts as no removal')
+})
+
+test('the wire face: the main agent of a project with an open takeover keeps bootstrap_review on its face', async () => {
+  const made = host()
+  made.workspace('wfacemain')
+  const agent = await rootAgent(made, 's-face-main', 'wfacemain', false)
+  assert.equal((await made.execute(agent, '/wish'))?.result.kind, 'success')
+  // The reminder step records the session's face judgment; the wire layer reads it back per request.
+  await agent.assemble()
+  await agent.step()
+  const mainFace = wireFace(collectedFace(), { glm: true, sessionId: agent.id, policy: registryOf(made) })
+  assert.ok(mainFace.some(tool => tool.name === 'bootstrap_review'), `the main agent of the open takeover keeps the review tool: ${mainFace.map(tool => tool.name).join(', ')}`)
 })
 
 test('the graph-in-git check after a close: the first reminder names the closing claim, the two calls go through the trunk guard, the spent budget ends in the row health, and a tracked graph is recorded once (§7.6, the empty-graph-commit finding)', async () => {
