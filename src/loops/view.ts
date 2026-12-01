@@ -176,6 +176,13 @@ export interface LoopsView {
    * project this host writes a view for; absent while there is no reading.
    */
   readonly quota?: { readonly at: string, readonly lines: readonly string[] }
+  /**
+   * The quota stop the drive of this project holds (G15, plain-ui 1.3 §4.7
+   * item 8 (d)): the reset instant the drive waits for, from the drive
+   * journal. Absent while the journal shows no standing wait — the home
+   * page's 推进停住 line has nothing to say then.
+   */
+  readonly quotaWait?: { readonly until: string }
   /** The main agent's line; absent while the runtime of this project has not read the holder yet. */
   readonly holder?: HolderView
   /** How many things wait (design §7.2 「在等的 N 件」): runs whose debounce is not over, messages held for the main agent, runs the rules board queued. */
@@ -477,6 +484,38 @@ export function attentionOf(board: ViewBoard): readonly Attention[] {
 
 const NO_RUNTIME: ViewRuntime = { last: {}, passing: {}, waiting: 0, records: [] }
 
+/** The drive-journal lines the quota wait reads (src/execute/drive-log.ts DriveLine, the fields the judgment uses, written out here — the view stays free of Node built-ins). */
+export interface QuotaWaitJournalLine {
+  readonly op?: unknown
+  readonly at?: unknown
+  readonly goal?: unknown
+  readonly until?: unknown
+}
+
+/**
+ * The quota stop the drive journal shows (G15, plain-ui 1.3 §4.7 item 8 (d)):
+ * the newest `quota-wait` line whose reset instant is still ahead and that no
+ * later `resume` or `pause` of its goal answers — the drive of the project is
+ * stopped for the quota now. Undefined otherwise (never stopped, resumed or
+ * paused since, or the reset has passed): the home page's 推进停住 line says
+ * nothing then. The wait survives a host restart — the goal stays blocked in
+ * DSH, and the reconcile reads the same lines (src/execute/tiers.ts).
+ */
+export function quotaWaitOfJournal(lines: readonly QuotaWaitJournalLine[], nowMs: number): { readonly until: string } | undefined {
+  for (let index = lines.length - 1; index >= 0; index--) {
+    const line = lines[index]
+    if (line.op !== 'quota-wait') continue
+    const untilText = typeof line.until === 'string' ? line.until : undefined
+    if (untilText === undefined || Date.parse(untilText) <= nowMs) continue
+    const at = typeof line.at === 'string' ? Date.parse(line.at) : Number.NaN
+    const ended = typeof line.goal === 'string' && lines.some(later =>
+      later.goal === line.goal && (later.op === 'resume' || later.op === 'pause')
+      && typeof later.at === 'string' && Date.parse(later.at) > at)
+    if (!ended) return { until: untilText }
+  }
+  return undefined
+}
+
 /** Whether an entry's state lets it run, so its next time is worth showing. */
 const runs = (state: string): boolean => state === 'active' || state === 'ok'
 
@@ -510,6 +549,8 @@ export function buildView(input: {
   readonly checks?: (entry: string) => readonly ViewCheck[] | undefined
   /** The quota judgment (task-7); absent while there is no reading to judge. */
   readonly quota?: { readonly at: string, readonly lines: readonly string[] }
+  /** The quota stop the drive of this project holds; absent while the drive journal shows no standing wait. */
+  readonly quotaWait?: { readonly until: string } | undefined
   /** The conclusions the main agent recorded on a person's entry's runs (notes.ts), as the page's small print lines; absent or empty: none. */
   readonly notes?: (entry: string) => readonly string[] | undefined
   /** Whether a person's script file is the one agreed to, as the host reads it now (boards.ts); absent: taken as agreed. */
@@ -603,6 +644,7 @@ export function buildView(input: {
     items: input.items ?? [],
     ...(input.peak === undefined ? {} : { peak: input.peak }),
     ...(input.quota === undefined ? {} : { quota: input.quota }),
+    ...(input.quotaWait === undefined ? {} : { quotaWait: input.quotaWait }),
     ...(runtime.holder === undefined ? {} : { holder: runtime.holder }),
     waiting: runtime.waiting,
     recent: recentRuns(runtime.records, id => titles.get(id) ?? id, id => labels.get(id), input.events),

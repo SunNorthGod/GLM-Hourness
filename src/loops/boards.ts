@@ -22,6 +22,7 @@ import { readFileSync } from 'node:fs'
 import { unlink } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import type { LockEnvironment } from '../data/lock.ts'
+import { readDrive } from '../execute/drive-log.ts'
 import { projectKey } from '../graph/main-agent-holder.ts'
 import type { StatusItem } from '../shared/status.ts'
 import { readText, writeAtomic, type StoreIo } from '../rules/store.ts'
@@ -36,7 +37,7 @@ import type { LoopsRegistry } from './registry.ts'
 import { ensureRuntimeDir, openLoopStore, type BoardRead, type LoopStore } from './store.ts'
 import { staleEntriesOf, timeoutEntriesOf, type StaleCandidate, type TimeoutCandidate } from './status.ts'
 import type { StaleEntry, TimeoutEntry } from './service.ts'
-import { attentionOf, buildView, momentText, type HolderView, type LoopsView, type PeakView, type ScriptStanding, type ViewRuntime } from './view.ts'
+import { attentionOf, buildView, momentText, quotaWaitOfJournal, type HolderView, type LoopsView, type PeakView, type ScriptStanding, type ViewRuntime } from './view.ts'
 
 /** How often `view.json` of one project is written at most. */
 const VIEW_EVERY_MS = 2_000
@@ -296,12 +297,29 @@ export function createBoards(deps: BoardsDeps): Boards {
     }
   }
 
+  /**
+   * The quota stop the drive of the project holds (G15, plain-ui 1.3 §4.7
+   * item 8 (d)), read from the drive journal the same path derives for every
+   * reader (`<root>/.llm/execute`, src/execute/index.ts, src/operate). A
+   * journal that cannot be read leaves the field out and says nothing.
+   */
+  async function quotaWaitOf(root: string, nowMs: number): Promise<LoopsView['quotaWait'] | undefined> {
+    try {
+      return quotaWaitOfJournal(await readDrive(join(root, '.llm', 'execute')), nowMs)
+    }
+    catch {
+      return undefined
+    }
+  }
+
   /** Make the view from a read of the files and write it; note what is wrong with the files. */
   async function show(root: string, store: LoopStore, board: BoardRead): Promise<LoopsView> {
     const nowMs = deps.io.now()
     const peak = deps.peakOf?.(root)
     // The quota judgment rides every view; a refill that fails leaves it out (task-7).
     const quota = await quotaSectionOf(root)
+    // The drive's quota stop rides every view too; an unreadable journal leaves it out.
+    const quotaWait = await quotaWaitOf(root, nowMs)
     // Each plugin's entry with what its hand-over's details give for this project; one that cannot be read is said on the row health.
     const read = deps.registry.entries().map(item => ({ item, details: deps.registry.detailsOf(item.entry.id, root) }))
     note(root, 'details', read.flatMap(({ item, details }) => details?.ok === false ? [`「${item.entry.title}」的明细读不到：${details.reason}`] : []))
@@ -323,6 +341,7 @@ export function createBoards(deps: BoardsDeps): Boards {
       ...(peak === undefined ? {} : { peak }),
       // The quota judgment may be a refill away: one that fails leaves the section out and says nothing (task-7).
       ...(quota === undefined ? {} : { quota }),
+      ...(quotaWait === undefined ? {} : { quotaWait }),
       ...(deps.itemsOf === undefined ? {} : { items: deps.itemsOf(root) }),
       notes: entry => notes.get(entry),
       checks: entry => deps.registry.checksOf(entry, root),
