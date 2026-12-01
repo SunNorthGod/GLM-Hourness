@@ -1,8 +1,8 @@
 {
   "id": "zc-glm54",
   "type": "task",
-  "title": "GLM-5.4 上目录：规则、id 表、系数、文案与 spec",
-  "why": "决策 d-glm54 的实现",
+  "title": "新一代模型进通道目录：规则、对照表、系数与文案",
+  "why": "把定案做成代码：通道目录认新一代模型，对照表、系数与文案一起换",
   "status": "doing",
   "parent": "glm-house",
   "kind": "implement",
@@ -48,6 +48,22 @@
       "reason": "ZCode 侧车道已开工",
       "from": "approved",
       "to": "doing"
+    },
+    {
+      "at": "2026-12-01T18:38:38.410Z",
+      "actor": "llm",
+      "op": "edit",
+      "reason": "写法改写（plain 第二阶段前置）。原句 title「GLM-5.4 上目录：规则、id 表、系数、文案与 spec」why「决策 d-glm54 的实现」；模型名与节点 id 移入正文（正文补「对应决定：d-glm54。」）。",
+      "changes": {
+        "title": {
+          "from": "GLM-5.4 上目录：规则、id 表、系数、文案与 spec",
+          "to": "新一代模型进通道目录：规则、对照表、系数与文案"
+        },
+        "why": {
+          "from": "决策 d-glm54 的实现",
+          "to": "把定案做成代码：通道目录认新一代模型，对照表、系数与文案一起换"
+        }
+      }
     }
   ]
 }
