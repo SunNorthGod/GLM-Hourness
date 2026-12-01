@@ -41,16 +41,20 @@ test('memorySectionApplies needs every memory tool on the projection face', () =
 })
 
 for (const toolSearchMode of ['local', 'off'] as const) {
-  test(`the GLM request carries glm:memory only with all three memory tools (tool search ${toolSearchMode})`, async () => {
+  test(`the GLM request carries glm:memory and glm:memory-notes only with all three memory tools (tool search ${toolSearchMode})`, async () => {
     const sectionsWith = async (memory: readonly string[]) => {
       const rt = fakeRuntime({ natives: [...NATIVE_NAMES, ...memory] })
       installDialect(rt.agent, { toolSearchMode })
       return (await rt.assemble({ provider: 'glm-zcode', model: 'glm-5.3' })).sections.map(section => section.name)
     }
-    assert.ok((await sectionsWith(MEMORY_TOOL_NAMES)).includes('glm:memory'))
+    const withAll = await sectionsWith(MEMORY_TOOL_NAMES)
+    assert.ok(withAll.includes('glm:memory'))
+    assert.ok(withAll.includes('glm:memory-notes'))
     assert.ok(!(await sectionsWith(MEMORY_TOOL_NAMES.slice(0, 2))).includes('glm:memory'))
     const without = await sectionsWith([])
     assert.ok(!without.includes('glm:memory'))
+    assert.ok(!without.includes('glm:memory-notes'), 'the memory notes point at the memory section and need the tools')
+    assert.ok(without.includes('glm:finishing-work'), 'finishing work stays without the memory tools')
     assert.ok(without.includes('glm:context-management'), 'the other dialect sections stay')
   })
 }

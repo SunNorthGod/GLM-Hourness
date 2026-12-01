@@ -245,6 +245,7 @@ export async function loadItems() {
     IDENTITY_OPENING_PLAIN: verbatim.IDENTITY_OPENING_PLAIN,
     SECURITY_NOTICE_OFFICIAL: verbatim.SECURITY_NOTICE_OFFICIAL,
     DYNAMIC_BEHAVIOR: verbatim.DYNAMIC_BEHAVIOR,
+    FINISHING_WORK: verbatim.FINISHING_WORK,
     TODO_REMINDER_BODY: verbatim.TODO_REMINDER_BODY,
     TODO_REMINDER_ECHO_HEADER: verbatim.TODO_REMINDER_ECHO_HEADER,
     'compact prompt': compact.buildCompactPrompt(undefined),

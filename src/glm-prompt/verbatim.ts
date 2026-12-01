@@ -33,6 +33,20 @@ export const DYNAMIC_BEHAVIOR = [
 ].join('\n')
 
 /**
+ * Finishing work section (4.1.2 bundle `pcc`, buildFinishingWorkSection):
+ * heading line and body joined by one newline. 4.1.2 assembles it right
+ * after Context management for every agent outside a workflow actor and a
+ * custom system prompt; the dialect carries it on coding-plan routes for the
+ * same company (the start-plan tier keeps the byte-identical official
+ * mirror without it). Behavior text with no host-fact assertions, so it
+ * holds on DSH verbatim.
+ */
+export const FINISHING_WORK = [
+  '# Finishing work',
+  "Ending your turn means your work stops there until asked to continue, and you should not stop unless needed. Please avoid stopping while work the user asked for is still owed. Status notes are welcome, and so are your recommendations on open decisions, but do not stop unnecessarily and carry on with whatever does not depend on the user's answer. If you notice yourself inviting the user to redirect you or offering to wait, instead proceed on the next part of the task. You may meet ordinary obstacles like errors, timeouts, locked files, empty results or failing tools. Diagnose them first, and when they are not real blockers, work through them with the access you have (wait and retry, fix the request, use another tool or source) rather than stopping or checking in. If someone clearly decided something is a hard blocker, such as a file marked not to be touched, access that was intentionally withheld, or a safety guardrail, leave it alone, say plainly what you found, and look for another way to finish the task. Stopping before the task is complete can rarely be merited, i.e. when the task can't move forward without user input, or where the blocker is deliberate and should not be worked past. This does not override the need for confirmation on risky or destructive actions.",
+].join('\n')
+
+/**
  * SECURITY_NOTICE — two variants:
  * - OFFICIAL: the pristine ZCode notice (3.17.1 bundle var `nBo`, the same
  *   text as 3.16.3 and pristine 3.15.1; a user-patched local install must
