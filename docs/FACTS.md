@@ -71,6 +71,8 @@
 | 逐字基线复核（3.18.0 装机后）：仓库门禁的 502 项逐字条目对三份副本（pristine 3.17.1、上游 3.18.0 bak、当前装机）逐行比对，500 项三方逐字节一致，仅 2 项上游移动——LocalToolSearch 描述的示例工具由 TodoWrite 换成 TaskStop（查询示例行与尾部 example 块同步）；用户补丁零触碰。**3.17.1 pristine 钉定继续有效，不换基线**；两条示例字面量跟到 3.18.0 措辞属纯装饰性，暂不做 | `scripts/check-verbatim.mjs` 条目集逐行比对〔实读 2026-11-11〕；`.agents/tasks/zcode-drift/findings.md`（main `59b48543`） |
 | 本机安装 ZCode 已随自动更新到 3.18.2（`@zcode/desktop`，2026-11-13 01:38 补丁落盘，此前为 3.18.0；更新器缓存安装包 `ZCode-3.18.2-win-x64.exe` 下载于 2026-11-12 21:11；磁盘上无 3.18.1 痕迹，且本次更新未留 `orig-3182.bak`，.bak 链仍停在 orig-3180），运行的 bundle 是 `C:\Program Files\ZCode\resources\glm\zcode.cjs`（15,681,103 字节，MD5 `d0001cb26f8ea5321e844f332d4b864a`），内容为上游 3.18.2 加同一套用户功能补丁（+5,717 字节，11 处，与 3.18.0 基座上的补丁字节数一致，五项特征标记全部在位）；上游 3.18.2 原件已从安装包恢复（exe → `$PLUGINSDIR\app-64.7z` → `resources\glm\zcode.cjs`，15,675,386 字节，MD5 `a1c69d9b17cec3d00f00d5c5effcc464`，临时副本 `%TEMP%\zdrift-audit-20261113\installer-extract\`，是否转存为 `orig-3182.bak` 由人定，审计 lane 对安装目录只读） | 安装目录与更新器缓存〔实读 2026-11-13〕；`.agents/tasks/zcode-drift/findings.md` §6 |
 | 逐字基线复核（多版本，3.18.2 装机后）：502 项逐字条目对四份副本（pristine 3.17.1、上游 3.18.0 bak、上游 3.18.2 恢复件、当前装机）逐行比对，3.18.0 与 3.18.2 上游同为 500/502，缺失项完全相同——仍是 LocalToolSearch 的 TodoWrite→TaskStop 两处示例，其措辞自 3.18.0 起逐字节未动（其余差异全是压缩标识符抖动）；3.18.2 的 bundle 大重排（diff 468 处 hunk）零触碰受审条目；用户补丁零触碰。**3.17.1 pristine 钉定继续有效，不换基线** | `scripts/check-verbatim.mjs` 条目集逐行比对〔实读 2026-11-13〕；`.agents/tasks/zcode-drift/findings.md` §6（main `8a647ef4`） |
+| 装机 ZCode 4.1.2（2026-12-01 安装，桌面 app.asar 版本 4.1.2）的官方 id 表加 `GLM-5.4` 在表首（22 → 23 项）；桌面下发的内置目录升到 revision 47，套餐 provider 的静态清单 GLM-5.4 排首位：coding-plan 账号 `GLM-5.4|GLM-5.3|GLM-5.3-Flash`，start-plan 账号 `GLM-5.4|GLM-5.3-Flash|GLM-5.2|GLM-5-Turbo`；GLM 系既有规则未变，**GLM-5.4 没有任何 modelRule**——窗口与输出上限走缺省，只有 API 兜底规则 `.*glm-5.*` 罩住思考映射 | 装机与更新器安装包抽取逐件比对、`zcode-builtin.json` 解析〔实读 2026-12-02〕；`.agents/tasks/zcode-drift/findings-2026-12-02.md` §1、§3.3 |
+| ZCode 4.1.2 上游新增子代理默认降档（`resolveSubagentDefaultFlashSelection`）：coding-plan 账号且父模型属 `{"GLM-5.4","GLM-5.3"}`、子代理未点名模型时，默认选择 `GLM-5.3-Flash`；该规则 3.18.2/3.19.1/4.0.0 均无。本机用户补丁自带 `model` 参数时压制这条上游默认 | 装机与上游 `.bak` 逐 hunk 比对〔实读 2026-12-02〕；`.agents/tasks/zcode-drift/findings-2026-12-02.md` §0.6、§3.7、§3.8 |
 
 ## 2. BigModel
 
@@ -85,9 +87,10 @@
 ### 2.2 模型参数
 
 - GLM-5.3 系强制思考，`thinking.type` 只接受 `enabled`。
+- GLM-5.4（2026-11-23 上线 GLM Coding Plan 全档，模型 id `glm-5.4`；按量模型 API 未开放）：上下文 1M、最大输出 128K、输入含图像（官方模态声明还含视频与文件，chat 端点细节未见）；官方建议 Coding Plan 客户端窗口 512000。思考参数与 5.3 同名（`thinking.type` + `output_config.effort`），差别在服务端映射：关闭思考映射 `low`（5.3 家族直接报错）、未传或未知 effort 映射 `max`，档位实际值仍是 `low`/`high`/`max`；5.4 的标准 API 行为无文档，不能外推。来源：docs.bigmodel.cn 模型页、capabilities/thinking 与「如何切换模型」页〔公开资料全文实读 2026-12-02，`.agents/tasks/zcode-drift/public-2026-12-02.md` §1〕
 - 输入模态：GLM-5.3 没有视觉塔，只接受文本；GLM-5.3-Flash 是多模态（用户提供，2026-10-28）。GLM-5.3-Flash 经 Anthropic 兼容通道接受 base64 图片块〔实测 2026-10-28，一次请求，`DESIGN.md` §4.5a〕。
-- Preserved Thinking（`clear_thinking: false`）：套餐端点默认开，标准端点默认关；回传 `reasoning_content` 提高缓存命中。
-- 1M 上下文：Anthropic 通道在模型名后加 `[1m]`。
+- Preserved Thinking（`clear_thinking: false`）：套餐端点默认开，标准端点默认关；回传 `reasoning_content` 提高缓存命中。标准 API 自 GLM-5.4 起默认开启保留式思考〔公开资料全文实读 2026-12-02，同上 §1.3〕。
+- 1M 上下文：Anthropic 通道在模型名后加 `[1m]`（旧版 Claude Code 约定；Anthropic 兼容端点接受裸 `glm-5.4`）。
 
 ### 2.3 渠道
 
