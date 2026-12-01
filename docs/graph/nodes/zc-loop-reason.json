@@ -1,0 +1,35 @@
+{
+  "id": "zc-loop-reason",
+  "type": "task",
+  "title": "循环行跳过的原因词落账",
+  "why": "dream-nightly 与 selfcheck 的跳过原因被封闭码表吞成 plugin-reason，排障靠耗时反推",
+  "status": "doing",
+  "parent": "m5",
+  "kind": "implement",
+  "body": "依据 .agents/tasks/docs-at-hand/real-fire-2026-12-02.md §5：src/loops/records.ts 的 reasonCode 把插件自报词映射进封闭码表，no-transcripts 等不在表内，四次 dream 运行的真实原因在流水、state、页面里都查不到。两条路择一（收编自己插件的原因词，或另记自由文本），依据写进代码注释。顺带改掉 operate 行注释里的「两条时间条目」（entries.ts 实际交三条）。任务书 .agents/tasks/zc-1202/loop-reason.md。",
+  "acceptance": [
+    "dream 的五个原因词与 selfcheck 的原因词能从 run 记录读出来；未知词仍落 plugin-reason；用例钉住",
+    "ORCHESTRATION §18 与行为同批；门禁三道与全量探针全绿"
+  ],
+  "nonGoals": [
+    "页面上新造句式"
+  ],
+  "history": [
+    {
+      "at": "2026-12-01T18:17:00.013Z",
+      "actor": "llm",
+      "op": "propose",
+      "reason": "真火核查发现的可观测性缺口，编排方按人 2026-12-02 的委托立任务并开工",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "to": "approved"
+    },
+    {
+      "at": "2026-12-01T18:17:12.760Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "ZCode 侧车道已开工",
+      "from": "approved",
+      "to": "doing"
+    }
+  ]
+}

@@ -463,6 +463,12 @@
           "note": "probe floor 626/626 (mb2/gs2 logs); no new code in this step - the review is the gate"
         }
       ]
+    },
+    {
+      "at": "2026-12-01T18:18:02.134Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "用户图请求（design.md 0.4.1 §2.7、§11）2026-12-02 对账：三件都未落地，M4 已实现并出厂（节点 done，2026-11-12 前后），这三件要在 M4 的对齐轮或下一稿带上。一、第三次修复不计走一遍失败：src/graph/reopen.ts 的重开计数只看 status done→doing，不看 walk 证据；同一步骤连续三次走不通的停下由用户图自己在 src/execute/walk.ts:975-983 实现（hourness.stopped，kind acceptance，三轮收敛同 graph.third-reopen 的处理），等效保护已在，要不要并入 M4 的第三次修复计数由对齐轮定。二、走法命令仍在 norm-merge-gate 的 walk 行（src/execute/gate-norm.ts:36 认并跳过），是否进环境工具节点 M4 未定；定了之后 walk 行改指节点，src/graph/walk-spec.ts 的 walkCommandsOf 同步改读。三、scratch-only 没有 tests/walk/** 与 .hourness/walk/ 的例外（guard 源码无这两个路径的豁免）：tests/walk/** 是留着的端到端测试代码，.hourness/walk/ 是 harness 的产出目录；实际影响见过——探针里 quick dispatch 因 scratch-only 不能新建 .mjs，走法驱动脚本只能预提交到主干再跑。"
     }
   ]
 }

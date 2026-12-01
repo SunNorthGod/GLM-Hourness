@@ -587,6 +587,12 @@
       "actor": "llm",
       "op": "comment",
       "text": "2026-11-20 主人拍板（「全按你推荐的来」）：两步同意的板路缺省组合不可达一事，不改缺省、不松 /wish 对图行的硬依赖——loader isolate 配方（patch 条目 isolate: {glmHournessGraph: true}，就地生效不重启）留在 desktop-l4-rc3/progress.md 备查，真实使用里真撞上再议。"
+    },
+    {
+      "at": "2026-12-01T18:18:01.694Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "用户图请求（design.md 0.4.1 §5.5、§11）2026-12-02 对账，取代 graph-ops-design.json 里的同节点条：原请求的两句都已被实现超越。①原请求「execute.tasks-closed 的固定文字加一句走一遍说明」没有照办，取而代之的是新增缺省条目 execute.walk-done（src/execute/entries.ts:237-241）：hourness.walk-done 事件触发，把 job/goal/commit/trunkMoved/flows 交给主 Agent 并叫它再派一次目标——走一遍的叫醒与再派由这条条目承担，tasks-closed 文字未改、也不需要改。②原批注「走一遍完成的通知不是循环板条目」已反：hourness.walk-done 现在就是循环板事件，execute.walk-done 是编排层缺省条目（ORCHESTRATION.md §17 的缺省条目清单已列）。事件表其余核对仍成立：hourness.stopped 的 kind: acceptance 覆盖走不通与复核连续失败（src/execute/walk.ts:975-991）。循环板一侧无需再改。"
     }
   ]
 }

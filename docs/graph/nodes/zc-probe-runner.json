@@ -1,0 +1,33 @@
+{
+  "id": "zc-probe-runner",
+  "type": "task",
+  "title": "探针运行器加固：判定落盘与隔离断言按归属判",
+  "why": "判定行只进 stdout，会话一丢全量探针白跑；隔离断言在编排并存时必红",
+  "status": "doing",
+  "parent": "hourness",
+  "kind": "implement",
+  "body": "rc.5 重基线车道留下的两处运行器缺口（.agents/tasks/rc5-rebaseline/progress.md §4 发现 4、5）。任务书 .agents/tasks/zc-1202/probe-runner.md。",
+  "acceptance": [
+    "一次运行结束在运行目录写判定文件（逐检查、通过数与总数、退出码、运行目录与检出提交号），汇总行末尾打印运行目录",
+    "隔离断言只把能归属到本次场景的新增行算违规；归属不出的判违规并写出；纯函数有用例钉三支",
+    "门禁三道全绿；全量探针一次"
+  ],
+  "history": [
+    {
+      "at": "2026-12-01T18:17:01.113Z",
+      "actor": "llm",
+      "op": "propose",
+      "reason": "运行器两处缺口每天都会咬人，编排方按人 2026-12-02 的委托立任务并开工",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "to": "approved"
+    },
+    {
+      "at": "2026-12-01T18:17:14.645Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "ZCode 侧车道已开工",
+      "from": "approved",
+      "to": "doing"
+    }
+  ]
+}

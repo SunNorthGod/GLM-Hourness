@@ -50,6 +50,12 @@
       "actor": "llm",
       "op": "comment",
       "text": "人 2026-11-07 02:24 看过设计讲解后说：「你自己把握好这个度吧反正，尽量融合进我们的流程内而不是加越来越多的东西」。编排方据此定下四条收敛（可推翻），设计改到 0.3（分支 docs-at-hand，.agents/tasks/docs-at-hand/design.md，第 2 轮评审只审改动处 APPROVED）：一、不新增插件行 glm-hourness/docs，按路径送到手边并进经验行（出厂启用，tools/post-execute 上第二个监听器，一次调用一条提醒），组件 AGENTS.md 正文只在 DSH 没送达时补送；改经验行会改变桌面版运行时，合入按 DEVELOPMENT.md §5 第 4 条，桌面 L4 待批次。二、文档格式不加新文件：流程与案例是组件 AGENTS.md 里的两节，没有 FLOW.md、CASES.md。三、每日提醒保留在循环板，没有可并进的已有默认条目，所以加一项默认的 daily 时间条目 loops.unsynced-daily（18:05，告诉主 Agent 只读地查 git，干净不出声，不提交不推送），不新增事件与扫描代码；代价是每个项目每天多一个短回合，数由主 Agent 报而非系统扫。四、第三件同步核对（等 M7，本轮不做）不加规则板规则，并进已有的交回结构（一行 docs）与审查清单（一条），只提示不拒绝；取代一页稿岔路 2，不再问人。"
+    },
+    {
+      "at": "2026-12-01T18:17:57.265Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "四个子件真火核查 2026-12-02（.agents/tasks/docs-at-hand/real-fire-2026-12-02.md）：path 与 sync 两条验收齐证据，按委托关单；gen 欠后两句的人定与一次桌面点验；daily 条 3 在 11-30 起被 NO_ADAPTER 缺陷挡住（任务 zc-no-adapter）。父节点等 gen 与 daily 关了再关。"
     }
   ]
 }

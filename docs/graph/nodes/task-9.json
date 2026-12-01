@@ -3,7 +3,7 @@
   "type": "task",
   "title": "仓库规则补根因修复一条",
   "why": "全局 md 退役时工程规则不丢，重复的不搬运",
-  "status": "doing",
+  "status": "done",
   "parent": "hourness",
   "kind": "docs",
   "tier": "simple",
@@ -20,6 +20,12 @@
   ],
   "writeScope": [
     "AGENTS.md"
+  ],
+  "evidence": [
+    {
+      "kind": "commit",
+      "ref": "82886367e035395077bf6d8c88bb66edb40788ec"
+    }
   ],
   "history": [
     {
@@ -93,6 +99,21 @@
       "actor": "harness",
       "op": "comment",
       "text": "检查第 1 次没过：npm test exit 1 · .llm/execute/checks/dfaceec297fc95bebdecf34160a5299500d8fecc/2026-11-24T17-48-02-107Z/3.log"
+    },
+    {
+      "at": "2026-12-01T18:17:22.465Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "实现 82886367 于 2026-12-02 合入 main（合并 cf329f5b）；主检出 npm test 重跑退出码 0；全量探针见 goal-1 批注",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "from": "doing",
+      "to": "done",
+      "evidence": [
+        {
+          "kind": "commit",
+          "ref": "82886367e035395077bf6d8c88bb66edb40788ec"
+        }
+      ]
     }
   ]
 }

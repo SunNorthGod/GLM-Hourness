@@ -632,6 +632,18 @@
           ]
         }
       }
+    },
+    {
+      "at": "2026-12-01T18:17:59.731Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "17 条逐条对账 2026-12-02（.agents/tasks/m8/plain17-audit-2026-12-02.md：成立 9、证据弱 5、不成立 3）。条款说有、树上没有的代码项立了任务 zc-panel-fixes（八项）；写法检查第二阶段的切换等两条节点标题改完后由编排方另提。桌面核对攒批次。"
+    },
+    {
+      "at": "2026-12-01T18:18:03.103Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "用户图请求（design.md 0.4.1 §6、§3.7）2026-12-02 对账：大半已随 UG6 与 glue 批落地（面板 1.1 的 m8 节点仍在 doing），剩两件。已落地：「用户怎么用」页（ui/src/graph/UserView.tsx、user-view.ts：760px 并排/单列加「用户视角 / 开发视角」切换、选中联动高亮边框加字、状态用字写出、无写入控件——静态检查 tests/graph-panel-model.spec.ts:303）；首页「效果是」对有用户图的目标先写流程进度（Home.tsx homeFlowLine）；needsOf 的两半过滤（src/graph/plain-view.ts:490-492，按阶段 inDesignPhase + 本身或祖先不 live 不算等批准；原请求里的 U3 临时过滤从未需要，needsOf 先合入了）；「上次看之后」三种行（流程走通、走不通、新加一步没人负责，plain-view.ts:570-639）；步骤节点页「谁在做它」；词表（USER_STATE_LABELS 与缺口文案，graph-user-view.spec 钉住换词表检查）。未落地两件：一、remainingOf 不数本身或祖先已废弃或被取代的节点——src/graph/plain-view.ts:95-103 的 leafWorkOf 只滤节点自身的 dropped/superseded、不看祖先，dropped 特性下 doing 的任务仍被数进首页「做完 N 还剩 M」（设计 §2.9 预言的原样）；修法是叶子的取舍改用 liveOf 口径（src/graph/user-live.ts，面板可导入）加用例。二、mockup-flows.svg 未画（一页稿那一步的草图）。实施次序条款作废：用户图页已先于面板 1.1 剩余部分落地。"
     }
   ]
 }

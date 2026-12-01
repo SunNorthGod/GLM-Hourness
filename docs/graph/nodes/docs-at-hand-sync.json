@@ -3,7 +3,7 @@
   "type": "task",
   "title": "同步核对：交回一行与审查一条（等 M7）",
   "why": "改了代码而组件文档没动时，交回里有一行说明、审查有一条核对",
-  "status": "approved",
+  "status": "done",
   "parent": "docs-at-hand",
   "kind": "implement",
   "acceptance": [
@@ -24,6 +24,12 @@
       "to": "docs-at-hand"
     }
   ],
+  "evidence": [
+    {
+      "kind": "commit",
+      "ref": "504048eabab027de7f4d3378087c4eeb5021d7e2"
+    }
+  ],
   "history": [
     {
       "at": "2026-11-06T19:09:02.400Z",
@@ -38,6 +44,27 @@
       "actor": "llm",
       "op": "comment",
       "text": "sync 落地（504048ea，并入 main，2026-11-10）：交回一行——HANDBACK_SCHEMA.docs 可选一行（1–300 字符），done 交回与底线共用同一份 git diff 读数、组件按 head 提交的树判（git.entryAt，不看工作盘）、缺口 docsGaps（增改删都算、组件自己的文档除外、改名按删加）、批注行 Docs: 前缀渲染进批注与主 Agent 通知、git 失败降级 degraded；审查简报 Context 带交回 docs 行、审查清单一条常在（句内自带 if）。偏离三条留底 impl-plan（前缀渲染、常在清单、探针 check 5 按 E6 先例放宽）。"
+    },
+    {
+      "at": "2026-12-01T18:17:24.579Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "两条验收齐证据（real-fire-2026-12-02.md §4）；编排方按人 2026-12-02 的委托关单，人可推翻",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "from": "approved",
+      "to": "done",
+      "evidence": [
+        {
+          "kind": "commit",
+          "ref": "504048eabab027de7f4d3378087c4eeb5021d7e2"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-01T18:17:58.941Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "真火核查 2026-12-02（real-fire-2026-12-02.md §4）：两条验收都有证据——落地 504048ea；L2 execute-handback / execute-attempts / contracts / execute-brief 四个 spec，L3 glm-exec-docs 检查 2-4；桌面真火六例真实交回带 docs 字段并被 harness 记成图批注（task-1/6/7/8 于 11-21，task-9 与 m7-10 于 11-24）。缺口句的真实案例没有，验收句不要求。"
     }
   ]
 }

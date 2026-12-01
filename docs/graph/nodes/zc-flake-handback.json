@@ -1,0 +1,33 @@
+{
+  "id": "zc-flake-handback",
+  "type": "task",
+  "title": "偶发红根因：验收作废重派的理由断言",
+  "why": "主检出全量 npm test 红过一次、单跑 28/28 两次；负载下的竞态先量复现率再修根",
+  "status": "doing",
+  "parent": "m7",
+  "kind": "implement",
+  "body": "tests/execute-handback.spec.ts:914 的用例在高负载下红过一次（.llm/logs/zc1202-test.log 第 20778 行）。任务书 .agents/tasks/zc-1202/flake-handback.md。",
+  "acceptance": [
+    "负载下的复现率与挂时断言有记录",
+    "根因二分到测试竞态还是产品缺陷；产品一侧若存在「派发已激活、记录未落」的窗口，修在根上并用例钉次序",
+    "修后同负载下复跑不红"
+  ],
+  "history": [
+    {
+      "at": "2026-12-01T18:17:03.836Z",
+      "actor": "llm",
+      "op": "propose",
+      "reason": "门禁偶发红不能靠重跑盖过去，编排方按人 2026-12-02 的委托立任务并开工",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "to": "approved"
+    },
+    {
+      "at": "2026-12-01T18:17:17.000Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "ZCode 侧车道已开工",
+      "from": "approved",
+      "to": "doing"
+    }
+  ]
+}

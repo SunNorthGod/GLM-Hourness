@@ -1,0 +1,32 @@
+{
+  "id": "zc-lessons-seed",
+  "type": "task",
+  "title": "经验种子文件进仓库，新工作树不再手工复制",
+  "why": "种子文件被 .gitignore 挡在外面，spec 却当必备文件：每个新工作树都要手工复制",
+  "status": "doing",
+  "parent": "lessons",
+  "kind": "implement",
+  "body": ".agents/tasks/m5/lessons-seed.json 不入库，tests/lessons-seed.spec.ts 缺了就红。任务书 .agents/tasks/zc-1202/lessons-seed.md。",
+  "acceptance": [
+    "全新工作树不复制任何文件直接跑 tests/lessons-seed.spec.ts 绿；或实读发现不入库有站得住的理由，改成缺失时明确跳过并写明生成办法",
+    "DEVELOPMENT 与 HANDOFF 里「每个新工作树复制种子文件」的说明整条改掉；门禁三道全绿；glm-lessons 场景不受影响"
+  ],
+  "history": [
+    {
+      "at": "2026-12-01T18:17:03.265Z",
+      "actor": "llm",
+      "op": "propose",
+      "reason": "反复出现的坑要修在根上，编排方按人 2026-12-02 的委托立任务并开工",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "to": "approved"
+    },
+    {
+      "at": "2026-12-01T18:17:15.614Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "ZCode 侧车道已开工",
+      "from": "approved",
+      "to": "doing"
+    }
+  ]
+}

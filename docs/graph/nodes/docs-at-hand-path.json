@@ -3,7 +3,7 @@
   "type": "task",
   "title": "路径提醒并进经验行，组件文档一个文件",
   "why": "动手的 agent 一读改文件就看到该组件的决定、没做完的活与踩过的坑",
-  "status": "approved",
+  "status": "done",
   "parent": "docs-at-hand",
   "kind": "implement",
   "acceptance": [
@@ -23,6 +23,12 @@
       "to": "docs-at-hand"
     }
   ],
+  "evidence": [
+    {
+      "kind": "commit",
+      "ref": "4b7b202c1d684a1452e3569ddd9f5fc5435a2f1a"
+    }
+  ],
   "history": [
     {
       "at": "2026-11-06T19:09:02.164Z",
@@ -31,6 +37,27 @@
       "reason": "设计 0.3 第二件加第一件的格式：路径提醒并进经验行，组件文档只有一个 AGENTS.md",
       "relay": "你自己把握好这个度吧反正，尽量融合进我们的流程内而不是加越来越多的东西",
       "to": "approved"
+    },
+    {
+      "at": "2026-12-01T18:17:23.641Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "三条验收齐证据（real-fire-2026-12-02.md §2）；编排方按人 2026-12-02 的委托关单，人可推翻",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "from": "approved",
+      "to": "done",
+      "evidence": [
+        {
+          "kind": "commit",
+          "ref": "4b7b202c1d684a1452e3569ddd9f5fc5435a2f1a"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-01T18:17:58.127Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "真火核查 2026-12-02（real-fire-2026-12-02.md §2）：三条验收都有证据——L2 tests/lessons-path.spec.ts，L3 探针场景 glm-lessons-path / non-glm-lessons-path（各 6 检查，挂现行 635 地板），桌面真火：11-21 起工人会话里经验行路径提醒实投多例（hz-task-1、hz-task-12、hz-m7-10 等，带匹配的经验 id、图上决策与开着的活）。"
     }
   ]
 }

@@ -13,6 +13,12 @@
       "op": "propose",
       "reason": "主人挂账：上游双更新，先记不动",
       "to": "approved"
+    },
+    {
+      "at": "2026-12-01T18:17:55.537Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "2026-11-25 挂账的两件上游漂移，人 2026-12-02 要求跟进（「还有zcode最近也更了不少，新模型也上了。你记得追」）。ZCode 侧编排方派三路摸底：装机包逆向审计、官方公开资料核查、仓库钉点清点。钉点清点的结论（.agents/tasks/zcode-drift/pin-inventory-2026-12-02.md）：换基线只钉两处行为点——identity.ts 的 ZCODE_APP_VERSION 与 check-verbatim 的对照副本；加 GLM-5.4 必改 models.ts 的目录行，最大的未知是上游对 5.4 的目录规则（现规则只匹配 glm-5.3，5.4 会静默退回 DSH 的缺省值）。摸底到齐后按领域拆实现车道。"
     }
   ]
 }

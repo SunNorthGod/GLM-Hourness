@@ -1,0 +1,53 @@
+{
+  "id": "zc-zcode-412",
+  "type": "task",
+  "title": "基线换钉到 4.1.2：镜像、副本、版本常量与文档",
+  "why": "镜像跟到装机现行版，GLM-5.4 在它自己的训练分布上跑",
+  "status": "doing",
+  "parent": "glm-house",
+  "kind": "implement",
+  "body": "决策 d-zcode-412 的实现。范围：逐字镜像五项（逐句判跟或不跟，依据是这句话在 DSH 上成不成立）；对照副本换钉（reference/zcode-4.1.2/zcode.cjs，MD5 bb2138d2d0b5806a5a96fe6a4b4dd47b，不入库）；版本常量 ZCODE_APP_VERSION 改 4.1.2（单独一笔，真网验证不过只回退它）；AGENTS.md 的基线条款、DESIGN、FACTS、HANDOFF、README、第三方声明与两个包的 locale 文案整条重写。",
+  "acceptance": [
+    "五句漂移逐句有判定：跟的与装机上游原文逐字一致；不跟的在 docs/reference/zcode-verbatim.md 的「不跟 4.1.2 的地方」写了理由",
+    "check-verbatim 读 reference/zcode-4.1.2/zcode.cjs，报出条目数、已知偏差与受检行数；门禁三道与全量探针全绿",
+    "src、packages、scripts、README 里 3.17.1 只剩出处注记；AGENTS.md 的基线条款、FACTS、HANDOFF、zcode-verbatim.md 与行为同批改"
+  ],
+  "nonGoals": [
+    "GLM-5.4 进模型目录与子代理默认降档（另一条任务）",
+    "真网验证（编排方在合入后跑）"
+  ],
+  "edges": [
+    {
+      "type": "source",
+      "to": "d-zcode-412"
+    }
+  ],
+  "history": [
+    {
+      "at": "2026-12-01T18:16:54.890Z",
+      "actor": "llm",
+      "op": "propose",
+      "reason": "决策 d-zcode-412 的实现任务，ZCode 侧车道已开工",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "to": "approved"
+    },
+    {
+      "at": "2026-12-01T18:16:55.901Z",
+      "actor": "llm",
+      "op": "link",
+      "reason": "任务因这条决策而存在",
+      "edge": {
+        "type": "source",
+        "to": "d-zcode-412"
+      }
+    },
+    {
+      "at": "2026-12-01T18:17:08.660Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "ZCode 侧车道已开工",
+      "from": "approved",
+      "to": "doing"
+    }
+  ]
+}

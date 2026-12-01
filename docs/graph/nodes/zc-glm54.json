@@ -1,0 +1,53 @@
+{
+  "id": "zc-glm54",
+  "type": "task",
+  "title": "GLM-5.4 上目录：规则、id 表、系数、文案与 spec",
+  "why": "决策 d-glm54 的实现",
+  "status": "doing",
+  "parent": "glm-house",
+  "kind": "implement",
+  "body": "任务书 .agents/tasks/zc-1202/glm54.md。七件各一笔提交：models.ts 的目录与规则；zcode-wire.ts 的官方 id 表；credits.ts 的系数表；channel.js 的 MODELS_TEXT 与两个包的 locale；glm-channel / credits / glm-zcode / contracts 四个 spec；子代理默认降档（有干净落点才改）；FACTS 与 DESIGN 的模型段。",
+  "acceptance": [
+    "glm-5.4 带规则进目录，官方 id 表与系数表跟上，spec 钉住请求体形状；门禁三道与全量探针全绿",
+    "子代理默认降档：改了哪一处缺省并钉测试，或不动代码、方案写进进度文件",
+    "FACTS、DESIGN、README 的模型与计价段与行为一致"
+  ],
+  "nonGoals": [
+    "ZCode 基线换钉（zc-zcode-412）",
+    "真网验证（编排方在合入后跑）"
+  ],
+  "edges": [
+    {
+      "type": "source",
+      "to": "d-glm54"
+    }
+  ],
+  "history": [
+    {
+      "at": "2026-12-01T18:16:56.918Z",
+      "actor": "llm",
+      "op": "propose",
+      "reason": "决策 d-glm54 的实现任务，ZCode 侧车道已开工",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "to": "approved"
+    },
+    {
+      "at": "2026-12-01T18:16:57.954Z",
+      "actor": "llm",
+      "op": "link",
+      "reason": "任务因这条决策而存在",
+      "edge": {
+        "type": "source",
+        "to": "d-glm54"
+      }
+    },
+    {
+      "at": "2026-12-01T18:17:09.641Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "ZCode 侧车道已开工",
+      "from": "approved",
+      "to": "doing"
+    }
+  ]
+}

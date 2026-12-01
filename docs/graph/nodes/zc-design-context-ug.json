@@ -1,0 +1,31 @@
+{
+  "id": "zc-design-context-ug",
+  "type": "task",
+  "title": "设计上下文稿加「用户图」一节",
+  "why": "以后的设计都读 design-context.md，没有这一节就不知道画用户图",
+  "status": "doing",
+  "parent": "orch",
+  "kind": "docs",
+  "body": "依据 graph-ops-2026-12-02.json 的 orch 条：用户图对其他特性的请求里只剩这一件没办。内容摘要：一张图两面；节点 role、flow、step，连线 next 与 serves，证据 walk；步骤与流程的状态推出不存；走通要 harness 写的走一遍证据，命令来自人批过的 norm-merge-gate 的 walk 行；放行后改用户图要人的原话；设计读到用户图时先读节点 user-graph 与 .agents/tasks/user-graph/design.md 0.4.1。",
+  "acceptance": [
+    "design-context.md 多一节「用户图」，与设计 0.4.1 一致；文档门禁与门禁三道全绿"
+  ],
+  "history": [
+    {
+      "at": "2026-12-01T18:17:06.260Z",
+      "actor": "llm",
+      "op": "propose",
+      "reason": "用户图对账点出的文档缺口，编排方按人 2026-12-02 的委托立任务",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "to": "approved"
+    },
+    {
+      "at": "2026-12-01T18:17:18.955Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "ZCode 侧车道已开工",
+      "from": "approved",
+      "to": "doing"
+    }
+  ]
+}

@@ -509,6 +509,12 @@
           "note": "probe 626/626 (floor 624+2 prechecks); ratchets eslint 69-57, knip 18, jscpd 1; logs .llm/logs/mb2-*.log; step 9 desktop L4 passed in the desktop-l4-rc3 batch"
         }
       ]
+    },
+    {
+      "at": "2026-12-01T18:18:02.608Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "用户图请求（design.md 0.4.1 §8.1、§11）2026-12-02 对账：四个种类落地一个。execute.walk 已交（src/shared/metrics.ts:239，字段 phase/goal/job/commit/flows/passed/failed/outcomes，id 与整数、不带文字，符合 §4.4）。未落地三个：execute.walk-timeout（每次超时一条：flow、limitMs、elapsedMs、source、outcome——现在超时只进 .llm/execute/ 的 walks.jsonl 与 walk-limits.jsonl，不进指标流水）；design.user-graph（确认、放行、做完三时刻各一条：roles/flows/steps/unserved/orphanModules/phase）；report.user-gaps（晨报生成时一条：unserved/orphan/failed/outdated；依赖晨报按流程写先落地，见 m7 批注的⑥）。指标流水已实现并出厂，加种类是加法，随对齐轮办。用途不变：核对用户图有没有减少返工（放行后加步骤的次数、走不通后重做的次数、走一遍超时的次数）。"
     }
   ]
 }

@@ -37,6 +37,12 @@
       "actor": "llm",
       "op": "comment",
       "text": "gen 落地（724897e3，并入 main，2026-11-10）：简报一句——execute 简报约束栏逐字「Component doc covering your scope: <C>/AGENTS.md. Keep it true: … otherwise say in the handback field docs why it still holds.」，scopeComponents（目录条目先查自己、文件条目从父目录起、检出根不算、首触去重）、超 BRIEF_LIMIT 先于经验被裁（设计 §4.4）、worker 派发按工作树 AGENTS.md 算组件。验收后两句是对已放行设计的请求（接管结束提醒多一句、扫描多组件候选→bootstrap 节点；execute.release 提示加一句→m7 节点），已记批注待人定；设计 §5.5 docsFor 块同桶未实现。L3 场景 glm-exec-docs 五检查随批 3。桌面 L4 随下一批次。"
+    },
+    {
+      "at": "2026-12-01T18:17:58.548Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "真火核查 2026-12-02（real-fire-2026-12-02.md §3）：简报句落在 724897e3 的 src/execute/brief.ts:490；L2 tests/execute-brief.spec.ts 与 L3 glm-exec-docs 的逐字核对都在。桌面 L4 欠：11-10 后的会话日志里没找到真实投递的简报句（唯一命中是工人 grep 源码）。后两句（接管结束提醒、execute.release 提示）自 2026-11-09 批注起等人定，仍挂起。节点保持开着，欠两件：人定后两句做不做；下一次真实派单时点验工人首请求简报。"
     }
   ]
 }

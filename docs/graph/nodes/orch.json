@@ -637,6 +637,12 @@
       "actor": "llm",
       "op": "comment",
       "text": "对账（2026-11-13）：本节点的 stage 字段已于 331c2950（2026-11-01）清除；ORCHESTRATION §4.9 的待执行说法由文档对账班改写。"
+    },
+    {
+      "at": "2026-12-01T18:18:04.024Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "用户图请求（design.md 0.4.1 §10.3、§11）2026-12-02 对账：文档同批更新清单已随实现办完（ORCHESTRATION.md §2.2 类型表、§2.3 连线、§2.5 投影、§2.6 when 与 walk 校验、§2.9 操作与权限、§2.10 图工具、§2.12 开发图不画用户节点、§4.2/§4.3/§4.8 访谈与门禁、§17.7 gate-norm walk 行、§17.15 走一遍作业；验收第 46 条核对过）。剩一件：.agents/tasks/design-context.md 加一节「用户图」，让以后的设计都读到。摘要：用户图与项目图存成一张图、看成两面；节点 role、flow、step，连线 next（步骤到步骤，流程到第一步即入口）与 serves，证据 walk；步骤与流程的状态推出不存；走通需要 harness 写的走一遍证据，命令来自人批过的 norm-merge-gate 的 walk 行，不来自流程正文；放行之后改用户图（含标题、走法种类、出边、怎样算做成）要人的原话，同一句原话对每个节点只写一次，步骤出边用 graph_relink；设计读到用户图时先读节点 user-graph 与 .agents/tasks/user-graph/design.md 0.4.1。"
     }
   ]
 }

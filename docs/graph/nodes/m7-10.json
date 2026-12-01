@@ -238,6 +238,12 @@
       "actor": "harness",
       "op": "comment",
       "text": "第 1 次交回 · done · hz-m7-10-a1-nt240s\n提交 2 个（最新 db1a5a4c3216） · 文件 14 个 · 报告 C:\\Users\\29596\\Desktop\\Project\\GLM-Hourness\\.llm\\execute\\reports\\hz-m7-10-a1-nt240s.md · 基线 3ee22537a6a1\n问题 4 · 假设 5 · 问了 2 次（答 2、超时 0）· 计划 2 版 · 主 Agent 发来 0 条 · 候选经验 2 条\n有效深浅 全审（审查改为全审：碰到必须全审清单第 2 类（删东西、推送这类收不回的操作：删文件或分支（清理已合入的除外）、推送、改写提交历史 `deletes` `commands git push, git branch -d, git branch -D, git update-ref -d, git filter-branch, git filter-repo`））\n改动 `docs/ORCHESTRATION.md` `docs/graph/graph.svg` `package.json` `scripts/calibrate/run-calibrate.mjs` `scripts/calibrate/score.mjs` `scripts/probe/run-probe.mjs` `scripts/sandbox.mjs` `tests/calibrate-score.spec.ts` `tests/calibration/bugfix-csv-quotes/task.json` `tests/calibration/bugfix-shell-redirect/task.json` `tests/calibration/feature-parse-duration/task.json` `tests/calibration/graph-memory-reuse/task.json` `tests/calibration/interview-expense-log-modules/task.json` `tests/calibration/interview-expense-log/task.json`\nDocs: updated: 练习题运行器（scripts/calibrate 与 ORCHESTRATION.md §10.5–10.6）"
+    },
+    {
+      "at": "2026-12-01T18:17:56.415Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "2026-12-02 修复轮开工（ZCode 侧车道，分支 hz/m7-10，工作树 .worktrees/hz-m7-10）：按 task-17 第 1 轮审查的六条全修——挡路的 env.desktop 版本字段，加 pass^K 分母、收尾行计数、文档过期（bounds / arm 位置、HANDOFF 标定题数、§10.5.3 的「候选标定题」标签没有写入方也没有读取方）、两道回归题的基线、tests/glm-metrics.spec.ts 的并发竞态。修完派独立复审，过了再合入。"
     }
   ]
 }

@@ -1,0 +1,32 @@
+{
+  "id": "zc-scratch-walk",
+  "type": "task",
+  "title": "走一遍的产出目录与测试代码不受 scratch-only 挡",
+  "why": "设计 §2.7 给 tests/walk/** 与 .hourness/walk/ 留了例外，守卫源码没有；探针里见过实际影响",
+  "status": "doing",
+  "parent": "m4",
+  "kind": "implement",
+  "body": "依据 graph-ops-2026-12-02.json 的 m4 条第三件：scratch-only 没有 tests/walk/** 与 .hourness/walk/ 的豁免，探针里 quick dispatch 因 scratch-only 不能新建 .mjs，走法驱动脚本只能预提交到主干再跑。先实读设计 §2.7 与 src/guard/ 的 scratch-only 规则，确认例外范围后改守卫并钉用例；设计若写得不够清楚就在修订记录里补一条。",
+  "acceptance": [
+    "tests/walk/** 与 .hourness/walk/ 按设计 §2.7 的范围不受 scratch-only 挡；范围外的路径照旧被挡；用例钉住两边",
+    "门禁三道全绿；全量探针一次"
+  ],
+  "history": [
+    {
+      "at": "2026-12-01T18:17:05.756Z",
+      "actor": "llm",
+      "op": "propose",
+      "reason": "用户图对账点出的守卫缺口，编排方按人 2026-12-02 的委托立任务",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "to": "approved"
+    },
+    {
+      "at": "2026-12-01T18:17:17.958Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "ZCode 侧车道已开工",
+      "from": "approved",
+      "to": "doing"
+    }
+  ]
+}

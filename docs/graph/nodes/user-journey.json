@@ -219,6 +219,12 @@
       "relay": "按你说的来",
       "from": "doing",
       "to": "dropped"
+    },
+    {
+      "at": "2026-12-01T18:18:04.618Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "状态更正（2026-12-02 对账），取代 graph-ops-design.json 里的同节点条：本节点已于 2026-11-01T16:24Z 废弃（人同意收线：「收掉、残余并进 user-graph、图上留记录」，journey.md 0.6 定位为内部对照文档，不放行、不进 docs/）。design.md 0.4.1 §14 的搬法（把 journey.md 搬成 glm-house 与 hourness 两个目标自己的用户图，U8，主 Agent 和人在对话里做一次）在 impl-plan 顺延表与 HANDOFF §8 里仍是待办，与收线记录并行。办不办、按什么口径办（§14 原样搬 / 只画 hourness 一侧 / 不搬只留 journey.md 当对照稿）由人定；定办的话搬法仍照 §14：S1、S2 归 glm-house 的角色，S3 至 S10 归 hourness 的角色，每阶段一条流程（S7 拆两三条，S4 与 S6 的岔路成流程还是 when 由人定），用户做什么与看到什么成步骤，〔模块〕标签成 serves（m3、m4、m5、m6、m7、rules、schedules、m8-plain-language、onboarding、bootstrap、metrics 节点都在图上），走法起初全「你来走」。2026-12-02 的规模实数：原料约 68 条用户可见条目，压到每条流程 8 步以内后约 55-70 步、11-14 条流程、60-90 条 serves。材料在 .agents/tasks/user-graph/acceptance-audit-2026-12-02.md §四。"
     }
   ]
 }

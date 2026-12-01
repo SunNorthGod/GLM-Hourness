@@ -1,0 +1,38 @@
+{
+  "id": "zc-desktop-lock",
+  "type": "task",
+  "title": "桌面锁改成代码取锁",
+  "why": "起隔离实例的锁现在谁都写不了；改成脚本取锁后，工人车道与主 Agent 都能用同一把",
+  "status": "doing",
+  "parent": "hourness",
+  "kind": "implement",
+  "body": "治本 risk-8。方案稿 .agents/tasks/bootstrap/desktop-lock-design-2026-12-02.md：缺口不在锁放哪，在谁来写——工人对工作树之外的写入一律被拒，派生脚本内部的写不经判定（探针运行器取锁走的就是这条通道）。做法：把探针锁那一套（src/data/lock.ts 与 scripts/probe/probe-lock.mjs）搬给桌面锁，新增 scripts/desktop/lock.mjs。编排方定的四件取舍：采纳「锁进代码」，「锁挂图上」否决；持锁上限 6 小时；派发简报里「不起桌面版」那句不改（工人起隔离实例仍逐次由编排方批）；批次 L4 对人主实例的操作以后同走这把锁。真机取锁与免焦点点验配方（预置 rc.5 的 onboarding 完成态、页面内 DOM 触发）随下一批桌面批次实测。",
+  "acceptance": [
+    "起桌面隔离实例前用脚本取锁（node scripts/desktop/lock.mjs acquire --holder <名>），取不到就等并点名持有者，用完释放；锁的位置、死判（进程已不在、开机前写的、持锁超过 6 小时）与接管留证，和两把探针锁是同一套做法",
+    "取锁、释放、死进程接管、超时接管、并发只出一个赢家各有用例；门禁三道全绿",
+    "docs/DEVELOPMENT.md 的桌面验证一行整条重写：取锁与释放走脚本；点验不发 CDP 鼠标键盘合成事件、不置顶、不抢前台；真机走不完的步骤如实记「桌面欠」",
+    "真机上按新配方取锁并走完一次隔离实例点验，随桌面批次补证"
+  ],
+  "nonGoals": [
+    "派发简报里「不起桌面版」那句不改",
+    "服务行代持与锁挂图上两个方案不做"
+  ],
+  "history": [
+    {
+      "at": "2026-12-01T18:16:52.875Z",
+      "actor": "llm",
+      "op": "propose",
+      "reason": "risk-8 的治本任务：只读车道的方案稿列了四件要定的事，编排方按人 2026-12-02 的委托定下并开工",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "to": "approved"
+    },
+    {
+      "at": "2026-12-01T18:17:07.708Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "ZCode 侧车道已开工",
+      "from": "approved",
+      "to": "doing"
+    }
+  ]
+}

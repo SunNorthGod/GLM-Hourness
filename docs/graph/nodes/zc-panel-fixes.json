@@ -1,0 +1,36 @@
+{
+  "id": "zc-panel-fixes",
+  "type": "task",
+  "title": "面板 17 条对账的代码补齐",
+  "why": "对账查出条款说有、树上没有的八处；条款字面清楚的一律按条款补",
+  "status": "doing",
+  "parent": "m8-plain-language",
+  "kind": "implement",
+  "body": "依据 .agents/tasks/m8/plain17-audit-2026-12-02.md（成立 9、证据弱 5、不成立 3）与 user-graph/acceptance-audit-2026-12-02.md。八项：条 17 的 derivedStage 接线、条 8(h) 额度停住行、条 14 建图按钮、条 6 首页每件都带回话行、条 5 说重点控件、D7 的 /wish 提示字、D8 对照稿四种事、remainingOf 的祖先口径。编排方按委托定的取舍：条 5 补控件、条 6 全补回话行、D7 按设计句、D8 跟验收。人可推翻。任务书 .agents/tasks/zc-1202/panel-fixes.md。",
+  "acceptance": [
+    "八项各有 L2 用例钉住行为；门禁三道与全量探针全绿",
+    "条款有相应文档的，文档与行为同批改到一致"
+  ],
+  "nonGoals": [
+    "写法检查第二阶段（PLAIN_PHASE = 2）的切换",
+    "桌面核对（攒批次）"
+  ],
+  "history": [
+    {
+      "at": "2026-12-01T18:16:58.442Z",
+      "actor": "llm",
+      "op": "propose",
+      "reason": "面板与用户图两份对账点出的代码缺口，编排方按人 2026-12-02 的委托立任务并开工",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "to": "approved"
+    },
+    {
+      "at": "2026-12-01T18:17:10.742Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "ZCode 侧车道已开工",
+      "from": "approved",
+      "to": "doing"
+    }
+  ]
+}

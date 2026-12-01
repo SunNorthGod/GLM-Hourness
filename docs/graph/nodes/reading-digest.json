@@ -123,6 +123,12 @@
       "actor": "llm",
       "op": "comment",
       "text": "2026-11-20 人定案（15:14 批注）②③已实现并合入 main（7cb089bd，merge preboot）：② 标定配置戳——scripts/calibrate/stamp.mjs 读 overlay 补丁取 profile 行组合，每次运行与整批 results 记提交号、行组合、arm/permission；compare 在规则板前退出，跨配置拒绝并逐条列差异，无戳旧批次一律拒绝（a9707b9c；L2 calibrate-compare.spec，探针 compare 拒绝与匹配两查）。③ 复审 grader 三件——判据原子二元、边界写明、无参考解无预期裁决按真实对待，进三份审查简报约束栏（任务复审、模块设计复审、目标整体验收）（eb85d10f；L2 execute-brief.spec 三处钉，M7 设计 0.6 第八次修订，探针 glm-exec-review 钉派出简报）。顺带修根 probe-lock spec 偶发挂（9c396b4d，mkdtemp 随机后缀可 2 开头打掉槽位守卫）。"
+    },
+    {
+      "at": "2026-12-01T18:17:56.822Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "2026-12-02 周读完成（补 11-21 至 12-02 两周，摘要 .agents/tasks/reading-digest/2026-12-02.md）：全文实读 9 篇——Anthropic 把 Messages API 迁到 Rust、Working with AI、4-23 质量回退复盘、OpenAI 的人须掌控未来、Perplexity、Shirudo、harness engineering、对抗蒸馏（窗口缝补读）、GLM-5.4 发布文；另 arXiv 2607.12227 摘要级。「模型换代时 agent 的回归怎么做」三家都没有专文，结论由四条线拼成。与已有定案冲突：零。编排方按人 2026-12-02 的委托处置五条提议：① ZCode 基线换钉——采纳，决策 d-zcode-412、任务 zc-zcode-412 已开工（回归含逐字门禁与地板全量，消融重跑另排）；② GLM-5.4 回归批次的排期输入（Coding Plan 已可用、按量 API 未开）记在 risk-9；③ 标定配置戳补「模型代」字段——三个来源都指向它，排进 m7-10 合入之后的小任务；④ DSH 0.2.3 稳定后的地板重钉检查单五项——记档，运行时升级时用；⑤ M5「预期效果」候选的两处新依据——记在 m5。下次起点：三家 2026-12-02 起。"
     }
   ]
 }

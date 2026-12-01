@@ -1,0 +1,37 @@
+{
+  "id": "zc-ug-code",
+  "type": "task",
+  "title": "用户图验收对账的代码收尾",
+  "why": "46 条对账里唯一不成立的一条是晨报不按流程写；另有两处实现与设计各说各话",
+  "status": "doing",
+  "parent": "user-graph",
+  "kind": "implement",
+  "body": "依据 .agents/tasks/user-graph/acceptance-audit-2026-12-02.md（成立 42、证据弱 3、不成立 1）。三项：验收 39 晨报按用户流程写（src/report/four-answers.ts）；验收 33 走一遍作业的预算与设计 §2.7、D24 对齐，逐项判改设计还是改实现；指标事件 execute.walk-timeout 进闭表。任务书 .agents/tasks/zc-1202/ug-code.md。",
+  "acceptance": [
+    "有用户图的目标，晨报按流程写：每条流程的状态、走通没有、卡在哪一步；没有用户图的目标行为不变；用例钉住",
+    "走一遍的预算：设计与实现逐项对齐，不一致处写明改了哪一边与依据",
+    "execute.walk-timeout 在指标闭表里并在超时处交事件，ORCHESTRATION §10.6 加行；门禁三道与全量探针全绿"
+  ],
+  "nonGoals": [
+    "U8（user-journey 搬成用户图节点）要人先定",
+    "必须全审清单加五个文件（人的清单）"
+  ],
+  "history": [
+    {
+      "at": "2026-12-01T18:16:59.344Z",
+      "actor": "llm",
+      "op": "propose",
+      "reason": "用户图对账点出的三件代码缺口，编排方按人 2026-12-02 的委托立任务并开工",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "to": "approved"
+    },
+    {
+      "at": "2026-12-01T18:17:11.854Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "ZCode 侧车道已开工",
+      "from": "approved",
+      "to": "doing"
+    }
+  ]
+}

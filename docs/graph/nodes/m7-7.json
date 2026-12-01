@@ -89,6 +89,12 @@
       "actor": "llm",
       "op": "comment",
       "text": "证据 refs 回填：巡检随 cfbed849 落地、探针场景 glm-operate-patrol 随 a5a2b304；冷会话 02:30 投递桌面核实待批（2026-11-18 回填）。"
+    },
+    {
+      "at": "2026-12-01T18:17:59.339Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "真火核查 2026-12-02（real-fire-2026-12-02.md §6）：02:30 巡检从未运行，原因是设计内现状——桌面 profile 没有 glm-hourness/operate 条目，bundle 层该行出厂 disabled（packages/hourness/cordis.patch.yml:213-225），宿主定时器里没有 patrol 的 schedule。启用后板上会多三条时间条目（morning 08:30、weekly 周一 09:00、patrol 02:30，都 wake），夜里会自主派活；NO_ADAPTER 修好前启用只会复现空转。批注里写的场景名 glm-operate-patrol 对不上现行名 operate-patrol；operate 行注释「两条时间条目」实为三条，由任务 zc-loop-reason 顺手改。启用与否由人定。"
     }
   ]
 }

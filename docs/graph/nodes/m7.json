@@ -771,6 +771,12 @@
       "actor": "llm",
       "op": "comment",
       "text": "2026-11-19 合入批：m7-habits 与 m7-handback-path-check 落地关单（591548f3、0fd555f3 系），探针地板 620→624。前提修正记入 M7 设计修订记录第⑦次：拒收落位在 structured_output 调用边界而非 settle 之后（同会话补写重交，不整场作废）；cause 以摘要批注「原因」行落位；验收反引号路径加形状判（仓库相对、无空白），命令反引号不误升全审。已知取舍：isTestPath 按形状判，测试样子的数据文件名会从严升全审。"
+    },
+    {
+      "at": "2026-12-01T18:18:00.782Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "用户图请求（design.md 0.4.1 §11）2026-12-02 对账：十一项里八项已随 U5a/U5b 与 glue 批落地（2026-11-13/14），三项未办。已落地：①简报的服务步骤段与 kind:test 的走一遍约定（src/execute/brief.ts:443-474，walkAgreementOf）；③走一遍作业全家（src/execute/walk.ts：walkBlockers/pendingWalks/limitOf/runWalkJob/reconcileWalks、walk-review 角色按审查者登记、hourness.walk-done、三振停在 hourness.stopped、walks.jsonl 与 walk-limits.jsonl；复核落账 2026-11-17 修复为 await activation.result，见 HANDOFF §10 第 10 条）；④完成门禁第 8 条 userCompletionItems（src/graph/execute-stage.ts:431-435，covers 抛错即拒）；⑤三档句（src/execute/drive.ts DRIVE_BODY）与派发缺口行（src/execute/notice.ts userGraphGaps）；⑧用户节点不可派发（briefGate bad_task，tests/execute-brief.spec.ts 钉住）；⑨gate-norm 认并跳 walk 行（src/execute/gate-norm.ts:26-70）；⑪worker-graph-readonly 与工具面名单十一（src/guard/execute-rules.ts:96、src/execute/faces.ts），对照测试 tests/contracts.spec.ts:348-351。未办三项：⑥晨报按流程写——载体 src/report/four-answers.ts 已在 main（m7-6）但没有用户图的行（每流程一行、走一遍一行、缺口计数），对应验收第 39 条，唯一「不成立」条；⑦指标只交了 execute.walk（src/shared/metrics.ts:239），execute.walk-timeout 没有（超时现在只进 walks.jsonl/walk-limits.jsonl）；⑩norm-review-floor 第二条清单没有 src/graph/validate.ts、projection.ts、user-graph.ts、walk-spec.ts、user-live.ts 五个文件——这条清单是人的，改要人点头，走 M7 周报「底线清单该加」一路或直接问。另有一处与设计不符待定：走一遍作业的预算公式只有命令超时上限（walk.ts:954），没有加截图/终端类的 WALK_REVIEW_MS，WALK_WRITE_MS 常量不存在（写证据的 stale_revision 改为至多三次重试）；要么补齐预算项与两个假时钟用例，要么把设计 §2.7 第 4 步按现实现改写并写明占锁界。"
     }
   ]
 }
