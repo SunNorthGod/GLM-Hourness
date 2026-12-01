@@ -71,9 +71,13 @@ export const RUNTIME_NODE_UA_PREFIX = 'runtime/node.js/'
 /**
  * The official GLM model ids (`Cpr` @526343): 3.16.3 sends an account
  * provider's model in this casing (`normalizeOfficialGlmModelId` `GZt`
- * @526265 through `hne`).
+ * @526265 through `hne`). ZCode 4.1.2 adds `GLM-5.4` at the head of the
+ * same table (installed upstream bundle `zcode.cjs.orig-4120.bak`, 22 to
+ * 23 ids; `.agents/tasks/zcode-drift/findings-2026-12-02.md` §3.3); the
+ * 3.17.1 reference keeps the 22 and is what the verbatim gate reads.
  */
 export const OFFICIAL_GLM_MODEL_IDS = [
+  'GLM-5.4',
   'GLM-5.3', 'GLM-5.3-Flash', 'GLM-5V-Turbo', 'GLM-5.2', 'GLM-5.1', 'GLM-5.1-Highspeed', 'GLM-5', 'GLM-5-Turbo',
   'GLM-4.7', 'GLM-4.7-FlashX', 'GLM-4.7-Flash', 'GLM-4.6', 'GLM-4.5-Air', 'GLM-4.5', 'GLM-4.6V', 'GLM-4.6V-Flash',
   'GLM-4.6V-FlashX', 'GLM-4.1V-Thinking-FlashX', 'GLM-4.1V-Thinking-Flash', 'GLM-4-FlashX-250414', 'GLM-4-Flash-250414', 'GLM-4V-Flash',
