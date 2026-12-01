@@ -30,9 +30,12 @@ export type RunOutcome =
  * says a reason it maps the code back to words beside the outcome words
  * (view.ts: `REFUSED_WORDS` and `self-loop`; design §8.5 has the other
  * outcomes in their outcome's words); the message to the main agent and the
- * row's health keep their own text. What
- * another plugin says about its own action or run is its words, so it is
- * recorded as `plugin-reason` (`reasonCode`).
+ * row's health keep their own text. The skip codes of the rows' own harness
+ * actions are in the table too (the memory row's dream pass, the metrics
+ * row's self-check), since their producers are this repository's own code
+ * and their word set is closed. What
+ * another plugin says about its own action or run is its words, so anything
+ * not of the table is recorded as `plugin-reason` (`reasonCode`).
  */
 export const RUN_REASONS = [
   // held: the holder state's reason (holder.ts) and the ways this process cannot reach the session now (deliver.ts)
@@ -54,6 +57,8 @@ export const RUN_REASONS = [
   'rules-queue-expired', 'entry-not-adopted',
   // a harness action or a reported run (run.ts)
   'action-missing', 'plugin-reason', 'board-error',
+  // skipped by the rows' own harness actions, whose word set is closed: the memory row's dream pass (memory/loop-entry.ts) and the metrics row's self-check (metrics/index.ts)
+  'no-project', 'no-transcripts', 'no-candidates', 'settled', 'clean',
   // the board's own peak-end action, by the rows of design §6.9 item 4 (peak.ts, run.ts)
   'peak-no-holder', 'peak-level-unreadable', 'peak-level-inform', 'peak-holder-running', 'peak-holder-idle',
   'peak-drive-paused', 'peak-waiting-human', 'peak-idle-rounds', 'peak-drive-blocked', 'peak-drive-caught-up', 'peak-rerun-expired',
