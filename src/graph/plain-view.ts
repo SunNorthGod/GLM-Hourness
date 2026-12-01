@@ -15,7 +15,7 @@
  */
 import { answerCallOf, answerKindOf } from '../shared/answer-marks.ts'
 import { compareText } from './format.ts'
-import { isDesignReview, isPostRelease } from './execute-stage.ts'
+import { derivedStage, isDesignReview, isPostRelease } from './execute-stage.ts'
 import type { AwaitingEntry, RequestLiveEntry } from './live.ts'
 import type { LoadedGraph } from './parse.ts'
 import { ancestorsOf, blockersOf, childrenIndex, deciderOf, askFieldsOf, OPEN_STATUSES, subtreeOf, waitsForHuman } from './projection.ts'
@@ -338,7 +338,7 @@ export function statusPhrase(node: GraphNode, graph: LoadedGraph, awaiting: read
 
 // --- The two-level loop ------------------------------------------------------
 
-/** The state of a module (plain-ui 1.3 §4.11). 在开发 waits for M7's derived stage (E1b): until it lands a released module shows 放行了. */
+/** The state of a module (plain-ui 1.3 §4.11). After its release the derived stage decides: work in execute or merge reads 在开发. */
 export type ModuleState = 'designing' | 'awaiting-release' | 'released' | 'developing' | 'done'
 
 export const MODULE_PHRASES: Readonly<Record<ModuleState, string>> = {
@@ -362,7 +362,8 @@ export function moduleStateOf(graph: LoadedGraph, module: GraphNode, awaiting: r
       && awaiting.some(entry => entry.kind === 'release' && entry.goal === goal?.id && entry.module === module.id)
     return waiting ? 'awaiting-release' : 'designing'
   }
-  return 'released'
+  const stage = derivedStage(graph, module)
+  return stage === 'execute' || stage === 'merge' ? 'developing' : 'released'
 }
 
 /** Whether a split goal's framework is being changed again: the goal is back in a design stage while modules exist. */

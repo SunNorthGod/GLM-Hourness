@@ -375,10 +375,11 @@ test('moduleStateOf and modulesView: the states, the awaiting release, and nothi
       node({ id: 'goal-1', type: 'goal', status: 'doing', stage: 'execute' }, 0, 'human'),
       node({ id: 'module-a', type: 'feature', parent: 'goal-1', stage: 'design', title: '借阅' }, 1),
       node({ id: 'module-b', type: 'feature', parent: 'goal-1', stage: 'release', status: 'doing', title: '汇总' }, 2),
-      node({ id: 'module-c', type: 'feature', parent: 'goal-1', stage: 'release', status: 'done', title: '检索' }, 3),
-      node({ id: 'fresh-1', type: 'feature', parent: 'goal-1', status: 'proposed', title: '新的一块' }, 4),
-      node({ id: 'decision-fw', type: 'decision', parent: 'goal-1' }, 5),
-      node({ id: DIRECTIONS_ID, type: 'norm', acceptance: ['方向一', '方向二'] }, 6),
+      node({ id: 'task-b1', type: 'task', parent: 'module-b', status: 'doing', title: '汇总的接口' }, 3),
+      node({ id: 'module-c', type: 'feature', parent: 'goal-1', stage: 'release', status: 'done', title: '检索' }, 4),
+      node({ id: 'fresh-1', type: 'feature', parent: 'goal-1', status: 'proposed', title: '新的一块' }, 5),
+      node({ id: 'decision-fw', type: 'decision', parent: 'goal-1' }, 6),
+      node({ id: DIRECTIONS_ID, type: 'norm', acceptance: ['方向一', '方向二'] }, 7),
     ])
     return { graph, goal: graph.nodes.get('goal-1')! }
   }
@@ -389,17 +390,22 @@ test('moduleStateOf and modulesView: the states, the awaiting release, and nothi
   assert.deepEqual(view.directions, ['方向一', '方向二'])
   assert.equal(view.goals.length, 1)
   const section: ModulesGoalView = view.goals[0]
-  assert.deepEqual(section.modules.map(line => line.state), ['awaiting-release', 'released', 'done'])
+  assert.deepEqual(section.modules.map(line => line.state), ['awaiting-release', 'developing', 'done'])
   assert.deepEqual(section.fresh.map(node => node.id), ['fresh-1'])
   assert.equal(section.changing, false)
-  assert.equal(moduleRowText(graph, goal, awaiting), '3 个模块：1 个等你放行 · 1 个放行了 · 1 个做完了')
+  assert.equal(moduleRowText(graph, goal, awaiting), '3 个模块：1 个等你放行 · 1 个在开发 · 1 个做完了')
+  const notStarted = graphOf([...graph.nodes.values()].filter(entry => entry.id !== 'task-b1'))
+  assert.equal(moduleStateOf(notStarted, notStarted.nodes.get('module-b')!, awaiting), 'released', 'released with nothing dispatchable yet reads 放行了')
+  const merged = graphOf([...graph.nodes.values()].map(entry =>
+    entry.id === 'task-b1' ? { ...entry, status: 'done' as const } : entry))
+  assert.equal(moduleStateOf(merged, merged.nodes.get('module-b')!, awaiting), 'developing', 'closed work waiting for its review still reads 在开发')
   const backToDesign = graphOf([...graph.nodes.values()].map(entry =>
     entry.id === 'goal-1' ? { ...entry, stage: 'design' as const } : entry))
   assert.equal(frameworkChanging(backToDesign, backToDesign.nodes.get('goal-1')!), true)
-  assert.equal(moduleRowText(backToDesign, backToDesign.nodes.get('goal-1')!, awaiting), '框架在改 · 3 个模块：1 个放行了 · 1 个设计中 · 1 个做完了', 'with the framework changing, the module in design reads 设计中 again')
-  assert.equal(moduleStateOf(backToDesign, backToDesign.nodes.get('module-b')!, awaiting), 'released', 'a released module keeps its state while the framework changes')
+  assert.equal(moduleRowText(backToDesign, backToDesign.nodes.get('goal-1')!, awaiting), '框架在改 · 3 个模块：1 个在开发 · 1 个设计中 · 1 个做完了', 'with the framework changing, the module in design reads 设计中 again')
+  assert.equal(moduleStateOf(backToDesign, backToDesign.nodes.get('module-b')!, awaiting), 'developing', 'a released module keeps its derived state while the framework changes')
   assert.equal(moduleRowText(graph, goal, [{ kind: 'release', goal: 'goal-1', module: 'module-x', at: 2 }]),
-    '3 个模块：1 个放行了 · 1 个设计中 · 1 个做完了', 'no awaiting for module-a: it reads 设计中')
+    '3 个模块：1 个在开发 · 1 个设计中 · 1 个做完了', 'no awaiting for module-a: it reads 设计中')
   const noDirections = graphOf([...graph.nodes.values()].filter(entry => entry.id !== DIRECTIONS_ID))
   assert.equal(modulesView(noDirections, []), null, 'without the directions nothing of the two-level loop shows')
   assert.equal(moduleRowText(noDirections, goal, []), null)
