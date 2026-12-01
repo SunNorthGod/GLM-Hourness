@@ -22,6 +22,7 @@ import type { LoadedGraph } from '../src/graph/parse.ts'
 import { planOf } from '../src/graph/plain-view.ts'
 import type { GraphNode } from '../src/graph/schema.ts'
 import type { Board, BoardState } from '../ui/src/graph/boards.ts'
+import { plainFoldWord } from '../ui/src/graph/model.ts'
 import { LIGHT_TOKENS, PANEL_CSS } from '../ui/src/graph/styles.ts'
 import { GUIDE_LINE } from '../ui/src/metrics/board.ts'
 import { at } from './execute-helpers.ts'
@@ -83,6 +84,7 @@ interface Views {
   readonly MainChatContext: { readonly Provider: unknown }
   readonly ScriptDetails: unknown
   readonly ScriptReadContext: { readonly Provider: unknown }
+  readonly PlainDetails: unknown
 }
 
 let loaded: Promise<Views> | undefined
@@ -91,7 +93,7 @@ let loaded: Promise<Views> | undefined
 function views(): Promise<Views> {
   loaded ??= build({
     stdin: {
-      contents: `export { jsx, markup } from 'react'; export { Home } from './Home.tsx'; export { NodeRow, NowContext, ServicesContext } from './common.tsx'; export { PlanPage } from './Plan.tsx'; export { MainChatContext } from './MainChat.tsx'; export { GuidePage } from './Guide.tsx'; export { registerBoard } from './boards.ts'; export { ScriptDetails, ScriptReadContext } from './ScriptDetails.tsx'`,
+      contents: `export { jsx, markup } from 'react'; export { Home } from './Home.tsx'; export { NodeRow, NowContext, ServicesContext, PlainDetails } from './common.tsx'; export { PlanPage } from './Plan.tsx'; export { MainChatContext } from './MainChat.tsx'; export { GuidePage } from './Guide.tsx'; export { registerBoard } from './boards.ts'; export { ScriptDetails, ScriptReadContext } from './ScriptDetails.tsx'`,
       resolveDir: fileURLToPath(new URL('../ui/src/graph/', import.meta.url)),
       loader: 'js',
     },
@@ -148,6 +150,15 @@ function cards(html: string): string[] {
 }
 
 const goal = (fields: Partial<GraphNode> = {}): GraphNode => node({ id: 'goal-1', type: 'goal', status: 'doing', title: '借书系统', ...fields }, 0, 'human')
+
+test('the fold\'s line is the pair of §1.3 item 5 — 讲细点 folded, 说重点 open — and the plain expander reads 讲细点 while folded', async () => {
+  assert.equal(plainFoldWord(false), '讲细点')
+  assert.equal(plainFoldWord(true), '说重点')
+  const v = await views()
+  const html = v.markup(v.jsx(v.PlainDetails, { children: v.jsx('div', {}) }))
+  assert.ok(html.includes('<details') && html.includes('<summary>讲细点</summary>'), html)
+  assert.ok(!html.includes('说重点'), html)
+})
 
 test('需要你 on the home: the first item whole — the ask and the lines of its way of asking — the others with title and ask, a chat-only matter with its text', async () => {
   const graph = graphOf([

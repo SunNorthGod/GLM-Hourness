@@ -14,7 +14,7 @@ import { askLines } from '../../../src/graph/plain-view.ts'
 import { PROPOSAL_LABELS, splitBold } from '../../../src/graph/plan-text.ts'
 import { ancestorsOf } from '../../../src/graph/projection.ts'
 import type { GraphNode } from '../../../src/graph/schema.ts'
-import { absoluteTime, progressOf, progressText, statusText, timeAgo } from './model.ts'
+import { absoluteTime, plainFoldWord, progressOf, progressText, statusText, timeAgo } from './model.ts'
 
 export interface PanelServices {
   /** Show one node in the detail view. */
@@ -53,8 +53,8 @@ export function Markdown({ text }: { readonly text: string }): ReactElement {
 }
 
 /**
- * Content folded to `lines` lines of its own line height behind 展开
- * (收起 folds it back). The fold is measured, not guessed from the text:
+ * Content folded to `lines` lines of its own line height behind 讲细点
+ * (说重点 folds it back). The fold is measured, not guessed from the text:
  * the toggle and the fade appear only when the content overflows the
  * folded height at the current width.
  */
@@ -80,8 +80,29 @@ export function Folded({ lines, className, children }: { readonly lines: number,
       <div ref={box} className={`${className ?? ''}${folded}`} style={open ? undefined : { maxHeight: `${lines}lh` }}>
         <div ref={inner}>{children}</div>
       </div>
-      {open || overflows ? <button type="button" className="glmg-more" aria-expanded={open} onClick={() => { setOpen(!open) }}>{open ? '收起' : '展开'}</button> : null}
+      {open || overflows ? <button type="button" className="glmg-more" aria-expanded={open} onClick={() => { setOpen(!open) }}>{plainFoldWord(open)}</button> : null}
     </div>
+  )
+}
+
+/**
+ * The plain expander of the boards' entries (§1.3 item 5): a native details
+ * whose line reads 讲细点 while folded and 说重点 while open — the text is
+ * really there in both states, so a screen reader reads whichever the person
+ * sees. Only the display changes; nothing is written. `onToggle` hears the
+ * opens (ScriptDetails reads the script then).
+ */
+export function PlainDetails({ className, children, onToggle }: { readonly className?: string, readonly children: ReactNode, readonly onToggle?: (open: boolean) => void }): ReactElement {
+  const [open, setOpen] = useState(false)
+  return (
+    <details className={className} onToggle={event => {
+      const now = event.currentTarget.open
+      setOpen(now)
+      onToggle?.(now)
+    }}>
+      <summary>{plainFoldWord(open)}</summary>
+      {children}
+    </details>
   )
 }
 
