@@ -90,6 +90,16 @@ test('remainingOf: leaves only, done and left, unsplit; design-review tasks do n
     node({ id: 'review-1', type: 'task', parent: 'module-b', kind: 'review', writeScope: [], edges: [{ type: 'source', to: 'decision-x' }] }, 5, 'harness'),
   ])
   assert.deepEqual(remainingOf(nested, 'module-b'), { done: 1, left: 1, unsplit: 0 }, 'the module is no leaf; the dropped task and the design-review task count for neither')
+  const dropped = graphOf([
+    node({ id: 'goal-1', type: 'goal', status: 'doing' }, 0, 'human'),
+    node({ id: 'feature-drop', type: 'feature', parent: 'goal-1', status: 'dropped' }, 1),
+    node({ id: 'task-under', type: 'task', parent: 'feature-drop', status: 'doing' }, 2),
+    node({ id: 'feature-sup', type: 'feature', parent: 'goal-1', status: 'superseded' }, 3),
+    node({ id: 'task-sup', type: 'task', parent: 'feature-sup', status: 'doing' }, 4),
+    node({ id: 'task-live', type: 'task', parent: 'goal-1', status: 'doing' }, 5),
+  ])
+  assert.deepEqual(remainingOf(dropped, 'goal-1'), { done: 0, left: 1, unsplit: 0 },
+    'a dropped or superseded feature takes its work out of the count: work under it is not live')
 })
 
 test('progressLine: counts, the unsplit suffix and the stalled blocks', () => {

@@ -91,13 +91,13 @@ const isNewer = (a: string, b: string): number => Date.parse(b) - Date.parse(a)
 
 // --- Progress ----------------------------------------------------------------
 
-/** Work leaves below one node: tasks and features that are not dropped or superseded and have no such work child. Design-review tasks of a module do not count. */
+/** Work leaves below one node: tasks and features that are live (the node and its ancestors are neither dropped nor superseded, the same reading as liveOf) and have no such work child. Design-review tasks of a module do not count. */
 function leafWorkOf(graph: LoadedGraph, rootId: string): readonly GraphNode[] {
   const root = graph.nodes.get(rootId)
   if (root === undefined) return []
   const work = subtreeOf(childrenIndex(graph), root)
     .slice(1)
-    .filter(node => (node.type === 'task' || node.type === 'feature') && node.status !== 'dropped' && node.status !== 'superseded')
+    .filter(node => (node.type === 'task' || node.type === 'feature') && liveOf(graph, node))
     .filter(node => !(node.type === 'task' && isDesignReview(graph, node)))
   const parents = new Set(work.map(node => node.parent).filter((parent): parent is string => parent !== undefined))
   return work.filter(node => !parents.has(node.id))
