@@ -172,6 +172,9 @@ test('需要你 on the home: the first item whole — the ask and the lines of i
     assert.ok(!second.includes(line), `the second item does not show ${line}`)
   }
   assert.ok(third.includes('需求就这样定下来，可以吗？'), 'a matter only the chat holds shows its text')
+  for (const [name, card] of [['first', first], ['second', second], ['third', third]] as const) {
+    assert.ok(card.includes('在这个对话里回话'), `every need carries the answer line, the ${name} too (§4.2 item 6)`)
+  }
 })
 
 test('需要你 on the home: a choose question first shows its recommendation, reason and the ways numbered; a later legacy option card its title only', async () => {

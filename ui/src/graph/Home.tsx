@@ -50,7 +50,8 @@ function GoalRow({ graph, goal, awaiting, onModules, onUser }: { readonly graph:
  * request plan its title and four lines (common.tsx RequestCard,
  * m4-request-card design §5.8) — the rest show their title and ask (a
  * request plan its recommendation line); a matter only the main agent's
- * chat holds shows its text. The answer is in the main agent's chat.
+ * chat holds shows its text. Every card carries the answer line: the
+ * answer is in the main agent's chat (§4.2 item 6, 每件下面一行).
  */
 function NeedCard({ need, first }: { readonly need: NeedEntry, readonly first: boolean }): ReactElement {
   const { open } = useServices()
@@ -69,6 +70,7 @@ function NeedCard({ need, first }: { readonly need: NeedEntry, readonly first: b
         <div className="glmg-row-title">{need.request.title}</div>
         <div className="glmg-meta"><When at={need.since} /></div>
         <p className="glmg-text"><Bold text={need.request.proposal} /></p>
+        <MainChatLine />
       </div>
     )
   }
@@ -76,7 +78,7 @@ function NeedCard({ need, first }: { readonly need: NeedEntry, readonly first: b
     return (
       <div className="glmg-card wait">
         <div className="glmg-row-title">{need.matter?.text ?? '主 Agent 在对话里等你回话'}</div>
-        {first ? <MainChatLine /> : null}
+        <MainChatLine />
       </div>
     )
   }
@@ -87,7 +89,7 @@ function NeedCard({ need, first }: { readonly need: NeedEntry, readonly first: b
       <div className="glmg-meta"><span>{statusText(node)}</span><When at={need.since} /></div>
       {question && first ? <Options node={node} /> : null}
       {question && !first && node.ask !== undefined ? <p className="glmg-text">{node.ask}</p> : null}
-      {first ? <MainChatLine /> : null}
+      <MainChatLine />
     </div>
   )
 }
