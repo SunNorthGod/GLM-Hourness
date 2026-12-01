@@ -12,8 +12,6 @@
   `powershell -NoProfile -File` 跑（`New-Item -ItemType Junction -Path
   <工作树>\node_modules -Target <主检出>\node_modules`）。**不要**在 Git Bash 里
   内联 `cmd //c` 带路径的命令（MSYS 会吃掉路径）。
-- 把主检出的 `.agents/tasks/m5/lessons-seed.json`（不入库）复制到工作树同一路径，
-  测试要用。
 - **主检出是共享工作区**：不改它的跟踪文件、不在里面切分支、不合并 main、不推
   main。工作树与分支交回后保留，退役由编排方做——车道不删工作树，不对
   `node_modules` 用 robocopy /MIR（联接会被穿到主检出）。
