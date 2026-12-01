@@ -31,7 +31,7 @@ test('the peak hours text and the end label are frozen constants; the pricing se
 })
 
 test('credits follow the FACTS.md 2.4 formula; off-peak calls are charged half, cache writes as input', () => {
-  assert.deepEqual([...CREDIT_RATES.keys()], ['glm-5.3', 'glm-5.3-flash'])
+  assert.deepEqual([...CREDIT_RATES.keys()], ['glm-5.4', 'glm-5.3', 'glm-5.3-flash'])
   const glm = creditRate('GLM-5.3')!
   const flash = creditRate('glm-5.3-flash')!
   assert.equal(creditRate('deepseek-flash'), undefined)
@@ -40,6 +40,9 @@ test('credits follow the FACTS.md 2.4 formula; off-peak calls are charged half, 
   close(fullCredits(glm, cached), 2.57)
   close(chargedCredits(glm, cached, at('2026-10-28T15:00:00+08:00')), 2.57)
   close(chargedCredits(glm, cached, at('2026-10-28T10:00:00+08:00')), 1.285)
+  // (1000 × 4.6 + 4000 × 1.1 + 500 × 16) / 10000 = 1.7
+  const glm54 = creditRate('GLM-5.4')!
+  close(fullCredits(glm54, cached), 1.7)
   // ((1000 + 500) × 2.3 + 1000 × 0.56 + 1000 × 8) / 10000 = 1.201, Saturday afternoon is off-peak
   const written = { inputTokens: 1000, cacheReadTokens: 1000, cacheWriteTokens: 500, outputTokens: 1000 }
   close(fullCredits(flash, written), 1.201)
