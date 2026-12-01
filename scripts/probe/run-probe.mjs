@@ -189,7 +189,12 @@
  * (glm-hourness-probe-<timestamp>-*, scripts/sandbox.mjs openRunDir), outside
  * the repository tree, where freshly written files are briefly held by
  * another process (docs/FACTS.md §3). A run that passes deletes it; any other
- * exit keeps it and prints its path.
+ * exit keeps it and prints its path. The run's end judgment — every check's
+ * PASS/FAIL/SKIP, the counts, the exit code, the run directory and the
+ * checkout commit — is written beside the artifacts as `verdict.json`
+ * (scripts/probe/probe-verdict.mjs) just before the removal decision, so a
+ * kept run directory carries its conclusion and a lost driving session
+ * leaves the counts behind; the summary's last line names the file.
  *
  * Guard (exit 2, no conclusion): a profile of that name already exists
  * under the real profiles directory, a profile cannot be generated, or the
@@ -201,7 +206,7 @@
  */
 import { spawn, spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve, sep } from 'node:path'
+import { basename, dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { crc32, deflateSync } from 'node:zlib'
@@ -256,6 +261,8 @@ import { profileStampOf } from '../calibrate/stamp.mjs'
 import { GOAL_GATE_DENIAL, PROJECTION_SOURCE, SCOPE_DENIAL } from './probe-dispatch.mjs'
 import { CANARY } from './probe-net.mjs'
 import { acquireProbeLock, bindProbeLockExit } from './probe-lock.mjs'
+import { completeLines, describeAppends, judgeAppends } from './probe-isolation.mjs'
+import { writeVerdict } from './probe-verdict.mjs'
 
 // `--only <name>[,<name>...]` (docs/DEVELOPMENT.md §3): boot only the named
 // scenarios and skip the rest; without the flag the full suite runs exactly
@@ -439,20 +446,24 @@ function redPng(size = 8) {
 }
 
 // The real user-level directory (<DSH home>/glm-hourness) must not change
-// during a run: every scenario points the data row at its own DSH home.
+// during a run: every scenario points the data row at its own DSH home. Both
+// isolation assertions judge the appended lines by writer instead of a
+// size/mtime stamp (scripts/probe/probe-isolation.mjs): a concurrent GLM
+// session on this machine appends to the same journals, and only a line one
+// of this run's own sessions wrote — or one no id attributes — violates.
 const realUsage = join(userDataHome(), 'audit', 'usage.jsonl')
-const usageStamp = () => existsSync(realUsage) ? (({ size, mtimeMs }) => `${size}/${mtimeMs}`)(statSync(realUsage)) : 'absent'
-const realUsageBefore = usageStamp()
+const journalLines = file => completeLines(existsSync(file) ? readFileSync(file, 'utf8') : '')
+const realUsageBefore = journalLines(realUsage)
 // Memory and lessons put their journals in the project directory of the
 // session and in the user-level directory; the scenarios point both at their
 // own directory (scripts/sandbox.mjs dataRows), so the real ones, the
 // user-level memory journal and the journals in the `.llm` of the project
 // this checkout belongs to (a work tree's is the main checkout's), must not
-// change, and the user-level directory must not get a lessons directory.
+// gain a line of this run, and the user-level directory must not get a
+// lessons directory.
 const mainProjectDir = projectDirOf(repo)
 const realMemoryFiles = [join(userDataHome(), 'memory', 'memory.jsonl'), ...(mainProjectDir === undefined ? [] : ['memory.jsonl', 'lessons.jsonl', 'memory.json'].map(file => join(mainProjectDir, file)))]
-const fileStamp = file => existsSync(file) ? (({ size, mtimeMs }) => `${size}/${mtimeMs}`)(statSync(file)) : 'absent'
-const realMemoryBefore = realMemoryFiles.map(fileStamp)
+const realMemoryBefore = realMemoryFiles.map(journalLines)
 
 /**
  * The first line of the project journal of every scenario: the record of a
@@ -4118,7 +4129,12 @@ const projectUsage = ['glm', 'glm-flash', 'glm-todo', 'glm-compact', 'glm-shadow
 const glmViolations = jsonl(join(glmDir, 'home', 'audit', 'violations.jsonl'))
 const stepLimits = jsonl(limitsRecord('limits-steps'))
 const timeLimits = jsonl(limitsRecord('limits-time'))
-const realUsageAfter = usageStamp()
+// The sessions this run booted, as the isolation sweeps attribute by: every
+// request a scenario dumped carries its session id (probe-llm.mjs), the
+// dispatched children and spawned roots included.
+const ownSessionIds = new Set(scenarioNames.flatMap(name => jsonl(join(runDir, name, 'requests.jsonl')).map(request => request.sessionId).filter(id => typeof id === 'string')))
+const realUsageAfter = journalLines(realUsage)
+const usageVerdict = judgeAppends(realUsageBefore, realUsageAfter, ownSessionIds)
 // The runtime's dispatch-class tools (the metrics journal records them as
 // `tool` events of category `dispatch`): the rc.3 composition registers the
 // two subagent tools of the base profile.
@@ -5348,6 +5364,8 @@ function userGraphChecks() {
  * the reporting depth of each session's prompt and the journals.
  */
 function memoryChecks() {
+  // The isolation sweep over the real journals, judged at assembly time: the widest window the check has (run-probe.mjs top-level order).
+  const memoryVerdicts = realMemoryFiles.map((file, index) => ({ file, verdict: judgeAppends(realMemoryBefore[index], journalLines(file), ownSessionIds) }))
   const results = run => run.first.slice(1, 5).map(lastToolResult)
   const lines = (journal, op) => journal.filter(record => record.op === op)
   const indexTexts = step => memoryIndexes(step).map(message => message.text)
@@ -5398,7 +5416,7 @@ function memoryChecks() {
     ['memory worker: the child calling memory_store, memory_query, memory_forget and learning_signals by name is refused with role and the way to hand back, and the journals are as they were', [1, 2, 3, 4].every(index => roleRefusal(workerChild[index])) && memoryJournalOf('glm-worker-memory', 'project').length === 1 && memoryJournalOf('glm-worker-memory', 'all').length === 0, [1, 2, 3, 4].map(index => (lastToolResult(workerChild[index])?.text ?? 'none').slice(0, 60)).join(' | ')],
     ['memory worker: the main agent reaches learning_signals through tool search and gets the digest (the groups of the window and whether the graph could be read), and the project journal has only the seeded norm', lastToolResult(workerMain[2])?.isError !== true && lastToolResult(workerMain[2])?.text.includes('"groups":[') === true && /"graph":"(ok|unavailable)"/.test(lastToolResult(workerMain[2])?.text ?? '') && memoryJournalOf('glm-worker-memory', 'project').length === 1 && memoryWorker.status === 0 && pluginStderrClean('glm-worker-memory'), `${(lastToolResult(workerMain[2])?.text ?? 'no result').slice(0, 120)}; exit ${memoryWorker.status}`],
     ...habitChecks,
-    ['memory: the probe leaves the real user-level memory journal and the journals of the project this checkout belongs to as they were, and the user-level directory has no lessons directory', isDeepStrictEqual(realMemoryFiles.map(fileStamp), realMemoryBefore) && !existsSync(join(userDataHome(), 'lessons')), `${realMemoryBefore.join(' ')} -> ${realMemoryFiles.map(fileStamp).join(' ')}`],
+    ['memory: the probe leaves the real user-level memory journal and the journals of the project this checkout belongs to without a line of its own, and the user-level directory has no lessons directory', memoryVerdicts.every(({ verdict }) => !verdict.rewritten && verdict.violations.length === 0) && !existsSync(join(userDataHome(), 'lessons')), `${memoryVerdicts.map(({ file, verdict }) => `${basename(file)}: ${describeAppends(verdict)}`).join('; ')}; lessons dir ${existsSync(join(userDataHome(), 'lessons')) ? 'present' : 'absent'}`],
   ]
 }
 
@@ -5938,7 +5956,7 @@ const checks = [
   ...lessonsChecks(),
   ...lessonsFailureChecks(),
   ...lessonsPathChecks(),
-  ['data: usage lands only in the user-level directory, never in a project directory or the real one', projectUsage.length === 0 && realUsageBefore === realUsageAfter, `project usage files: ${projectUsage.join(', ') || 'none'}; real ${realUsage}: ${realUsageBefore} -> ${realUsageAfter}`],
+  ['data: usage lands only in the user-level directory, never in a project directory or the real one', projectUsage.length === 0 && !usageVerdict.rewritten && usageVerdict.violations.length === 0, `project usage files: ${projectUsage.join(', ') || 'none'}; real ${realUsage}: ${describeAppends(usageVerdict)}`],
   ['guard: a shell write is denied with the four-part correction naming the ZCode tools, and the file is not created', blockedResult?.isError === true && blockedResult.text.includes('Shell file writes are not permitted') && blockedResult.text.includes(RIGHT_PATH_ZCODE) && !existsSync(blocked), blockedResult === undefined ? 'no tool result' : blockedResult.text.slice(0, 100).replace(/\n/g, ' ')],
   ['guard: the denial is journaled in the scenario project directory with rule, tool and the calling agent ids, and the turn end after the reply settles one follow-up as none (m4-gate G2)', glmViolations.length === 2 && glmViolations[0].rule === 'file-tools-only' && glmViolations[0].tool === 'Bash' && typeof glmViolations[0].agentId === 'string' && glmViolations[0].agentId.length > 0 && glmViolations[0].sessionId === glmUsage[0]?.sessionId && glmViolations[1].kind === 'followup' && glmViolations[1].outcome === 'none' && glmViolations[1].rule === 'file-tools-only' && typeof glmViolations[1].denial === 'string' && glmViolations[1].denial.length === 12, `${glmViolations.length} record(s); first: ${JSON.stringify(glmViolations[0] ?? null).slice(0, 140)}`],
   ['guard: the GLM denial is tagged dialect with the route of the step (the dialect claims the agent)', glmViolations[0]?.scope === 'dialect' && glmViolations[0].route?.provider === 'glm-probe' && glmViolations[0].route.model === 'glm-5.3', JSON.stringify({ scope: glmViolations[0]?.scope, route: glmViolations[0]?.route })],
@@ -6335,16 +6353,20 @@ const checkOwners = (label) => {
 let failed = 0
 let skippedChecks = 0
 let unlistedChecks = 0
+const verdictChecks = []
 for (const [label, ok, detail] of checks) {
   const owners = ONLY === undefined ? undefined : checkOwners(label)
   if (ONLY !== undefined && (owners === undefined || !owners.every(name => ONLY.has(name)))) {
     skippedChecks += 1
     if (owners === undefined) unlistedChecks += 1
-    console.log(`SKIP  ${label}  (${owners === undefined ? 'no owner entry in CHECK_SCENARIO_PREFIXES/CHECK_SCENARIO_LABELS; enter the label or its prefix there' : `scenario not selected: ${owners.filter(name => !ONLY.has(name)).join(', ')}`})`)
+    const why = owners === undefined ? 'no owner entry in CHECK_SCENARIO_PREFIXES/CHECK_SCENARIO_LABELS; enter the label or its prefix there' : `scenario not selected: ${owners.filter(name => !ONLY.has(name)).join(', ')}`
+    console.log(`SKIP  ${label}  (${why})`)
+    verdictChecks.push({ label, verdict: 'SKIP', detail: why })
     continue
   }
   if (!ok) failed += 1
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${label}${detail ? `  (${detail})` : ''}`)
+  verdictChecks.push({ label, verdict: ok ? 'PASS' : 'FAIL', ...(detail ? { detail } : {}) })
 }
 if (ONLY === undefined) {
   console.log(`probe: ${checks.length - failed}/${checks.length} passed`)
@@ -6374,7 +6396,32 @@ if (voiding.length > 0) {
 else if (failed > 0) {
   exitCode = 1
 }
-else {
+// The verdict file, written before the removal decision so a passing run's
+// directory goes with its verdict and a kept one holds it: the per-check
+// lines, the counts, the exit code, this directory and the checkout commit
+// (scripts/probe/probe-verdict.mjs). A write that fails is warned and does
+// not change the exit code.
+const head = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: repo, encoding: 'utf8' })
+let verdictPath
+try {
+  verdictPath = writeVerdict(runDir, {
+    v: 1,
+    at: new Date().toISOString(),
+    runDir,
+    commit: head.status === 0 ? head.stdout.trim() : `unknown (exit ${head.status})`,
+    exitCode,
+    passed: checks.length - skippedChecks - failed,
+    failed,
+    skipped: skippedChecks,
+    total: checks.length,
+    checks: verdictChecks,
+  })
+}
+catch (error) {
+  console.warn(`probe: the verdict file was not written (${error instanceof Error ? error.message : String(error)})`)
+}
+console.log(`probe: verdict ${verdictPath ?? 'not written'}${exitCode === 0 ? ' (a passing run deletes the run directory with it)' : ''}`)
+if (exitCode === 0) {
   // A run that passed leaves nothing behind; a directory that cannot be deleted is named and the result stands.
   try {
     removeRunDir(runDir)
