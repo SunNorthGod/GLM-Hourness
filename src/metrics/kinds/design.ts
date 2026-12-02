@@ -1,10 +1,11 @@
 /**
- * The design row's eight kinds and the git snapshot's two (M3 addendum 0.6
- * §3.12, §4.5): the names that section wrote verbatim, the rest named by the
- * metrics design; the value lists (question forms, actions, storage places,
- * reason codes) stay in the M3 design, so those fields are ids. All fields
- * the 0.6 addendum added are optional, so an event written by the released
- * 0.5 still passes.
+ * The design row's eight kinds, the git snapshot's two (M3 addendum 0.6
+ * §3.12, §4.5) and the user graph's one (user graph design 0.4.1 §11): the
+ * names those sections wrote verbatim, the rest named by the metrics design;
+ * the value lists (question forms, actions, storage places, reason codes, the
+ * user graph's moments) stay in their designs, so those fields are ids. All
+ * fields the 0.6 addendum added are optional, so an event written by the
+ * released 0.5 still passes.
  */
 import type { DesignBodies } from '../../shared/metrics.ts'
 import type { BodiesOf, Equal, Expect, KindTable } from '../schema.ts'
@@ -71,6 +72,15 @@ const TABLES = [
     { name: 'goal', type: 'id' },
     { name: 'from', type: 'id' },
     { name: 'to', type: 'id' },
+  ] },
+  { name: 'design.user-graph', fields: [
+    { name: 'phase', type: 'id' },
+    { name: 'goal', type: 'id' },
+    { name: 'roles', type: 'int' },
+    { name: 'flows', type: 'int' },
+    { name: 'steps', type: 'int' },
+    { name: 'unserved', type: 'int' },
+    { name: 'orphanModules', type: 'int' },
   ] },
   { name: 'git.snapshot', fields: [
     { name: 'class', type: 'id' },

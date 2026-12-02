@@ -33,7 +33,7 @@ import { RECORD_HUMAN_ANSWER } from '../shared/tool-names.ts'
 import { effectOf } from '../memory/effect.ts'
 import { askBoard, attachDigest, boardOfBody, piecesNotShown } from './attach.ts'
 import { toMetricsId } from '../shared/metrics.ts'
-import { emitDesign, msOf, optionalId, type DesignMetricEvent } from './metrics.ts'
+import { emitDesign, msOf, optionalId, userGraphEvent, type DesignMetricEvent } from './metrics.ts'
 import type { DesignToolDeps } from './propose.ts'
 import { normalizeTalk, personSaid, quotedMessage, type Shown, type TalkState } from './talk.ts'
 import { confirmGate, errorText, isRecord, mainAgentCall, moduleOfGoal, openGoal, readGraph, refuse, refuseWith, releaseReady, toolShell } from './tool-support.ts'
@@ -226,6 +226,12 @@ type Where = NonNullable<ReturnType<DesignToolDeps['graph']>>
 type Refuse = (said: Extract<ReturnType<typeof personSaid>, { ok: false }>, extra: string) => never
 type Emit = (event: DesignMetricEvent) => void
 
+/** The goal's user graph at a moment it settled (`design.user-graph`): handed in when one stands; a goal without a user graph, or one whose derivation throws, hands in nothing. */
+function emitUserGraph(emit: Emit, graph: LoadedGraph, goal: GraphNode, phase: 'confirm' | 'release' | 'done'): void {
+  const event = userGraphEvent(graph, goal, phase)
+  if (event !== undefined) emit(event)
+}
+
 /** The wait and `noted` of a recorded answer: from the showing to the message the first quote is in, and whether the main agent's message before it restated the answer. */
 function replyOf(state: TalkState, words: readonly string[], since: number): { readonly ms: number, readonly noted: boolean } {
   const reply = quotedMessage(state, words[0] ?? '', since)
@@ -299,6 +305,7 @@ async function confirm(where: Where, graph: LoadedGraph, state: TalkState, args:
   }
   const outcome = args.answer === 'agree' ? 'confirmed' : args.answer === 'add' ? 'added' : 'rejected'
   emit({ k: 'design.answer-recorded', body: { kind: 'confirm', answer: args.answer, outcome, goal: toMetricsId(goal.id), pending: toMetricsId(goal.id), ...replyOf(state, args.words, shown.time), units: codePointCount(relay) } })
+  if (outcome === 'confirmed') emitUserGraph(emit, graph, goal, 'confirm')
   return { outcome, message: confirmMessage(outcome, goal.id), ...outcome === 'confirmed' ? { stage: 'design' } : {} }
 }
 
@@ -470,6 +477,8 @@ async function release(where: Where, graph: LoadedGraph, state: TalkState, args:
   }
   const outcome = released === undefined ? args.answer === 'add' ? 'added' : 'rejected' : released.complete ? 'released' : 'partial'
   emit({ k: 'design.answer-recorded', body: { kind: 'release', answer: args.answer, outcome, goal: toMetricsId(goal.id), ...optionalId('module', module?.id), pending: toMetricsId(module?.id ?? goal.id), ...replyOf(state, args.words, shown.time), units: codePointCount(relay) } })
+  // The release moment is the goal's own (a split goal's framework release included); a module's release is not it.
+  if (module === undefined && outcome === 'released') emitUserGraph(emit, graph, goal, 'release')
   const split = module !== undefined || isSplit(graph, goal)
   return {
     outcome,

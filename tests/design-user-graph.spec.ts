@@ -11,13 +11,12 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { STAGE_SOURCE, USER_DESIGN_LINE, USER_INTERVIEW_LINE, USER_RELEASE_LINE, stageNotice, stageReminder } from '../src/design/stage-notice.ts'
 import { TALK_PROJECTION, type TalkState } from '../src/design/talk.ts'
-import type { GraphEngine } from '../src/graph/engine.ts'
 import { fenced, renderAsk } from '../src/graph/proposal.ts'
 import type { GraphNode } from '../src/graph/schema.ts'
 import { releaseUserPage, userGraphOf, type UserPage } from '../src/graph/user-graph.ts'
 import type { DerivedMessage, UserNotice } from '../src/shared/dsh-min.ts'
-import { PROPOSE_TO_HUMAN, RECORD_HUMAN_ANSWER, shownProposalOf } from '../src/shared/tool-names.ts'
-import { FRAMEWORK_PAGE, NO_END_USER, fillRequirementCard, mainAgentWithGoal, modulePage, writeDesign, type MainAgentFixture } from './design-tools-helpers.ts'
+import { PROPOSE_TO_HUMAN, shownProposalOf } from '../src/shared/tool-names.ts'
+import { FRAMEWORK_PAGE, NO_END_USER, agreeRecord as record, drawUserGraph, engineWrite, fillRequirementCard, mainAgentWithGoal, modulePage, shownTo as shown, writeDesign, type MainAgentFixture } from './design-tools-helpers.ts'
 import { GOAL_BODY, design, graphOf, interview, userNodes } from './graph-memory.ts'
 
 type Outcome = Awaited<ReturnType<MainAgentFixture['host']['callTool']>>
@@ -31,44 +30,12 @@ const AGREE = '对，就这样'
 const CHANGED = '页在给你看之后变了'
 const STATE_HEADING = '截至给你看的时刻（这一段只是给你看现状，不是你要同意的内容，之后会变）'
 const TIMEOUT_TEXT = '超时是预计秒数的 3 倍，跑过几次之后按最近三次里最慢的一次的 3 倍，不低于 10 秒、不高于 30 分钟。写着「你来走」的流程不跑命令，这里写「没法自动测，做完时请你亲自走一遍」。'
-const WALK_LINE = '`walk 命令 $ npm run e2e -- --flow {flow}`'
 
 /** The confirm sample of the user graph drawUserGraph draws (§5.1). */
 const CONFIRM_PAGE = '用户怎么用\n记账的人\n 记一笔：1 输入一笔花销〔看到记好了〕→ 2 看到这一笔〔列表里多了一行〕'
 
-async function send(engine: GraphEngine, actor: 'human' | 'llm', input: Record<string, unknown>): Promise<void> {
-  const done = await engine.apply(actor, { ...input, ...input.op === 'propose' || input.op === 'comment' ? {} : { rev: (await engine.load()).revisions.get(input.id as string) } })
-  if (!done.ok) throw new Error(JSON.stringify(done.error))
-}
-
-/**
- * The interview's drawing as the main agent's own proposals (§5.1): one role,
- * one flow walked by command, its two steps and the flow's entry; with
- * `gate`, the merge gate's walk line too (what a release asks for).
- */
-async function drawUserGraph(engine: GraphEngine, gate = false): Promise<void> {
-  const propose = (node: Record<string, unknown>): Promise<void> => send(engine, 'llm', { op: 'propose', reason: '访谈 2b', node })
-  await propose({ id: 'role-1', type: 'role', title: '记账的人', parent: 'goal-1' })
-  await propose({ id: 'flow-1', type: 'flow', title: '记一笔', parent: 'role-1', body: '走法：命令 · 预计 30 秒' })
-  await propose({ id: 'step-2', type: 'step', title: '看到这一笔', parent: 'flow-1', acceptance: ['列表里多了一行'] })
-  await propose({ id: 'step-1', type: 'step', title: '输入一笔花销', parent: 'flow-1', acceptance: ['看到记好了'], edges: [{ type: 'next', to: 'step-2' }] })
-  await send(engine, 'llm', { op: 'link', id: 'flow-1', reason: '流程从这一步开始', type: 'next', to: 'step-1' })
-  if (gate) await propose({ id: 'norm-merge-gate', type: 'norm', title: '合入前检查', parent: 'goal-1', acceptance: ['`npm test` 通过', WALK_LINE] })
-}
-
 /** The work `id` serves `step`. */
-const serve = (fixture: MainAgentFixture, id: string, step: string): Promise<void> => send(fixture.engine, 'llm', { op: 'link', id, reason: '这件活做这一步', type: 'serves', to: step })
-
-/** Put a matter to the human; the main agent says `said` (the text it got back when left out), and the human answers. */
-async function shown(fixture: MainAgentFixture, args: Record<string, unknown>, said?: (text: string) => string): Promise<Record<string, unknown>> {
-  const value = valueOf(await fixture.host.callTool(fixture.agent, PROPOSE_TO_HUMAN, args))
-  const text = String(value.text)
-  fixture.host.reply(fixture.agent, said === undefined ? text : said(text))
-  await fixture.host.say(fixture.agent, AGREE)
-  return value
-}
-
-const record = (fixture: MainAgentFixture, args: Record<string, unknown>) => fixture.host.callTool(fixture.agent, RECORD_HUMAN_ANSWER, { answer: 'agree', words: [AGREE], recordedAs: '照这样定', ...args })
+const serve = (fixture: MainAgentFixture, id: string, step: string): Promise<void> => engineWrite(fixture.engine, 'llm', { op: 'link', id, reason: '这件活做这一步', type: 'serves', to: step })
 
 /** The question and the user page under it, the way propose_to_human lays them out. */
 const withPage = (question: string, page: string): string => `${question}\n\n${fenced(page)}`
@@ -102,7 +69,7 @@ test('confirm: a page that changed after it was shown is not agreed to (not_show
   await fillRequirementCard(fixture, ['flows'])
   await drawUserGraph(fixture.engine)
   await shown(fixture, CONFIRM)
-  await send(fixture.engine, 'llm', { op: 'edit', id: 'step-1', reason: '改标题', set: { title: '输入金额和类别' } })
+  await engineWrite(fixture.engine, 'llm', { op: 'edit', id: 'step-1', reason: '改标题', set: { title: '输入金额和类别' } })
   const before = (await fixture.engine.load()).revision
   const changed = errorOf(await record(fixture, { kind: 'confirm', goal: 'goal-1' }))
   assert.equal(changed.code, 'not_shown')
@@ -111,7 +78,7 @@ test('confirm: a page that changed after it was shown is not agreed to (not_show
   assert.equal((await fixture.engine.load()).revision, before, 'the graph does not move')
   // Shown again; then the body of a step changes, which the sample does not show: agreed.
   await shown(fixture, CONFIRM)
-  await send(fixture.engine, 'llm', { op: 'edit', id: 'step-1', reason: '补一句', set: { body: '金额和类别都要填' } })
+  await engineWrite(fixture.engine, 'llm', { op: 'edit', id: 'step-1', reason: '补一句', set: { body: '金额和类别都要填' } })
   assert.equal(valueOf(await record(fixture, { kind: 'confirm', goal: 'goal-1' })).outcome, 'confirmed')
 })
 
@@ -122,7 +89,7 @@ test('confirm of a goal without end users: the line that says so is the page, ch
   const value = await shown(fixture, CONFIRM)
   assert.deepEqual(value.userPage, { stable: line, state: '' })
   const goal = await fixture.node('goal-1')
-  await send(fixture.engine, 'llm', { op: 'edit', id: 'goal-1', reason: '改原因', set: { body: (goal.body ?? '').replace(NO_END_USER, '内部重构，用户看不到') } })
+  await engineWrite(fixture.engine, 'llm', { op: 'edit', id: 'goal-1', reason: '改原因', set: { body: (goal.body ?? '').replace(NO_END_USER, '内部重构，用户看不到') } })
   const changed = errorOf(await record(fixture, { kind: 'confirm', goal: 'goal-1' }))
   assert.equal(changed.code, 'not_shown')
   assert.ok(changed.message.startsWith(CHANGED))
@@ -143,7 +110,7 @@ test('confirm: a sample of the user graph too big for one page is refused as gat
   const fixture = await mainAgentWithGoal({}, 'llm')
   await fillRequirementCard(fixture, ['flows'])
   await drawUserGraph(fixture.engine)
-  await send(fixture.engine, 'llm', { op: 'edit', id: 'step-2', reason: '写细', set: { acceptance: ['长'.repeat(8_000)] } })
+  await engineWrite(fixture.engine, 'llm', { op: 'edit', id: 'step-2', reason: '写细', set: { acceptance: ['长'.repeat(8_000)] } })
   const error = errorOf(await fixture.host.callTool(fixture.agent, PROPOSE_TO_HUMAN, CONFIRM))
   assert.deepEqual([error.code, error.message], ['gate_unmet', 'the requirement of "goal-1" is not complete; missing: 用户怎么用的样稿放得下一页（不超过 8,000 字）'])
   assert.match(error.hint, /split the goal, or shorten flow and step titles$/)
@@ -190,10 +157,10 @@ test('release of a goal not split: a flow renamed, its command or its owner chan
     await serve(fixture, 'task-1', 'step-1')
     await serve(fixture, 'task-1', 'step-2')
     await shown(fixture, RELEASE)
-    if (change === 'flow') await send(fixture.engine, 'llm', { op: 'edit', id: 'flow-1', reason: '改名', set: { title: '记一笔花销' } })
-    if (change === 'command') await send(fixture.engine, 'llm', { op: 'edit', id: 'norm-merge-gate', reason: '换命令', set: { acceptance: ['`npm test` 通过', '`walk 命令 $ npm run e2e:all -- --flow {flow}`'] } })
-    if (change === 'owner') await send(fixture.engine, 'llm', { op: 'propose', reason: '多一件活', node: { id: 'task-2', type: 'task', title: '写列表命令', parent: 'goal-1', acceptance: ['列表能读回'], edges: [{ type: 'serves', to: 'step-2' }] } })
-    if (change === 'title') await send(fixture.engine, 'llm', { op: 'edit', id: 'step-2', reason: '改标题', set: { title: '看到记下的这一笔' } })
+    if (change === 'flow') await engineWrite(fixture.engine, 'llm', { op: 'edit', id: 'flow-1', reason: '改名', set: { title: '记一笔花销' } })
+    if (change === 'command') await engineWrite(fixture.engine, 'llm', { op: 'edit', id: 'norm-merge-gate', reason: '换命令', set: { acceptance: ['`npm test` 通过', '`walk 命令 $ npm run e2e:all -- --flow {flow}`'] } })
+    if (change === 'owner') await engineWrite(fixture.engine, 'llm', { op: 'propose', reason: '多一件活', node: { id: 'task-2', type: 'task', title: '写列表命令', parent: 'goal-1', acceptance: ['列表能读回'], edges: [{ type: 'serves', to: 'step-2' }] } })
+    if (change === 'title') await engineWrite(fixture.engine, 'llm', { op: 'edit', id: 'step-2', reason: '改标题', set: { title: '看到记下的这一笔' } })
     const outcome = await record(fixture, { kind: 'release', goal: 'goal-1' })
     if (change === 'title') {
       // §5.2: the set check covers the nodes the release approves, the stable part what the person read; the steps are in the set, not on this page.
@@ -258,7 +225,7 @@ test('a split goal: the framework release carries the owners by module; a module
   assert.ok(changed.message.startsWith(CHANGED))
   // Shown again; then module b's task starts on a step module a serves too: the state the person saw moved on, what they agree to did not.
   const again = await shown(fixture, moduleA)
-  await send(fixture.engine, 'llm', { op: 'status', id: 'task-b', reason: '开工', to: 'doing' })
+  await engineWrite(fixture.engine, 'llm', { op: 'status', id: 'task-b', reason: '开工', to: 'doing' })
   await stateMovedOn(fixture, again, 'module-a')
 })
 
@@ -266,8 +233,8 @@ test('a split goal, after the framework page was shown: a module\'s task moving 
   const fixture = await splitServed()
   const framework = await shown(fixture, { ...RELEASE, page: FRAMEWORK_PAGE })
   // task-b is approved; module b gets task-12 on step-1, which it serves already. By file name task-12 comes before task-a and task-b; by owner nothing moved.
-  await send(fixture.engine, 'human', { op: 'approve', id: 'task-b', reason: '先定下' })
-  await send(fixture.engine, 'llm', { op: 'propose', reason: '多一件活', node: { id: 'task-12', type: 'task', title: '写汇总校验', parent: 'module-b', acceptance: ['能用'], edges: [{ type: 'serves', to: 'step-1' }] } })
+  await engineWrite(fixture.engine, 'human', { op: 'approve', id: 'task-b', reason: '先定下' })
+  await engineWrite(fixture.engine, 'llm', { op: 'propose', reason: '多一件活', node: { id: 'task-12', type: 'task', title: '写汇总校验', parent: 'module-b', acceptance: ['能用'], edges: [{ type: 'serves', to: 'step-1' }] } })
   assert.equal((await pageNow(fixture)).stable, shownPage(framework).stable, 'the owners of a flow are listed by the owner, not by the file names of the servers')
   assert.equal(valueOf(await record(fixture, { kind: 'release', goal: 'goal-1' })).outcome, 'released')
 })
@@ -279,14 +246,14 @@ test('a module release, after its page was shown: a step it serves renamed is no
   const moduleA = { ...RELEASE, module: 'module-a', page: modulePage('记账') }
   await shown(fixture, moduleA)
   // The title of a released step is the person's: they rename it in the panel.
-  await send(fixture.engine, 'human', { op: 'edit', id: 'step-1', reason: '改标题', set: { title: '输入金额和类别' } })
+  await engineWrite(fixture.engine, 'human', { op: 'edit', id: 'step-1', reason: '改标题', set: { title: '输入金额和类别' } })
   const renamed = errorOf(await record(fixture, { kind: 'release', goal: 'goal-1', module: 'module-a' }))
   assert.equal(renamed.code, 'not_shown')
   assert.ok(renamed.message.startsWith(CHANGED), renamed.message)
   // Shown again; then module a's own task is approved and started: the state the person saw moved on, what they agree to did not.
   const again = await shown(fixture, moduleA)
-  await send(fixture.engine, 'human', { op: 'approve', id: 'task-a', reason: '先定下' })
-  await send(fixture.engine, 'human', { op: 'status', id: 'task-a', reason: '开工', to: 'doing' })
+  await engineWrite(fixture.engine, 'human', { op: 'approve', id: 'task-a', reason: '先定下' })
+  await engineWrite(fixture.engine, 'human', { op: 'status', id: 'task-a', reason: '开工', to: 'doing' })
   await stateMovedOn(fixture, again, 'module-a')
 })
 

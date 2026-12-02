@@ -8,7 +8,7 @@
  */
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { fourAnswers, type FourAnswersInput } from '../src/report/four-answers.ts'
+import { fourAnswers, userGapCounts, type FourAnswersInput } from '../src/report/four-answers.ts'
 import { plainWordsIn } from '../src/graph/plain-question.ts'
 import type { AdvanceRecord } from '../src/execute/advance.ts'
 import type { DriveLine } from '../src/execute/drive-log.ts'
@@ -143,9 +143,12 @@ test('the walk lines of a user-graph goal: runs and timeouts of the period with 
   assert.equal(lines[at1 + 7], '- 记账小工具：执行；任务完成 0/2，本期进主干 0 次')
 })
 
-test('a flow that walked through in the period sits in 本期走通 and reads 走通; a goal without a user graph renders as before', () => {
-  const graph = ugGraph({
-    gate: true,
+// ---- the gap counts one morning generation hands the journal (report.user-gaps, user graph design 0.4.1 §11) ----
+
+/** The goal whose every step walked through, beside a goal without a user graph: what a clean report reads. */
+function walkedThroughGraph(gate: boolean): ReturnType<typeof graphOf> {
+  return ugGraph({
+    ...(gate ? { gate: true } : {}),
     step1History: [walkEntry(60, true)],
     step2History: [walkEntry(61, true)],
     more: [
@@ -155,6 +158,29 @@ test('a flow that walked through in the period sits in 本期走通 and reads �
       node({ id: 'task-3', type: 'task', parent: 'goal-2', status: 'doing' }, 7),
     ],
   })
+}
+
+test('userGapCounts: the four counts a morning generation hands the journal (report.user-gaps)', () => {
+  const cases: readonly [string, ReturnType<typeof graphOf>, { readonly unserved: number, readonly orphan: number, readonly failed: number, readonly outdated: number }][] = [
+    ['one step served, one not', ugGraph({ more: [node({ id: 'task-1', type: 'task', title: '记的活', parent: 'goal-1', status: 'doing', edges: [{ type: 'serves', to: 'step-1' }] }, 5)] }), { unserved: 1, orphan: 0, failed: 0, outdated: 0 }],
+    ['a failed walk, and a work that serves no step', ugGraph({
+      step1History: [walkEntry(20, false)],
+      more: [
+        node({ id: 'task-1', type: 'task', title: '记的活', parent: 'goal-1', status: 'done', edges: [{ type: 'serves', to: 'step-1' }] }, 5),
+        node({ id: 'task-9', type: 'task', title: '没连上的活', parent: 'goal-1', status: 'doing' }, 6),
+      ],
+    }), { unserved: 1, orphan: 1, failed: 1, outdated: 0 }],
+    ['work moved after the last passing walk', ugGraph({
+      step1History: [walkEntry(20, true)],
+      more: [node({ id: 'task-1', type: 'task', title: '记的活', parent: 'goal-1', status: 'done', edges: [{ type: 'serves', to: 'step-1' }, { type: 'serves', to: 'step-2' }] }, 5, 'llm', [{ at: at(30), actor: 'llm', op: 'edit', reason: '改了实现' }])],
+    }), { unserved: 0, orphan: 0, failed: 0, outdated: 1 }],
+    ['every step walked, and a goal without a user graph adds nothing', walkedThroughGraph(false), { unserved: 0, orphan: 0, failed: 0, outdated: 0 }],
+  ]
+  for (const [what, graph, counts] of cases) assert.deepEqual(userGapCounts(graph), counts, what)
+})
+
+test('a flow that walked through in the period sits in 本期走通 and reads 走通; a goal without a user graph renders as before', () => {
+  const graph = walkedThroughGraph(true)
   const walks = walkRun(30_000, 60)
   const lines = fourAnswers(input(graph, { walks })).split('\n')
   const at1 = lines.indexOf('## 一、目标')

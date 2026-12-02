@@ -58,6 +58,7 @@ import { graphFocus } from '../graph/service.ts'
 import { effectiveStage, goalOf } from '../graph/stage.ts'
 import { userGraphOf } from '../graph/user-graph.ts'
 import { projectOf } from '../data/project-root.ts'
+import { designMetricSink, userGraphEvent } from '../design/metrics.ts'
 import { errorText, isRecord, mainAgentCall, refuse, toolShell } from '../design/tool-support.ts'
 import type { ViolationRecord } from '../guard/records.ts'
 import { requestsService } from '../guard/request-service.ts'
@@ -1034,6 +1035,13 @@ export function createDrive(deps: DriveDeps): Drive {
     return denial ?? next()
   }
 
+  /** The goal's user graph when it lands (`design.user-graph`, phase done; user graph design 0.4.1 §11): through the design row's sink like the git snapshot is; a goal without a user graph, or one whose derivation throws, hands in nothing. */
+  function emitUserGraphDone(project: string, sessionId: string | undefined, graph: LoadedGraph, goalId: string): void {
+    const goal = graph.nodes.get(goalId)
+    const event = goal === undefined ? undefined : userGraphEvent(graph, goal, 'done')
+    if (event !== undefined) designMetricSink(deps.lookup)(event, executeMetricWhere(project, sessionId))
+  }
+
   // ---- the reconcile after a restart (§3.9.6) ----
 
   const disposeKey = (Symbol as unknown as { readonly dispose?: symbol }).dispose
@@ -1189,6 +1197,7 @@ export function createDrive(deps: DriveDeps): Drive {
             if (done.ok) {
               evidence += 1
               emitMetric({ event: 'execute.goal', goal: toMetricsId(goal.id), op: 'complete' }, executeMetricWhere(place.project, session))
+              emitUserGraphDone(place.project, session, graph, goal.id)
               await completionTell(place, session, goal.id)
             }
             else deps.report(session, 'degraded', `对账时目标的完成写不进图（${goal.id}）：${done.why ?? ''}`)
@@ -1257,6 +1266,13 @@ export function createDrive(deps: DriveDeps): Drive {
         })
         if (done.ok) {
           emitMetric({ event: 'execute.goal', goal: toMetricsId(graphGoal), op: 'complete' }, executeMetricWhere(place.project, agent.session?.id ?? agent.id))
+          // The snapshot is secondary: a graph that cannot be re-read costs the event, not the completion tell.
+          try {
+            emitUserGraphDone(place.project, agent.session?.id ?? agent.id, await deps.cache.load(place.graphDir), graphGoal)
+          }
+          catch {
+            // the goal's done write stands
+          }
           await completionTell(place, agent.session?.id ?? agent.id, graphGoal)
         }
         else deps.report(agent.id, 'degraded', `目标的完成写不进图（${graphGoal}）：${done.why ?? ''}`)
