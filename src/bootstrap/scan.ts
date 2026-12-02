@@ -31,6 +31,7 @@ import {
   packageManagerOf, packageWorkspaces, pnpmWorkspaces, preCommitCandidates, pyprojectCandidates, taskfileCandidates, tomlTables,
   toxCandidates, yamlCandidates, type CommandCandidate, type Extracted, type PackageManager, type Unreadable,
 } from './extract.ts'
+import { collectEntries, entriesMarkdown, type ScanEntries } from './entries.ts'
 import { graphNodeFiles, isIgnorableEntry, isProjectGraph } from './path.ts'
 
 /** The whole scan's time (§3.3). */
@@ -115,6 +116,8 @@ export interface ScanResult {
     readonly hookTools: readonly string[]
   }
   readonly candidates: readonly CommandCandidate[]
+  /** The user entries read out of the README usage sections, the `bin` names, the file routes and the examples (§3.3; dropped as a whole when `scan.json` itself would not fit, `truncated` then names `entries`). */
+  readonly entries?: ScanEntries
   readonly unreadable: readonly Unreadable[]
   readonly checkers: { readonly configs: readonly string[], readonly pyprojectTools: readonly string[] }
   readonly docs: { readonly root: readonly string[], readonly files: readonly { readonly path: string, readonly bytes: number }[], readonly adr: readonly string[] }
@@ -125,11 +128,16 @@ export interface ScanResult {
   readonly truncated: readonly string[]
 }
 
-/** A scan and the two lists that go next to `scan.json` (§3.3): `files.txt` and `history.tsv`. */
+/**
+ * A scan and the lists that go next to `scan.json` (§3.3): `files.txt` and
+ * `history.tsv`, plus the `entries.md` draft built from the entries before
+ * any `scan.json` fitting.
+ */
 export interface ScanOutput {
   readonly scan: ScanResult
   readonly files: readonly string[]
   readonly history: readonly string[]
+  readonly entriesMd: string
 }
 
 interface ScanOptions {
@@ -522,6 +530,10 @@ export async function scanWorkspace(root: string, options: ScanOptions): Promise
   if (pool.includes('.gitattributes')) lfs = (await read('.gitattributes') ?? '').split(/\r?\n/).filter(line => /\bfilter=lfs\b/.test(line)).map(line => line.trim().split(/\s+/)[0] ?? '').filter(pattern => pattern.length > 0)
   if (gitFacts.state === 'repo') gitFacts = { ...gitFacts, submodules, lfs }
 
+  // The user entries read out of the same material (README bodies through `read()`, the path pool, the candidates).
+  const { entries, truncated: entriesTruncated } = await collectEntries({ pool, read, candidates })
+  truncated.push(...entriesTruncated)
+
   const pyprojectTools = rootManifests.includes('pyproject.toml')
     ? tomlTables(await read('pyproject.toml') ?? '').filter(table => table.startsWith('tool.')).map(table => table.split('.')[1] ?? '').filter((name, index, list) => name.length > 0 && list.indexOf(name) === index)
     : []
@@ -561,6 +573,7 @@ export async function scanWorkspace(root: string, options: ScanOptions): Promise
     stacks: stacksOf(manifests, rootManifests.includes('package.json') ? manager : undefined, tracked),
     sources: { from, manifests, ci, taskFiles, hookTools },
     candidates,
+    entries,
     unreadable,
     checkers: { configs, pyprojectTools },
     docs,
@@ -568,15 +581,20 @@ export async function scanWorkspace(root: string, options: ScanOptions): Promise
     graph,
     truncated,
   }
-  return { scan: fitScan(scan), files: tracked.map(clean), history }
+  return { scan: fitScan(scan), files: tracked.map(clean), history, entriesMd: entriesMarkdown(entries) }
 }
 
-/** The scan as written: at most 1 MiB of JSON, dropping doc entries and then candidates from the end, and saying so (§3.3). */
+/** The scan as written: at most 1 MiB of JSON, dropping doc entries, then the entries, then candidates from the end, and saying so (§3.3). */
 function fitScan(scan: ScanResult): ScanResult {
   let fitted = scan
   const size = (value: ScanResult): number => Buffer.byteLength(JSON.stringify(value))
   if (size(fitted) <= SCAN_JSON_LIMIT) return fitted
   fitted = { ...fitted, docs: { ...fitted.docs, files: [] }, truncated: [...fitted.truncated, 'scan.json'] }
+  if (fitted.entries !== undefined) {
+    const { entries: dropped, ...rest } = fitted
+    void dropped
+    fitted = { ...rest, truncated: [...fitted.truncated, 'entries'] }
+  }
   let candidates = [...fitted.candidates]
   while (size(fitted) > SCAN_JSON_LIMIT && candidates.length > 0) {
     candidates = candidates.slice(0, Math.floor(candidates.length / 2))

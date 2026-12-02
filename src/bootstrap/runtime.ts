@@ -370,6 +370,15 @@ export function bootstrapRuntime(deps: BootstrapDeps): BootstrapRuntime {
         return false
       }
     },
+    entries: async (takeover) => {
+      try {
+        const scan = JSON.parse(await readFile(join(takeoverDir(rootOf(takeover) ?? '', takeover.id), 'scan.json'), 'utf8')) as ScanResult
+        return scan.entries
+      }
+      catch {
+        return undefined
+      }
+    },
     pathBasis: () => Promise.resolve('判路依据见 scan.json'),
     trial: takeover => trialFactsOf(rootOf(takeover) ?? '', takeover),
     rulesWhole: () => deps.rulesWhole(),
@@ -494,6 +503,8 @@ export function bootstrapRuntime(deps: BootstrapDeps): BootstrapRuntime {
       try {
         const dir = takeoverDir(root, takeover.id)
         await writeScan(dir, scan)
+        // The entries draft is always written (empty body when nothing was found): the reminder and the result message point at its path.
+        await writeDraft(root, takeover.id, 'entries.md', scan.entriesMd)
         await writeDraft(root, takeover.id, 'defaults.md', defaultsMarkdown(scan.scan, scan.files, takeover.path === 'new', process.platform, relative(root, graphDir)))
         await writeDraft(root, takeover.id, 'questions.md', questionsMarkdown(questionsDraft(scan.scan, scan.files, deps.rulesWhole(), thingsAsked(graph, takeover)), takeover.id))
         await writeDraft(root, takeover.id, 'floor.md', floorMarkdown(floorDraft(scan.scan, scan.files)))

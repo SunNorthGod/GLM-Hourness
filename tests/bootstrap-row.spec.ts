@@ -501,8 +501,11 @@ test('the reminder texts carry the interview sentence on the existing and gaps p
       const text = reminderText(facts)
       assert.equal(text.includes(INTERVIEW_YIELD), path !== 'new', path)
       assert.doesNotMatch(text, /peak|pause|hold|\bwait\b/i, `${path} ${state}`)
+      assert.equal(text.includes('- .llm/bootstrap/tk-abcdefgh/entries.md'), path === 'existing', `${path} names the entries draft`)
       // Design 0.6 §5.1 caps a step notice at 2,500 characters while its own existing-project template runs to about 3,100;
-      // the existing path reaches 2,845 here. 3,000 is the cap proposed in impl-plan §7 Q4, pending the answer.
+      // the existing path reaches 2,992 here (2,879 before the entries line and the walk half-sentence of the user-entries batch;
+      // that batch's design counted a 2,845 base and 83+54-character additions, which would have hit 3,018).
+      // 3,000 is the cap proposed in impl-plan §7 Q4, pending the answer.
       assert.ok(text.length <= 3000, `${path} ${state}: ${text.length}`)
     }
   }

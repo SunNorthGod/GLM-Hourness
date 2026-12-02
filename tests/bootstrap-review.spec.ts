@@ -136,6 +136,7 @@ function reviewDepsOf(ws: string, takeover: OpenTakeover, openRound: ReviewDeps[
     graph: () => loadGraph(join(ws, 'docs', 'graph')),
     ancestor: () => Promise.resolve(true),
     testsMissing: () => Promise.resolve(false),
+    entries: () => Promise.resolve(undefined),
     pathBasis: () => Promise.resolve('已有的图，接着用'),
     trial: () => undefined,
     rulesWhole: () => false,
@@ -384,6 +385,14 @@ test('the round view: the commands in detail, the question through M3\'s validat
   assert.match(file, /# List round 1/)
   assert.match(file, /duplicate: on agreement the later one is rejected/)
   assert.match(file, /判路依据：已有的图/)
+  assert.ok(!file.includes('User entries'), 'without scan entries the raw-material section is absent')
+  // The raw-material section (user-entries design 0.2 §3) over a scan that found entries, and the gate's walk lines counted.
+  const withEntries = listFull({ ...full, entries: { usage: { found: 1, listed: 1 }, cli: { found: 0, listed: 0 }, route: { found: 2, listed: 2 }, example: { found: 0, listed: 0 }, items: [{ id: '0123456789ab', kind: 'usage', text: 'libctl import books.csv', source: { file: 'README.md', line: 57 } }, { id: '0123456789ac', kind: 'route', text: '[api] /api/books', source: { file: 'app/api/books/route.ts' } }, { id: '0123456789ad', kind: 'route', text: '/books/:id', source: { file: 'app/books/[id]/page.tsx' } }] }, walkLines: 1 })
+  assert.match(withEntries, /## User entries \(raw material, not proposals\)/)
+  assert.match(withEntries, /usage 1, cli 0, route 2, example 0 \(caps: 30\/30\/40\/10\)/)
+  assert.match(withEntries, /- 0123456789ab \[usage\] `libctl import books\.csv` — README\.md:57/)
+  assert.match(withEntries, /- 0123456789ac \[route\] \[api\] `\/api\/books` — app\/api\/books\/route\.ts/)
+  assert.match(withEntries, /walk lines in the gate: 1 \(run by the user-graph walk job, not a merge check\)/)
 })
 
 test('the tool refuses a non-main agent, a missing or new takeover, an apply in flight, a busy row, and a bad summary; the happy path returns every field (§7.2)', async () => {
