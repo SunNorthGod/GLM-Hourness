@@ -71,8 +71,8 @@ export const MISSING_CHECK_NOTICES = 1
 
 /** Output a run keeps for reading (design §6.3: 1 MiB); the log takes all of it. */
 const CHECK_OUTPUT_BYTES = 1_048_576
-/** A step waits this long past the longest limit, so a check stopped at its limit still reports in the step that started it. */
-const KILL_SETTLE_MS = 1_500
+/** A step waits this long past the longest limit, so a check stopped at its limit still reports in the step that started it. 5 s, not 1.5 s: on a loaded machine the kill and the settle can outlast 1.5 s (a 60-run loaded loop and two other lanes' full chains showed the stop notice's elapsed at 6.1-6.4 s, and twice the window ran out before the settle, so the report fell to a later step the pinning spec never runs). The step deadline still bounds the wait. */
+const KILL_SETTLE_MS = 5_000
 /** Session log directories older than this are removed, the first time a project's checks run in a process (design §6.3). */
 const LOG_KEEP_MS = 7 * 24 * 3600 * 1000
 /** Sessions the checker remembers; the oldest leaves first. */

@@ -132,7 +132,8 @@ async function rig(project: Project, attempt: Attempt, overrides: Partial<Handba
 
 /** The processing is done when the register entry is gone; poll for it. */
 async function processed(childId: string): Promise<void> {
-  for (let deadline = Date.now() + 4000; registeredAttempt(childId) !== undefined && Date.now() < deadline;) {
+  // 12 s, not 4 s: the processing does real git and graph writes, and a loaded machine can push it past a small bound (two tests of one 40-run loaded loop died on the 4 s poll with the register entry still present, the processing merely slow).
+  for (let deadline = Date.now() + 12_000; registeredAttempt(childId) !== undefined && Date.now() < deadline;) {
     await new Promise(done => setTimeout(done, 20))
   }
   assert.equal(registeredAttempt(childId), undefined, `the processing of ${childId} did not finish`)
@@ -921,7 +922,10 @@ test('an acceptance verdict on another commit is voided and re-dispatched with t
   try {
     const first = await rig1.review('why this model')
     await until(() => rig1.starts.length === 2, 'the voided round was re-dispatched')
-    await processed(rig1.starts[1].childId)
+    const second = rig1.starts[1].childId
+    await processed(second)
+    // The re-dispatch's comment is written after the activation it names (§3.1.2 step 10), and the second round's processing can end before that write lands: wait for the comment itself, not for the processing's end.
+    await until(async () => harnessTexts(await rig1.goal()).some(text => text.startsWith(`第 2 次派发 · ${second} · `)), 'the re-dispatch comment landed on the goal')
     assert.deepEqual(rig1.starts.map(start => start.model), ['probe-review', 'probe-review'])
     const texts = harnessTexts(await rig1.goal())
     assert.ok(texts.some(text => text.startsWith(`审查作废 · ${first} · the verdict names commit deadbeef0000, not the trunk commit`)), `no void comment: ${texts.join(' | ')}`)

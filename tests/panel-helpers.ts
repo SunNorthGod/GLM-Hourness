@@ -141,10 +141,10 @@ export function fakeSessions(initial: { readonly [sessionId: string]: Projection
   }
 }
 
-/** Wait until `check` holds, 4 seconds at most. */
-export async function until(check: () => boolean, what: string): Promise<void> {
+/** Wait until `check` holds, 4 seconds at most; the check may read asynchronously. */
+export async function until(check: () => boolean | Promise<boolean>, what: string): Promise<void> {
   for (let attempt = 0; attempt < 200; attempt++) {
-    if (check()) return
+    if (await check()) return
     await new Promise(resolve => { setTimeout(resolve, 20) })
   }
   throw new Error(`timed out: ${what}`)
