@@ -1,6 +1,7 @@
 # 车道进度：zc/bootstrap-entries（2026-12-02 批，接管扫描列用户入口）
 
-工作树 `.worktrees/zc-bootstrap-entries`，分支 `zc/bootstrap-entries`，基于 main `7ff5ec38`。
+工作树 `.worktrees/zc-bootstrap-entries`，分支 `zc/bootstrap-entries`，已 rebase 到 main `4d7bc85b`
+（task-13/m7-10/glm54/probe-runner 合入后）。
 任务书 `.agents/tasks/zc-1202/bootstrap-entries-impl.md`；设计依据 `user-entries-design-2026-12-02.md`
 0.2（两轮评审：CHANGES_REQUESTED→APPROVED WITH NOTES）。
 
@@ -62,12 +63,33 @@
 4. （补充，不算偏离的裁定）`pages/**`、`src/pages/**` 里 `_` 前缀段（Next/Nuxt 私有文件夹
    约定）与无扩展名文件不出路由条目；`src/routes/**` 只认 `+page.*`。L2 反例钉住。
 
-## 门禁与探针记录
+## 门禁与探针记录（最终）
 
-- build / preflight / test 三道日志在主检出 `.llm/logs/bse-{build,preflight,test}.log`
-  （退出码在日志末行），SHA-256 拷贝记录在 `%TEMP%\glm-hourness-logs-1202\`。
-- 全量探针：收尾跑一次（锁由 runner 管）；`bootstrap-existing` 新断言与 `bootstrap-gaps`
-  新断言随全量跑；登记情况——扩既有场景标签，未新增场景 id，`CHECK_SCENARIO_PREFIXES` /
-  `CHECK_SCENARIO_LABELS` 不需要新条目（既有标签已覆盖）。
-- `tests/env-checks.spec.ts` 的真睡眠用例在全量链上按已知 flake 处理过一次（经验板
-  C-fdee98/L-2d68e6）：高载下上限带 5.x 的断言测到 6.3 s；单跑复跑定性，不改产品代码。
+- 提交序列（rebase 后）：`2636c9fa` 实现 → `c0114d07` 探针 → `6a3bf3f9` 进度 → `d3fb245c`
+  探针修复（walk 建议行原样进门禁提议，见下）。rebase 只 `package.json` 一步手工解
+  （test:2 取 main 的 probe-isolation；test:3 保留 bootstrap-entries、找回 main 的
+  calibrate-score），`tests/bootstrap-row.spec.ts` 与 `run-probe.mjs` 自动合；钉住的
+  ≤ 3,000 断言还在（现为 `tests/bootstrap-row.spec.ts:509`）。
+- 三道门禁（rebase 后的树）：build EXIT=0、preflight EXIT=0、test EXIT=0（4,158 通过 /
+  0 失败，含 `bootstrap-entries.spec.ts` 16 例）。日志 `.llm/logs/bse-{build,preflight,test}.log`，
+  SHA-256 在 `%TEMP%\glm-hourness-logs-1202\`（build `0578c570…`、preflight `fdf1f004…`、
+  test `1d0b052f…`）。
+- 全量探针第 1 轮（`.llm/logs/bse-probe-run1.log`，run 目录 01-37-47Z，commit `6a3bf3f9`）：
+  641 PASS / 4 FAIL / EXIT=1。归因：2 FAIL 是 `env-checks-timeout` 真睡眠计时
+  （elapsedMs 5985 进位成「stopped after 6.0 s」，经验板 C-fdee98/L-2d68e6 的已知高载
+  flake 族；env 模块本批未动）；2 FAIL 是本车道脚本错——`bsRoundTail` 给已自带反引号的
+  建议行又包一层，`parseGateNorm` 的单层剥引把整行读成 prose（walks []; commands 1；
+  review-1.md 无 walk 计数），`d3fb245c` 改为原样喂行。
+- 全量探针第 2 轮（`.llm/logs/bse-probe.log`，run 目录 02-28-05Z，verdict.json commit
+  = `d3fb245c`）：644 PASS / 1 FAIL / EXIT=1。本批全部 6 条 entries/walk 检查 PASS
+  （entries.md 计数与建议行、门禁 walks 恰一条含 {flow} 且不在 commands、收尾指路句、
+  review-1.md 原料节与 walk 计数、gaps 的 entries.md 照写且提醒不提）。唯一 FAIL 是
+  `rules-peak-stop-exit` V13——同一检查第 1 轮 PASS，两次运行间 rules 代码逐字节相同，
+  且两轮期间 orchestrator 的全量探针在并行跑（Temp 有 01:59/02:08/02:28/02:37/02:52
+  五个其他 run 目录），归因高载 flake、不在本批改动面内；由 orchestrator 在 main 的
+  静默档合并门禁裁决。
+- 登记情况：扩既有场景（bootstrap-existing/gaps 的检查），未新增场景 id，
+  `CHECK_SCENARIO_PREFIXES` / `CHECK_SCENARIO_LABELS` 不需要新条目。
+- 备注：`d3fb245c` 只动 `scripts/probe/run-probe.mjs` 一行（不在 build/preflight 面；
+  test:1 的 check-lint 覆盖 scripts/，该行只是去掉一层字符串拼接），三道门禁的数字
+  来自其前一提交的树；main 合并门禁会全量复跑覆盖。
