@@ -6,8 +6,9 @@
  * thing to do here is to open it. The page puts where to read into
  * ScriptReadContext; without it the text cannot be read and the line says so.
  */
-import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactElement, type SyntheticEvent } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react'
 import type { WorkspaceFilesRemote } from '../dsh.ts'
+import { PlainDetails } from './common.tsx'
 import { projectRootOfView, readScriptText, scriptTextHead, type ScriptText } from './script-text.ts'
 
 /** Where a page reads its scripts: the session's files and the board's view.json, whose directory names the project root. */
@@ -28,8 +29,8 @@ export function ScriptDetails({ lines, file }: { readonly lines: readonly string
   const reading = useRef<AbortController | null>(null)
   useEffect(() => () => { reading.current?.abort() }, [])
   if (lines.length === 0 && file === null) return null
-  const onToggle = (event: SyntheticEvent<HTMLDetailsElement>): void => {
-    if (!event.currentTarget.open || file === null) return
+  const onToggle = (open: boolean): void => {
+    if (!open || file === null) return
     reading.current?.abort()
     const project = read === null ? null : projectRootOfView(read.viewFile)
     if (read === null || project === null) {
@@ -46,11 +47,10 @@ export function ScriptDetails({ lines, file }: { readonly lines: readonly string
       })
   }
   return (
-    <details onToggle={onToggle}>
-      <summary>讲细点</summary>
+    <PlainDetails onToggle={onToggle}>
       {lines.map((line, index) => <div key={`${index}:${line}`}>{line}</div>)}
       {file === null || shown === null ? null : <div>{scriptTextHead(shown, file)}</div>}
       {shown?.kind === 'text' ? <pre style={TEXT_STYLE}>{shown.text}</pre> : null}
-    </details>
+    </PlainDetails>
   )
 }

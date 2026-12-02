@@ -3778,11 +3778,18 @@ const quotaMain = [
   quotaStill,
   { text: 'The drive waits for the quota; the person can still talk to me.' },
 ]
+// The board's row rides enabled with the sessions overlay: the view check reads
+// the quota stop from view.json, which only the loop board's beats write (the
+// drive row alone, as DRIVE_ON has it, writes drive.jsonl but no view).
+const QUOTA_ROWS = ['- id: glm-hourness/execute', '  disabled: false', '- id: glm-hourness/loops', '  disabled: false', '- id: glm-hourness/rules', '  disabled: true']
 const execQuota = designScenario(EXEC_QUOTA, 'glm-5.3-flash', ws => [
   { tool: { name: 'Read', arguments: { file_path: join(ws, 'README.md') } }, other: { line: '/wish', say: DRIVE_PERSON.start } },
   { tool: { name: 'DeferredToolCall', arguments: { name: 'probe_wait_goal', input: { steps: [{ phase: 'blocked', code: 'hourness-quota-wait' }], timeoutMs: 90_000 } } } },
+  // The loop board beats every 60 s and rewrites view.json after the beat; the sleep lets one
+  // beat land past the quota-wait line, so the view check below finds quotaWait on disk.
+  mergeSleep(65, 'let the loop board beat once and carry the quota stop into view.json'),
   { text: 'done' },
-], { git: true, extra: [...DRIVE_ON, ...dispatchRow(join(runDir, EXEC_QUOTA, 'dispatch.jsonl'), { watch: 'probe-other-' })], others: [quotaMain] })
+], { git: true, extra: [...QUOTA_ROWS, ...SESSIONS_ROW, ...dispatchRow(join(runDir, EXEC_QUOTA, 'dispatch.jsonl'), { watch: 'probe-other-' })], others: [quotaMain] })
 
 // E8 (M7 design §3.9.7, §3.7.5, §9.1 glm-exec-modules, R5-F1, U30): the two
 // loops on the real runtime. The goal is split into module-a and module-b;
@@ -5262,11 +5269,13 @@ function quotaChecks() {
   const waited = notes.find(entry => entry.kind === 'wait-goal' && entry.goal?.blockedReason?.code === 'hourness-quota-wait')
   const goalNode = wsNode(ws, 'goal-1')
   const line = jsonl(join(ws, '.llm', 'execute', 'drive.jsonl')).find(record => record.op === 'quota-wait')
+  const view = readJsonOf(join(ws, '.llm', 'loops', 'view.json'))
   const still = main[quotaMain.indexOf(quotaStill) + 1]
   const idleBlocked = notes.some(entry => entry.kind === 'watch-goal' && entry.operation === 'block' && entry.goal?.blockedReason?.code === 'hourness-idle-rounds')
   return [
     [`exec quota: the seeded spent window blocks the drive hourness-quota-wait at the first goal round, with the seeded reset instant in the message, and no idle block fired`, blocked !== undefined && String(blocked.goal?.blockedReason?.message ?? '').startsWith(`Waiting for the GLM quota to reset at ${resetClock(quotaResetAt)}: the five-hour window is spent.`) && waited?.ok === true && !idleBlocked, `${blocked?.goal?.blockedReason?.message?.slice(0, 140) ?? 'no block'}; waited ${waited?.ok ?? 'none'}`],
     [`exec quota: drive.jsonl holds the quota-wait line with the seeded reset instant`, line !== undefined && Math.abs(Date.parse(line.until) - quotaResetAt) < 60_000 && line.goal !== undefined, JSON.stringify(line ?? null)],
+    [`exec quota: the loop board's view carries the quota stop with the reset instant, the field the home page's 推进停住 line reads (plain-ui 1.3 §4.7 item 8 (d))`, view?.quotaWait !== undefined && Math.abs(Date.parse(view.quotaWait.until) - quotaResetAt) < 60_000, JSON.stringify(view?.quotaWait ?? null)],
     [`exec quota: the main agent's own step after the block runs — the drive stops, the person can still talk to it`, still !== undefined && lastToolResult(still)?.isError !== true, `${main.length} request(s); ${(lastToolResult(still)?.text ?? 'no result').slice(0, 100)}`],
     [`exec quota: the goal is not marked done and the run ends clean with nothing from the execute row on stderr (the timer's resume after the grace is pinned in L2 by tests/execute-quota.spec.ts)`, goalNode !== undefined && goalNode.status !== 'done' && execQuota.status === 0 && pluginStderrClean(EXEC_QUOTA), `goal-1 ${goalNode?.status ?? 'none'}; exit ${execQuota.status}; ${stderrOf(EXEC_QUOTA).split('\n').find(line => line.includes('execute')) ?? 'no execute line'}`],
   ]

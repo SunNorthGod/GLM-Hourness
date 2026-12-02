@@ -141,7 +141,9 @@ function cutLine(text: string): string {
  * view's data names, from the same view.json the page reads: the main
  * agent's line for a state the home page names (HolderView.state — archived,
  * not-found, another window past the hand-over's five minutes, unreadable),
- * else the first script entry whose file is no longer the agreed version.
+ * else the drive's quota stop (plain-ui 1.3 §4.7 item 8 (d): the reset
+ * instant comes with the stop, or there is no line), else the first script
+ * entry whose file is no longer the agreed version.
  * The ladder's other lines wait for the view to carry their facts — the GLM
  * login rejection (machine-level), three runs without a pass in a row, a DSH
  * reminder rebuilt the same day, a plugin's entries it cannot read — and
@@ -150,6 +152,7 @@ function cutLine(text: string): string {
 export function loopsHomeLine(view: LoopsView | null): string | null {
   if (view === null) return null
   if (view.holder?.state !== undefined) return cutLine(view.holder.line)
+  if (view.quotaWait !== undefined) return cutLine(`推进停住：${momentText(view.quotaWait.until)} 重置，之后自己接上`)
   const changed = view.entries.find(entry => entry.scriptStanding === 'changed')
   return changed === undefined ? null : cutLine(`循环板：「${changed.title}」的脚本改过了，先不跑`)
 }

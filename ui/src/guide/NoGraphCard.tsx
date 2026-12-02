@@ -14,7 +14,9 @@ import { useCallback, useEffect, useMemo, useSyncExternalStore, type ReactElemen
 import type { ClientContext, RemoteRoot, SessionSlotProps, SessionsClient } from '../dsh.ts'
 import { cwdKeyOf } from '../graph/main-chat.ts'
 import { useGraph } from '../flow/session.ts'
-import { useBlank } from '../wish/hooks.ts'
+import { WishButtons, type EntryServices } from '../wish/Buttons.tsx'
+import { useBlank, useDraft, useWishRegistered } from '../wish/hooks.ts'
+import { WISH_TEXT, buildGraphButtonShown } from '../wish/model.ts'
 import { WISH_CSS } from '../wish/styles.ts'
 import { noGraphKey, readStamp, writeStamp } from './state.ts'
 
@@ -28,9 +30,11 @@ const STAY_MS = 5_000
 const isWindows = (): boolean => typeof navigator === 'object' && /windows/i.test(navigator.userAgent)
 
 function makeCard(remote: RemoteRoot, sessions: SessionsClient): (props: SessionSlotProps) => ReactElement | null {
-  return function NoGraphCard({ sessionId, useSession }: SessionSlotProps): ReactElement | null {
+  return function NoGraphCard({ sessionId, useSession, useInput, inputActions }: SessionSlotProps): ReactElement | null {
     const blank = useBlank(sessions, sessionId, useSession)
     const snapshot = useGraph(remote, sessionId, blank)
+    const wishRegistered = useWishRegistered(remote, sessions, sessionId)
+    const draft = useDraft(useInput)
     const cwd = useSyncExternalStore(
       useCallback(listener => sessions.list.subscribe(listener), [sessions]),
       useCallback(() => sessions.list.getSnapshot().byId[sessionId]?.cwd, [sessions, sessionId]),
@@ -43,13 +47,20 @@ function makeCard(remote: RemoteRoot, sessions: SessionsClient): (props: Session
       const timer = setTimeout(() => { writeStamp(window.localStorage, key, new Date().toISOString()) }, STAY_MS)
       return () => { clearTimeout(timer) }
     }, [shown, key])
+    const services: EntryServices = useMemo(() => ({ remote, sessionId, inputActions, draft }), [sessionId, inputActions, draft])
     if (!shown) return null
     return (
       <div className="hw-card" role="region" aria-label="还没有项目图">
         <style>{WISH_CSS}</style>
         <h2 className="hw-title">这个工作区还没有项目图</h2>
         <p className="hw-body">项目图记下这个项目要做成什么、接下来做什么、哪些要你回话。有了它，主 Agent 才能接手。</p>
-        <div className="hw-hint">在对话里说 /wish：主 Agent 接管这里，问清要做什么，项目图随之建起来。</div>
+        {/* The takeover row and /wish ship together, so /wish registered is the panel's reading of the row being in (§1.4 item 14).
+            The click walks M3 WishCard's start road (plain-ui §10.3 item 7): it writes "/wish " into the empty input, the same
+            draftPlan path with the copy fallback — the card itself executes no command. */}
+        {buildGraphButtonShown(wishRegistered)
+          ? <WishButtons services={services} enter openGoal={false} size="md" label={WISH_TEXT.buildGraph} />
+          : null}
+        <div className="hw-hint">在对话里发 /wish：主 Agent 先看一遍这个项目再接手。</div>
       </div>
     )
   }

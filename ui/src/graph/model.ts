@@ -13,6 +13,14 @@ import { goalOf } from '../../../src/graph/stage.ts'
 import { isUserNode, userGraphOf } from '../../../src/graph/user-graph.ts'
 
 /**
+ * The word of the fold's line by its state (plain-ui 1.3 §1.3 item 5): folded
+ * it offers 讲细点, open it reads 说重点 — the pair the panel design names,
+ * and the only thing either control does is change the display. Folded
+ * (common.tsx) and the boards' plain expander read it.
+ */
+export const plainFoldWord = (open: boolean): string => open ? '说重点' : '讲细点'
+
+/**
  * First 12 hex digits of the SHA-256 of some bytes: the revision store.ts
  * computes with node:crypto. Web Crypto takes only ArrayBuffer-backed views,
  * and the remote's bytes may sit on any buffer, so the digest reads a copy.

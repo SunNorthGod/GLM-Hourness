@@ -9,6 +9,7 @@
 import { TextShimmer } from '@deepseek-ai/dsh-client-ui-primitives'
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactElement } from 'react'
 import type { ClientContext, RemoteRoot, SessionsClient } from '../dsh.ts'
+import { PlainDetails } from '../graph/common.tsx'
 import { registerBoard } from '../graph/boards.ts'
 import { holdMetricsSource, metricsBoard, stampOf, type MetricsSnapshot } from './board.ts'
 
@@ -70,14 +71,13 @@ function MetricsContent({ snapshot, loading }: { readonly snapshot: MetricsSnaps
               {group.note === undefined ? null : <div className="glmm-note">{group.note}</div>}
             </section>
           ))}
-          <details className="glmm-fold">
-            <summary>讲细点</summary>
+          <PlainDetails className="glmm-fold">
             <div className="glmm-note">依据：{view.basis}</div>
             {view.groups.flatMap(group =>
               group.rows.filter(row => row.note !== undefined).map(row => (
                 <div key={`${group.id} ${row.label}`} className="glmm-note">{row.label}：{row.note}</div>
               )))}
-          </details>
+          </PlainDetails>
         </>
       )}
       <div className="glmm-foot">这些数每小时自动重算一次，打开这里就能看到最新结果</div>

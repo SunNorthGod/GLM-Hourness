@@ -16,6 +16,7 @@ import { TextShimmer } from '@deepseek-ai/dsh-client-ui-primitives'
 import { useCallback, useEffect, useState, useSyncExternalStore, type ReactElement } from 'react'
 import type { ClientContext, RemoteRoot, SessionsClient } from '../dsh.ts'
 import { registerBoard } from '../graph/boards.ts'
+import { PlainDetails } from '../graph/common.tsx'
 import { ScriptDetails, ScriptReadContext } from '../graph/ScriptDetails.tsx'
 import { loopsBoard } from './board.ts'
 import { buildLoopsPage, type LoopItem, type LoopsPageModel } from './model.ts'
@@ -97,10 +98,9 @@ function Body({ model }: { readonly model: LoopsPageModel }): ReactElement {
             <div key={item.id}>
               {item.text}
               {item.detail.length === 0 ? null : (
-                <details>
-                  <summary>讲细点</summary>
+                <PlainDetails>
                   {item.detail.map(line => <div key={line}>{line}</div>)}
-                </details>
+                </PlainDetails>
               )}
             </div>
           ))}

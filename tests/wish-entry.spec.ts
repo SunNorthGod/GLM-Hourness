@@ -13,6 +13,7 @@ import {
   WISH_OFF_COMMAND,
   WISH_TEXT,
   afterRead,
+  buildGraphButtonShown,
   cardActions,
   cardMode,
   draftPlan,
@@ -54,6 +55,13 @@ test('the card shows in full for a blank, ordinary session of a workspace with a
 test('a blank session that already is the main agent shows the exit line, whether or not /wish is listed', () => {
   assert.equal(cardMode(facts({ main: true })), 'exit')
   assert.equal(cardMode(facts({ main: true, wishRegistered: false })), 'exit')
+})
+
+test('the no-graph card\'s 建一张项目图 button shows only with the takeover row in (/wish registered), and its words ride the entry\'s table', () => {
+  assert.equal(buildGraphButtonShown(true), true)
+  assert.equal(buildGraphButtonShown(false), false)
+  assert.equal(buildGraphButtonShown(undefined), false, 'the command list not read yet (or the read failed): no button until it is in')
+  assert.ok(humanStrings().includes(WISH_TEXT.buildGraph), 'the button\'s words are part of the entry\'s text table')
 })
 
 test('the card shows nothing for a session that has started, a workspace without a graph, or /wish not registered', () => {

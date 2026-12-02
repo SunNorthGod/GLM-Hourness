@@ -17,6 +17,7 @@ import { TextShimmer } from '@deepseek-ai/dsh-client-ui-primitives'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement, type RefObject } from 'react'
 import type { ClientContext, RemoteRoot, SessionsClient } from '../dsh.ts'
 import { registerBoard } from '../graph/boards.ts'
+import { PlainDetails } from '../graph/common.tsx'
 import { ScriptDetails, ScriptReadContext } from '../graph/ScriptDetails.tsx'
 import { holdSource, type GraphSnapshot, type GraphSource } from '../graph/source.ts'
 import { rulesBoard } from './board.ts'
@@ -56,15 +57,10 @@ const RULES_CSS = `
 .glmr-jump{padding:0;border:0;background:none;color:var(--g-link);font:inherit;font-size:12px;text-align:left;text-decoration:underline;cursor:pointer}
 `
 
-/** 讲细点 over some lines; nothing when there are none. */
+/** 讲细点 over some lines; nothing when there are none. Open, the same line reads 说重点 (plain-ui §1.3 item 5). */
 function Details({ lines }: { readonly lines: readonly string[] }): ReactElement | null {
   if (lines.length === 0) return null
-  return (
-    <details>
-      <summary>讲细点</summary>
-      {lines.map((line, index) => <div key={`${index}:${line}`}>{line}</div>)}
-    </details>
-  )
+  return <PlainDetails>{lines.map((line, index) => <div key={`${index}:${line}`}>{line}</div>)}</PlainDetails>
 }
 
 /** The link down to the waiting work: it only scrolls the page. */

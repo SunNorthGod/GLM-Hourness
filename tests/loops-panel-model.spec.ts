@@ -10,7 +10,7 @@ import { LOOP_DEFAULTS } from '../src/loops/defaults.ts'
 import { LOOP_EVENT_TABLE } from '../src/loops/events.ts'
 import type { LoopEntry, LoopEntryDefinition, PersonEntry } from '../src/loops/model.ts'
 import { nextOccurrence } from '../src/loops/trigger.ts'
-import { buildView, momentText, runLine, type LoopsView, type ScriptStanding, type ViewRuntime } from '../src/loops/view.ts'
+import { buildView, momentText, quotaWaitOfJournal, runLine, type LoopsView, type ScriptStanding, type ViewRuntime } from '../src/loops/view.ts'
 import type { StatusItem } from '../src/shared/status.ts'
 import { holderViewOf, scriptStandingOf } from '../src/loops/boards.ts'
 import { WRITER_HELD_MS } from '../src/loops/holder.ts'
@@ -311,12 +311,15 @@ test('the view carries a script entry\'s standing and the holder state the home 
   assert.equal(holderViewOf(undefined, Date.parse(AT)), undefined)
 })
 
-test('the home page\'s line is the ladder of design §8.3 over the view\'s facts: the holder\'s four states first, then a script no longer the agreed version', () => {
+test('the home page\'s line is the ladder of design §8.3 over the view\'s facts: the holder\'s four states first, then the drive\'s quota stop, then a script no longer the agreed version', () => {
   const withStanding = (view: LoopsView, standing: ScriptStanding | undefined): LoopsView =>
     ({ ...view, entries: view.entries.map(entry => entry.id === 'u-00000001' ? { ...entry, ...(standing === undefined ? {} : { scriptStanding: standing }) } : entry) })
+  const withQuotaWait = (view: LoopsView, until: string): LoopsView => ({ ...view, quotaWait: { until } })
   const archived = { line: '主 Agent 的会话已归档：在一个会话里打 /wish here', state: 'archived' } as const
   assert.equal(loopsHomeLine({ ...richView(), holder: archived }), archived.line, 'the holder\'s line verbatim, one source with the page head')
   assert.equal(loopsHomeLine(withStanding({ ...richView(), holder: archived }, 'changed')), archived.line, 'the holder\'s states come first in the ladder')
+  assert.equal(loopsHomeLine(withQuotaWait(withStanding(richView(), 'changed'), '2026-11-02T03:30:00.000Z')),
+    `推进停住：${momentText('2026-11-02T03:30:00.000Z')} 重置，之后自己接上`, 'the quota stop names the reset instant and stands before the script line')
   assert.equal(loopsHomeLine(withStanding(richView(), 'changed')), '循环板：「重启之后查一下服务」的脚本改过了，先不跑')
   assert.equal(loopsHomeLine(withStanding(richView(), 'missing')), null, 'a gone or oversized script is the entry\'s own line, not the home page\'s')
   assert.equal(loopsHomeLine(richView()), null, 'nothing of the ladder stands')
@@ -326,6 +329,20 @@ test('the home page\'s line is the ladder of design §8.3 over the view\'s facts
   const title = '很'.repeat(70)
   const cut = loopsHomeLine({ ...long, entries: long.entries.map(entry => entry.id === 'u-00000001' ? { ...entry, title } : entry) })
   assert.ok(cut !== null && [...cut].length === 60 && cut.endsWith('…') && cut.startsWith('循环板：「'), `a longer line is cut to 60 code points, got: ${cut}`)
+})
+
+test('the drive\'s quota stop rides the view from the journal lines (plain-ui 1.3 §4.7 item 8 (d)): a standing wait, one answered or expired has none', () => {
+  const NOW = Date.parse(AT)
+  const wait = { op: 'quota-wait', at: '2026-11-02T00:00:00.000Z', goal: 'g-1', until: '2026-11-02T03:00:00.000Z' }
+  assert.deepEqual(quotaWaitOfJournal([wait], NOW), { until: '2026-11-02T03:00:00.000Z' })
+  assert.equal(quotaWaitOfJournal([{ ...wait, until: '2026-11-02T00:30:00.000Z' }], NOW), undefined, 'a reset that has passed is no stop')
+  assert.equal(quotaWaitOfJournal([{ ...wait }, { op: 'resume', at: '2026-11-02T01:00:00.000Z', goal: 'g-1' }], NOW), undefined, 'a resume of the goal answers the wait')
+  assert.equal(quotaWaitOfJournal([{ ...wait }, { op: 'pause', at: '2026-11-02T01:00:00.000Z', goal: 'g-1' }], NOW), undefined, 'a pause of the goal answers the wait')
+  assert.deepEqual(quotaWaitOfJournal([{ ...wait }, { op: 'resume', at: '2026-11-02T01:00:00.000Z', goal: 'g-2' }], NOW), { until: '2026-11-02T03:00:00.000Z' }, 'another goal\'s resume does not')
+  assert.equal(quotaWaitOfJournal([{ op: 'start', at: '2026-11-02T00:00:00.000Z' }], NOW), undefined, 'no wait in the journal, no stop')
+  const until = '2026-11-02T03:00:00.000Z'
+  assert.deepEqual(buildView({ at: AT, project: 'p', plugin: [], board: undefined, events: LOOP_EVENT_TABLE, quotaWait: { until } }).quotaWait, { until })
+  assert.equal(buildView({ at: AT, project: 'p', plugin: [], board: undefined, events: LOOP_EVENT_TABLE }).quotaWait, undefined, 'nothing to read, no field')
 })
 
 test('the page model carries the work lines and the script\'s file; a plugin entry has none', () => {
