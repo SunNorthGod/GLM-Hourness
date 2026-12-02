@@ -122,6 +122,18 @@ export interface DoneRecord {
   readonly exits?: number[]
   readonly delivery?: 'steer' | 'inject' | 'followup' | 'dsh'
   readonly messageId?: string
+  /**
+   * The process that accounts this delivery (metrics §4.4 shapes: ids and
+   * numbers), written by the runner's `record` for every record that carries
+   * a `delivery`: its pid, when this runner started running the project, and
+   * the DSH profile the host runs under (rc.3 app-boot `ProfileContext.name`),
+   * the last only while the host gave one. A delivery another host made and
+   * this runner only observed still says this runner's identity: the record
+   * is the ledger's, not the deliverer's.
+   */
+  readonly pid?: number
+  readonly startedAt?: string
+  readonly profile?: string
 }
 
 export interface DuplicateRecord {

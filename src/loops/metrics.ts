@@ -50,6 +50,9 @@ export function metricEventOf(record: LoopRecord): EmittedEvent | undefined {
           ...(record.outputBytes === undefined ? {} : { outputBytes: record.outputBytes }),
           ...(record.delivery === undefined ? {} : { delivery: record.delivery }),
           ...(record.messageId === undefined ? {} : { messageId: record.messageId }),
+          ...(record.pid === undefined ? {} : { pid: record.pid }),
+          ...(record.startedAt === undefined ? {} : { startedAt: record.startedAt }),
+          ...(record.profile === undefined ? {} : { profile: record.profile }),
         },
       }
     case 'loop-duplicate':

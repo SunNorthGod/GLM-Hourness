@@ -265,6 +265,8 @@ export interface LoopWorldOptions {
   readonly schedule?: () => ScheduleService | undefined
   /** How the main agent's session reads; the default is what the holder record file says. */
   readonly holder?: () => HolderState
+  /** The DSH profile the host runs under, as the row reads it from `profileContext`; it rides the delivery records (records.ts `DoneRecord`). */
+  readonly profile?: string
 }
 
 /**
@@ -349,6 +351,7 @@ export async function loopWorldOf(root: string, options: LoopWorldOptions = {}, 
     ...(options.holder === undefined ? {} : { holder: options.holder }),
     ...(options.peak === undefined ? {} : { peak: options.peak }),
     ...(options.waiting === undefined ? {} : { waiting: options.waiting }),
+    ...(options.profile === undefined ? {} : { profile: options.profile }),
   }
   const runtime = createProjectRuntime({ ...deps, report: (text, level) => { told.push({ text, level }) } })
   // Every record of this process is kept for the assertions as well as handed to the metrics journal.

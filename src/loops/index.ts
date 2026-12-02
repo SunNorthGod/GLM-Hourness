@@ -81,7 +81,7 @@ import type { StoreIo } from '../rules/store.ts'
 import { realStoreIo } from '../rules/store.ts'
 import { statSync, readFileSync } from 'node:fs'
 import { realLockEnvironment } from '../data/lock.ts'
-import { emitMetric } from '../shared/metrics.ts'
+import { emitMetric, toMetricsId } from '../shared/metrics.ts'
 import { nextPeakChange, pricingService, quotaOf } from '../shared/pricing.ts'
 import { quotaLines, type QuotaView } from '../shared/quota.ts'
 import { PEAK_LEVEL_WORDS, PEAK_REDUCE_GLM_WORKERS, peakModeService, type PeakModeState } from '../shared/peak-mode.ts'
@@ -301,6 +301,19 @@ export function apply(ctx: LoopsContext, config: LoopsConfig = {}): () => void {
     health.reactivate(...activation())
   }
   const hasPricing = (): boolean => pricingService(ctx, text => { say(text, 'info') }) !== undefined
+  /**
+   * The DSH profile this host runs under (rc.3 app-boot `ProfileContext.name`,
+   * "Present only in a profile launched by dsh"), shaped by `toMetricsId` (§4.4,
+   * a name outside the id grammar reads as `other`): it rides every delivery
+   * record the board writes (records.ts `DoneRecord`), so the ledger says which
+   * composition wrote it. Undefined outside a profile launch (headless, the
+   * probe).
+   */
+  const profile = ((): string | undefined => {
+    const value: unknown = typeof ctx.get === 'function' ? ctx.get('profileContext') : undefined
+    const profileName = (value as { readonly name?: unknown } | undefined)?.name
+    return typeof profileName === 'string' && profileName.length > 0 ? toMetricsId(profileName) : undefined
+  })()
   const registry = createRegistry({
     report: (text) => { say(text, 'degraded') },
     channel: () => hasPricing() ? CHANNEL_EVENTS : [],
@@ -463,6 +476,7 @@ export function apply(ctx: LoopsContext, config: LoopsConfig = {}): () => void {
       delay,
       pid: config.lock?.pid ?? process.pid,
       boot: () => config.lock?.bootTime?.() ?? realLockEnvironment.bootTime?.() ?? Date.now(),
+      ...(profile === undefined ? {} : { profile }),
       ctx,
       report: say,
       reportState,

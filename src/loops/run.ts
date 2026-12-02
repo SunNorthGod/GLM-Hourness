@@ -80,7 +80,7 @@ import { createRunLock, type LockStand } from './lock.ts'
 import { watchPaths, type WatchDeps, type Watched } from './file-watch.ts'
 import { metricEventOf } from './metrics.ts'
 import { createPeakEnd, peakLevelOf, type PeakEnd } from './peak.ts'
-import { eventId, firedRecord, reasonCode, ruleReason, runId, type LoopRecord, type RunOutcome, type RunReason } from './records.ts'
+import { eventId, firedRecord, reasonCode, ruleReason, runId, type DoneRecord, type LoopRecord, type RunOutcome, type RunReason } from './records.ts'
 import type { LoopsRegistry } from './registry.ts'
 import { commandText, runCommand, runScript, sweepRunCopies, WORK_TIMEOUT_MS, type HookEnvelope, type ScriptResult } from './script.ts'
 import { matchesFilter } from './trigger.ts'
@@ -108,6 +108,13 @@ export interface ProjectDeps {
   readonly delay: (run: () => void, ms: number) => () => void
   readonly pid: number
   readonly boot: () => number
+  /**
+   * The DSH profile this host runs under (rc.3 app-boot `ProfileContext.name`),
+   * shaped by `toMetricsId` (§4.4); undefined when the host gave none (a
+   * process not launched by a profile). It rides every delivery record
+   * (records.ts `DoneRecord`), so the ledger says which composition wrote it.
+   */
+  readonly profile?: string
   /**
    * The host, for the main agent's side of the board: the holder record, the
    * schedule service, the live agents and the session controller (holder.ts,
@@ -259,10 +266,20 @@ export function createProjectRuntime(deps: ProjectDeps): ProjectRuntime {
   const scriptWindows = new Map<string, { running: boolean, until?: number }>()
 
   const iso = (): string => new Date(deps.now()).toISOString()
+  /**
+   * The identity this runner puts on every delivery record (records.ts
+   * `DoneRecord.pid/startedAt/profile`): the journal must say which process
+   * accounted a delivery — two hosts share one schedule storage, and a
+   * delivery a runner only observed is otherwise indistinguishable from one
+   * it made itself (2026-12-02 no-adapter). The fields are ids and numbers
+   * (metrics §4.4); the profile arrives shaped from the row (index.ts).
+   */
+  const hostStamp: Pick<DoneRecord, 'pid' | 'startedAt' | 'profile'> = { pid: deps.pid, startedAt, ...(deps.profile === undefined ? {} : { profile: deps.profile }) }
   // One metrics event per record, at the same moment (metrics design §12 step 6): a metrics row that is
   // absent or failing is the journal's loss to count, never the run's.
   const record = (line: LoopRecord): void => {
-    const event = metricEventOf(line)
+    const stamped = line.kind === 'loop-done' && line.delivery !== undefined ? { ...line, ...hostStamp } : line
+    const event = metricEventOf(stamped)
     if (event !== undefined) emitMetric(ctx, event, { dir: line.project })
   }
 

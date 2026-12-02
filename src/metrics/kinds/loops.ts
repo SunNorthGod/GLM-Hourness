@@ -32,6 +32,9 @@ const TABLES = [
     { name: 'outputBytes', type: 'int', optional: true },
     { name: 'delivery', type: 'id', optional: true },
     { name: 'messageId', type: 'id', optional: true },
+    { name: 'pid', type: 'int', optional: true },
+    { name: 'startedAt', type: 'id', optional: true },
+    { name: 'profile', type: 'id', optional: true },
   ] },
   { name: 'loop-entry', fields: [
     { name: 'entry', type: 'id' },
