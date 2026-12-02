@@ -83,7 +83,8 @@ main `2d2aae41`，交回前变基到 main `78590848`（docs 对账车道先合�
   最后一条——同一场景第一轮绿、第二轮报别的、第三轮报这个，是探针宿主里
   agents 服务与计时的运行间非确定性；本车道对该场景的代码与 main 逐字节相同
   （`git diff main -- scripts/probe/run-probe.mjs` 只有额度场景的两块）。
-  定向复跑 `--only rules-handover` 另行记录。
+  定向复跑 `--only rules-handover`（同树、机器空闲）：15/15 全过、exit 0——
+  三红是探针宿主的运行间非确定性，不是树上代码的差异。
 - 归编排方/探针车道：rules-handover 的运行间非确定性（建议给该场景配
   SESSIONS_ROW 或放宽序号取数）。
 
