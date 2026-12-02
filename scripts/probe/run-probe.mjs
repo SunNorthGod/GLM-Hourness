@@ -3752,6 +3752,10 @@ const quotaMain = [
   quotaStill,
   { text: 'The drive waits for the quota; the person can still talk to me.' },
 ]
+// The board's row rides enabled with the sessions overlay: the view check reads
+// the quota stop from view.json, which only the loop board's beats write (the
+// drive row alone, as DRIVE_ON has it, writes drive.jsonl but no view).
+const QUOTA_ROWS = ['- id: glm-hourness/execute', '  disabled: false', '- id: glm-hourness/loops', '  disabled: false', '- id: glm-hourness/rules', '  disabled: true']
 const execQuota = designScenario(EXEC_QUOTA, 'glm-5.3-flash', ws => [
   { tool: { name: 'Read', arguments: { file_path: join(ws, 'README.md') } }, other: { line: '/wish', say: DRIVE_PERSON.start } },
   { tool: { name: 'DeferredToolCall', arguments: { name: 'probe_wait_goal', input: { steps: [{ phase: 'blocked', code: 'hourness-quota-wait' }], timeoutMs: 90_000 } } } },
@@ -3759,7 +3763,7 @@ const execQuota = designScenario(EXEC_QUOTA, 'glm-5.3-flash', ws => [
   // beat land past the quota-wait line, so the view check below finds quotaWait on disk.
   mergeSleep(65, 'let the loop board beat once and carry the quota stop into view.json'),
   { text: 'done' },
-], { git: true, extra: [...DRIVE_ON, ...dispatchRow(join(runDir, EXEC_QUOTA, 'dispatch.jsonl'), { watch: 'probe-other-' })], others: [quotaMain] })
+], { git: true, extra: [...QUOTA_ROWS, ...SESSIONS_ROW, ...dispatchRow(join(runDir, EXEC_QUOTA, 'dispatch.jsonl'), { watch: 'probe-other-' })], others: [quotaMain] })
 
 // E8 (M7 design §3.9.7, §3.7.5, §9.1 glm-exec-modules, R5-F1, U30): the two
 // loops on the real runtime. The goal is split into module-a and module-b;
