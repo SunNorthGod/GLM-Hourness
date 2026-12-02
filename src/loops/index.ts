@@ -79,7 +79,8 @@ import { provideRowHealth, sessionIdOf, type HealthState, type RowHealth } from 
 import { registerSessionProjection } from '../shared/row-support.ts'
 import type { StoreIo } from '../rules/store.ts'
 import { realStoreIo } from '../rules/store.ts'
-import { statSync, readFileSync } from 'node:fs'
+import { statSync } from 'node:fs'
+import { open } from 'node:fs/promises'
 import { realLockEnvironment } from '../data/lock.ts'
 import { emitMetric } from '../shared/metrics.ts'
 import { nextPeakChange, pricingService, quotaOf } from '../shared/pricing.ts'
@@ -390,8 +391,15 @@ export function apply(ctx: LoopsContext, config: LoopsConfig = {}): () => void {
     const usage = userHome === undefined ? undefined : auditPaths({ userHome }).usage
     let raw = ''
     if (usage !== undefined) {
+      // The journal in whole, off the host's event loop (machine.ts usageAll's shape); a journal that cannot be read judges nothing.
       try {
-        raw = readFileSync(usage, 'utf8')
+        const handle = await open(usage, 'r')
+        try {
+          raw = await handle.readFile('utf8')
+        }
+        finally {
+          await handle.close()
+        }
       }
       catch {
         raw = ''
@@ -425,7 +433,8 @@ export function apply(ctx: LoopsContext, config: LoopsConfig = {}): () => void {
    * `loops/timeouts`, from the same computed lists the service's readers
    * hand out. A project the board has not read yet has none, and the weekly
    * report omits its section.
-   */  function loopsStatusItemsOf(root: string): readonly StatusItem[] {
+   */
+  function loopsStatusItemsOf(root: string): readonly StatusItem[] {
     const lists = boards.listsOf(root)
     if (lists === undefined) return []
     const nowMs = io.now()
