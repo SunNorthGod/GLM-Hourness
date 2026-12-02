@@ -3,7 +3,7 @@
   "type": "task",
   "title": "偶发红根因：验收作废重派的理由断言",
   "why": "主检出全量 npm test 红过一次、单跑 28/28 两次；负载下的竞态先量复现率再修根",
-  "status": "doing",
+  "status": "done",
   "parent": "m7",
   "kind": "implement",
   "body": "tests/execute-handback.spec.ts:914 的用例在高负载下红过一次（.llm/logs/zc1202-test.log 第 20778 行）。任务书 .agents/tasks/zc-1202/flake-handback.md。",
@@ -11,6 +11,12 @@
     "负载下的复现率与挂时断言有记录",
     "根因二分到测试竞态还是产品缺陷；产品一侧若存在「派发已激活、记录未落」的窗口，修在根上并用例钉次序",
     "修后同负载下复跑不红"
+  ],
+  "evidence": [
+    {
+      "kind": "commit",
+      "ref": "489c357c7d0274e12ca94187e1f026f40a907092"
+    }
   ],
   "history": [
     {
@@ -28,6 +34,27 @@
       "reason": "ZCode 侧车道已开工",
       "from": "approved",
       "to": "doing"
+    },
+    {
+      "at": "2026-12-02T05:25:10.623Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "合入 main（合并 489c357c）：env runner 的 KILL_SETTLE_MS 从 1.5 s 提到 5 s；env-checks、rules-tickets、guard-scratch-worker、execute-handback 五处墙钟断言改钉形态与顺序；tests/tmp-dir.ts 是共享的清理器。主检出 gate13 门禁三道 exit 0（4194 过）（干净负载下 0 失败，五处修复无回归），探针 648/653，5 条红是 ablation 产物目录在运行中被并行的外部测试清空，同树定向复跑 15/15 过",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "from": "doing",
+      "to": "done",
+      "evidence": [
+        {
+          "kind": "commit",
+          "ref": "489c357c7d0274e12ca94187e1f026f40a907092"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-02T05:25:13.505Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "车道交回 2026-12-02（.agents/tasks/zc-flake-handback/progress.md）。根因不在被测逻辑，在断言形态：五处墙钟断言把「处理慢」当成「没处理」，负载下一起红。修法按根上修：env runner 的 KILL_SETTLE_MS 从 1.5 s 提到 5 s（loaded 下 kill 加 settle 实测 6.1 到 6.4 s，原常量短过它自己的目的；步的 20 s 死线仍兜底）；env-checks 的真 sleeper 只钉 5 s 这个下限与 journal 的 ms: 5000，elapsed 收 5.0 及以上；N17 钉句子的形不钉秒数；rules-tickets 的卸载用例钉顺序与挂起守卫，不钉 3.5 s 墙钟；guard-scratch-worker 的清理走共享的 tests/tmp-dir.ts removeRoot（win32 ENOTEMPTY / EBUSY / EPERM 有界重试、两次之间让出事件循环），tmp-dir.spec 钉它；execute-handback 的 processed 轮询 4 s 提到 12 s，作废轮等重派批注本身而不等它的处理结束。"
     }
   ]
 }

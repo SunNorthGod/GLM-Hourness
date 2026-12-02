@@ -238,6 +238,12 @@
           "note": ".llm/execute/checks/9bd2243a00be553230fc820d36a07ab1566c23f2/2026-11-21T12-58-27-837Z/3.log"
         }
       ]
+    },
+    {
+      "at": "2026-12-02T05:25:13.025Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "三条额度提醒由探针场景 loops-quota 钉住（合并 7322edfa，车道 zc/goal2-verify）：六条检查，三条提醒各两条；额度圈的无头半边一并钉住。fillQuotaBoard 改走事件循环读用量流水，不在同步路径上读盘。"
     }
   ]
 }

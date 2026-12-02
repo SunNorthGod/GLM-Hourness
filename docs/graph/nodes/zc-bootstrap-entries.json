@@ -3,13 +3,19 @@
   "type": "task",
   "title": "接管扫描顺带列出用户入口",
   "why": "画用户图的原料现在只靠 /wish 访谈；接管报告不列入口，存量项目要人凭记忆答",
-  "status": "doing",
+  "status": "done",
   "parent": "bootstrap",
   "kind": "implement",
   "body": "依据 graph-ops-2026-12-02.json 的 bootstrap 条（设计 0.4.1 §5.1、§2.7 对接管的请求，未落地）：README 的用法段、命令行子命令与参数、路由与页面、示例脚本都不进接管报告；导入的待做活能对上入口时在清单里标出、端到端测试入口随 norm-merge-gate 建议 walk 行，也都没有。接管本身仍不写用户节点（画哪些由人在访谈里定）。先出方案（扫描哪些来源、怎样在访谈 2b 里递给人），过了设计再实现。",
   "acceptance": [
     "方案稿写明扫描来源、入口怎样进访谈、与 /wish 2b 问答的衔接；设计评审过了再实现",
     "实现后接管报告列出用户入口；L2 与探针场景跟上有用例；门禁三道全绿"
+  ],
+  "evidence": [
+    {
+      "kind": "commit",
+      "ref": "89f4ea41dd55bd27df178e05e0ffaa36cee429f2"
+    }
   ],
   "history": [
     {
@@ -27,6 +33,27 @@
       "reason": "ZCode 侧车道已开工",
       "from": "approved",
       "to": "doing"
+    },
+    {
+      "at": "2026-12-02T05:25:12.245Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "合入 main（合并 89f4ea41）：接管扫描列用户入口——usage、cli、route、example 四类进 entries.json，fitScan 按 docs、entries、对半候选排序，清单与提醒指路，探针的脚本化主 Agent 抄建议行；设计 0.6 记四处偏离。车道门禁三道 exit 0（4158 过），车道探针 644/645（唯一红 rules-peak-stop-exit V13，两轮之间 rules 代码逐字节相同）。主检出 gate13 门禁三道 exit 0（4194 过），探针 648/653，5 条红是 ablation 产物目录在运行中被并行的外部测试清空，同树定向复跑 15/15 过",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "from": "doing",
+      "to": "done",
+      "evidence": [
+        {
+          "kind": "commit",
+          "ref": "89f4ea41dd55bd27df178e05e0ffaa36cee429f2"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-02T05:25:14.260Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "车道交回 2026-12-02（.agents/tasks/zc-bootstrap-entries/progress.md）。设计 0.2 §8 的 L2 与 L3 全部落地，L4 按设计留给下一个桌面批次。与设计稿的四处偏离已同批记进设计 0.6 §20：提醒加行缩短（上限 ≤ 3,000 不抬高，0.2 字面落地 3,018 越线，收窄到 2,992）；notTaken 的入口候选放在条件候选之后、兜底之前（0.2 写的表末尾落在恒成立的兜底之后，永不出现）；usage 脚本名钉死为根 package.json 的 scripts 名，路由类排除下划线前缀段与无扩展名文件；§8.1 的 defaults.ts 是设计稿笔误，词表按 §6.1 落在 entries.ts。探针第 1 轮两红是车道自己的错（建议行多包一层反引号，门禁解析把整行当散文），修复后产品代码零改动；第 2 轮 644/645，唯一红 rules-peak-stop-exit V13 不在改动面内、两轮之间 rules 代码逐字节相同，归负载 flake。"
     }
   ]
 }

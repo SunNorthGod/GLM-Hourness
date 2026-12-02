@@ -3,7 +3,7 @@
   "type": "task",
   "title": "基线换钉到 4.1.2：镜像、副本、版本常量与文档",
   "why": "镜像跟到装机现行版，GLM-5.4 在它自己的训练分布上跑",
-  "status": "doing",
+  "status": "done",
   "parent": "glm-house",
   "kind": "implement",
   "body": "决策 d-zcode-412 的实现。范围：逐字镜像五项（逐句判跟或不跟，依据是这句话在 DSH 上成不成立）；对照副本换钉（reference/zcode-4.1.2/zcode.cjs，MD5 bb2138d2d0b5806a5a96fe6a4b4dd47b，不入库）；版本常量 ZCODE_APP_VERSION 改 4.1.2（单独一笔，真网验证不过只回退它）；AGENTS.md 的基线条款、DESIGN、FACTS、HANDOFF、README、第三方声明与两个包的 locale 文案整条重写。",
@@ -20,6 +20,12 @@
     {
       "type": "source",
       "to": "d-zcode-412"
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "commit",
+      "ref": "471ceee513d56c55c61f419a50d0eb478d426cd6"
     }
   ],
   "history": [
@@ -48,6 +54,27 @@
       "reason": "ZCode 侧车道已开工",
       "from": "approved",
       "to": "doing"
+    },
+    {
+      "at": "2026-12-02T05:25:12.773Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "合入 main（合并 471ceee5）：逐字门禁对照源换 reference/zcode-4.1.2（MD5 bb2138d2），五句漂移镜像跟新；Finishing work 与 Memory notes 两节逐字进 dialect；ZCODE_APP_VERSION 换 4.1.2；基线条款整条重写。车道门禁三道 exit 0，车道探针 640/640。主检出 gate13 门禁三道 exit 0（4194 过）（520 verbatim / 0 known deviations / 314 lines checked），探针 648/653，5 条红是 ablation 产物目录在运行中被并行的外部测试清空，同树定向复跑 15/15 过。真网：无钥匙三项过；授权段未能验成——人的 GLM 登录态过期，旧钉 3.17.1 对照同样失败，与换钉无关，待人 /glm-login 后复验；回退点 3aa67eb5（版本常量单独一笔）",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "from": "doing",
+      "to": "done",
+      "evidence": [
+        {
+          "kind": "commit",
+          "ref": "471ceee513d56c55c61f419a50d0eb478d426cd6"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-02T05:25:14.525Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "车道交回 2026-12-02（.agents/tasks/zc-zcode-412/progress.md）。逐字门禁读数 502/0/301 → 520/0/314（对 reference/zcode-4.1.2，MD5 bb2138d2；进度与文档里的 519 是误记，文档一律改门禁实印）。五句漂移的判定：ToolSearch select 例句跟、ToolSearch example 块跟（带注记：TaskStop is deferred 在 DSH 字面为假，属格式演示）、Read 二进制句跟、Bash 工作目录句镜像跟而发射保持本地化改写（4.1.2 的 cd 只主会话携带，对 DSH 不成立）、Bash 背景句镜像跟整句而发射只留通知句（前台 sleep 25 s 是 ZCode 运行时策略，rc.5 无此规则）。4.0.0 新增四段：Finishing work 与 Memory notes 跟（后者一句账本改写为工具事实）；Total tokens 与 Skills 增量公告不跟（前者是 ZCode 宿主配置面且 15,000,000 断言对本通道为假，后者不是提示词文本）。上游其余增长不镜像，逐条记 FACTS §1，理由汇于 zcode-verbatim.md §6。主检出合入后的真网验证（2026-12-02 11:30）：无钥匙三项过——agent/configs 以 4.1.2 身份头取到路由、oauth/cli/init 开流、未签名上游 401；授权段未能验成：项目令牌铸造前 getCustomerInfo 回 HTTP 200 加业务码 401「登录状态已过期」，人的 GLM 登录态过期（凭证是 2026-10-29 登录的）；换钉前的源（89f4ea41，ZCODE_APP_VERSION 3.17.1）对照跑同样失败，与换钉无关。待人 /glm-login 后复验签名与两模型各一次请求；回退点 3aa67eb5。"
     }
   ]
 }

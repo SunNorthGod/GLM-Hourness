@@ -71,6 +71,12 @@
           "note": "6dc57b4764a2 · 全审 · patch fabbfa39f6da672fdd0a9ed9dbc28109fd99bccb · glm-start-plan/glm-5.3-flash"
         }
       ]
+    },
+    {
+      "at": "2026-12-02T05:25:13.266Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "审查两条验收项落地（合并 7322edfa）：fillQuotaBoard 读用量流水挪到事件循环上；那条文档注释收在自己那行。"
     }
   ]
 }

@@ -3,7 +3,7 @@
   "type": "task",
   "title": "用户图验收对账的代码收尾",
   "why": "46 条对账里唯一不成立的一条是晨报不按流程写；另有两处实现与设计各说各话",
-  "status": "doing",
+  "status": "done",
   "parent": "user-graph",
   "kind": "implement",
   "body": "依据 .agents/tasks/user-graph/acceptance-audit-2026-12-02.md（成立 42、证据弱 3、不成立 1）。三项：验收 39 晨报按用户流程写（src/report/four-answers.ts）；验收 33 走一遍作业的预算与设计 §2.7、D24 对齐，逐项判改设计还是改实现；指标事件 execute.walk-timeout 进闭表。任务书 .agents/tasks/zc-1202/ug-code.md。",
@@ -15,6 +15,12 @@
   "nonGoals": [
     "U8（user-journey 搬成用户图节点）要人先定",
     "必须全审清单加五个文件（人的清单）"
+  ],
+  "evidence": [
+    {
+      "kind": "commit",
+      "ref": "789db7a1166421f180c8b01ed9cfa177ae6fe1f8"
+    }
   ],
   "history": [
     {
@@ -32,6 +38,21 @@
       "reason": "ZCode 侧车道已开工",
       "from": "approved",
       "to": "doing"
+    },
+    {
+      "at": "2026-12-02T05:25:09.044Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "合入 main（合并 789db7a1）：晨报按 flow 说用户图目标；一趟走查的预算计入它的评审与证据写入、到截止即停；execute.walk-timeout 乘指标流水。车道变基后门禁三道 exit 0（4148 过），车道全量探针未跑（一次被环境杀，一次按编排方协调停下）。主检出首次全量探针的 8 条红是走一遍例子在工作树上的缺口（记在 zc-scratch-walk），与本批改动无交集；修后定向探针 23/23。主检出 gate13 门禁三道 exit 0（4194 过），探针 648/653，5 条红是 ablation 产物目录在运行中被并行的外部测试清空，同树定向复跑 15/15 过",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "from": "doing",
+      "to": "done",
+      "evidence": [
+        {
+          "kind": "commit",
+          "ref": "789db7a1166421f180c8b01ed9cfa177ae6fe1f8"
+        }
+      ]
     }
   ]
 }

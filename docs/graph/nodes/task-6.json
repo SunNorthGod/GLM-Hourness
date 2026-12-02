@@ -3,7 +3,7 @@
   "type": "task",
   "title": "GLM 按钮圆圈与大图",
   "why": "一眼见量的主体呈现",
-  "status": "doing",
+  "status": "done",
   "parent": "goal-2",
   "kind": "implement",
   "tier": "standard",
@@ -43,6 +43,12 @@
     {
       "type": "source",
       "to": "decision-3"
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "commit",
+      "ref": "7322edfae8c7bd3ee62018255998b59a257e3967"
     }
   ],
   "history": [
@@ -343,6 +349,21 @@
       "actor": "llm",
       "op": "comment",
       "text": "2026-12-02 合入 main（合并 2d2aae41，带入 97358024 与 7bd065aa）。审查 task-14 已于人 2026-11-24 授权主 Agent 终审通过；重放的两笔提交核对过——ServiceLookup 那一笔与受审版本补丁相同。验收 3 的探针场景由 ZCode 侧的 goal-2 验证车道补；桌面证据见 .agents/tasks/quota-circle/progress.md（2026-11-21：窄 dock 与宽窗两形态、登录与未登录两态）。圆圈装好后由人亲眼把关（question-49）。"
+    },
+    {
+      "at": "2026-12-02T05:25:08.505Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "goal2-verify 合入 main（合并 7322edfa）：两条验收项落地——fillQuotaBoard 读用量流水挪到事件循环上，文档注释收在自己那行；loops-quota 探针场景六条检查钉住循环板的三条额度提醒，额度圈的无头半边一并钉住。主检出 gate13 门禁三道 exit 0（4194 过），探针 648/653，5 条红是 ablation 产物目录在运行中被并行的外部测试清空，同树定向复跑 15/15 过",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "from": "doing",
+      "to": "done",
+      "evidence": [
+        {
+          "kind": "commit",
+          "ref": "7322edfae8c7bd3ee62018255998b59a257e3967"
+        }
+      ]
     }
   ]
 }

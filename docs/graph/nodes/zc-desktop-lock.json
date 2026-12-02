@@ -3,7 +3,7 @@
   "type": "task",
   "title": "桌面锁改成代码取锁",
   "why": "起隔离实例的锁现在谁都写不了；改成脚本取锁后，工人车道与主 Agent 都能用同一把",
-  "status": "doing",
+  "status": "done",
   "parent": "hourness",
   "kind": "implement",
   "body": "治本 risk-8。方案稿 .agents/tasks/bootstrap/desktop-lock-design-2026-12-02.md：缺口不在锁放哪，在谁来写——工人对工作树之外的写入一律被拒，派生脚本内部的写不经判定（探针运行器取锁走的就是这条通道）。做法：把探针锁那一套（src/data/lock.ts 与 scripts/probe/probe-lock.mjs）搬给桌面锁，新增 scripts/desktop/lock.mjs。编排方定的四件取舍：采纳「锁进代码」，「锁挂图上」否决；持锁上限 6 小时；派发简报里「不起桌面版」那句不改（工人起隔离实例仍逐次由编排方批）；批次 L4 对人主实例的操作以后同走这把锁。真机取锁与免焦点点验配方（预置 rc.5 的 onboarding 完成态、页面内 DOM 触发）随下一批桌面批次实测。",
@@ -16,6 +16,12 @@
   "nonGoals": [
     "派发简报里「不起桌面版」那句不改",
     "服务行代持与锁挂图上两个方案不做"
+  ],
+  "evidence": [
+    {
+      "kind": "commit",
+      "ref": "ed4f82e569ce0a92a78ee360a117d70ec8320352"
+    }
   ],
   "history": [
     {
@@ -33,6 +39,21 @@
       "reason": "ZCode 侧车道已开工",
       "from": "approved",
       "to": "doing"
+    },
+    {
+      "at": "2026-12-02T05:25:10.095Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "合入 main（合并 ed4f82e5）：scripts/desktop/lock.mjs 取主检出的 .llm/desktop-lock 槽，沿用探针锁的死持有者接管；DEVELOPMENT 的桌面验证行改走锁脚本。行为不变，probe-lock spec 10/10。车道门禁三道 exit 0（4095 过）。主检出 gate13 门禁三道 exit 0（4194 过），探针 648/653，5 条红是 ablation 产物目录在运行中被并行的外部测试清空，同树定向复跑 15/15 过",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "from": "doing",
+      "to": "done",
+      "evidence": [
+        {
+          "kind": "commit",
+          "ref": "ed4f82e569ce0a92a78ee360a117d70ec8320352"
+        }
+      ]
     }
   ]
 }

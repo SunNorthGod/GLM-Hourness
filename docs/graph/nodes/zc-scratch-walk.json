@@ -3,13 +3,19 @@
   "type": "task",
   "title": "走一遍的产出目录与专门的测试代码不被草稿区的门挡下",
   "why": "设计说好走一遍的产物目录要留例外，守卫还没跟上，已经实际挡过一次",
-  "status": "doing",
+  "status": "done",
   "parent": "m4",
   "kind": "implement",
   "body": "依据 graph-ops-2026-12-02.json 的 m4 条第三件：scratch-only 没有 tests/walk/** 与 .hourness/walk/ 的豁免，探针里 quick dispatch 因 scratch-only 不能新建 .mjs，走法驱动脚本只能预提交到主干再跑。先实读设计 §2.7 与 src/guard/ 的 scratch-only 规则，确认例外范围后改守卫并钉用例；设计若写得不够清楚就在修订记录里补一条。",
   "acceptance": [
     "tests/walk/** 与 .hourness/walk/ 按设计 §2.7 的范围不受 scratch-only 挡；范围外的路径照旧被挡；用例钉住两边",
     "门禁三道全绿；全量探针一次"
+  ],
+  "evidence": [
+    {
+      "kind": "commit",
+      "ref": "7aafe6c14e2b3585805e74017b2091f156747fe1"
+    }
   ],
   "history": [
     {
@@ -43,6 +49,21 @@
           "to": "设计说好走一遍的产物目录要留例外，守卫还没跟上，已经实际挡过一次"
         }
       }
+    },
+    {
+      "at": "2026-12-02T05:25:09.558Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "合入 main（合并 7aafe6c1）：scratch-only 例外放行工作区根或其登记工作树下 tests/walk/ 与 .hourness/walk/ 的新脚本（用户图设计 0.4.1 §2.7 与 §11 m4 的最窄读法）；两条预提交驱动脚本的探针绕法删除。车道全量探针未跑成（用量帽中断，进度文件写结果待填）。主检出首次全量探针 8 条红：例外在真实流程里不生效——守卫的工作树列表走 60 秒缓存，钉在会话第一次调用，任务工作树在那之后才建，worker 写驱动脚本被当一次性脚本拒掉；两笔 hotfix（90a49ec0 根自身计入；575b6765 列表改判时实时读），spec 补工作树即根、工作树后建两条用例（缓存版下红），定向探针 23/23。主检出 gate13 门禁三道 exit 0（4194 过），探针 648/653，5 条红是 ablation 产物目录在运行中被并行的外部测试清空，同树定向复跑 15/15 过",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "from": "doing",
+      "to": "done",
+      "evidence": [
+        {
+          "kind": "commit",
+          "ref": "7aafe6c14e2b3585805e74017b2091f156747fe1"
+        }
+      ]
     }
   ]
 }

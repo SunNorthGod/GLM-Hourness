@@ -3,7 +3,7 @@
   "type": "task",
   "title": "面板 17 条对账的代码补齐",
   "why": "对账查出条款说有、树上没有的八处；条款字面清楚的一律按条款补",
-  "status": "doing",
+  "status": "done",
   "parent": "m8-plain-language",
   "kind": "implement",
   "body": "依据 .agents/tasks/m8/plain17-audit-2026-12-02.md（成立 9、证据弱 5、不成立 3）与 user-graph/acceptance-audit-2026-12-02.md。八项：条 17 的 derivedStage 接线、条 8(h) 额度停住行、条 14 建图按钮、条 6 首页每件都带回话行、条 5 说重点控件、D7 的 /wish 提示字、D8 对照稿四种事、remainingOf 的祖先口径。编排方按委托定的取舍：条 5 补控件、条 6 全补回话行、D7 按设计句、D8 跟验收。人可推翻。任务书 .agents/tasks/zc-1202/panel-fixes.md。",
@@ -14,6 +14,12 @@
   "nonGoals": [
     "写法检查第二阶段（PLAIN_PHASE = 2）的切换",
     "桌面核对（攒批次）"
+  ],
+  "evidence": [
+    {
+      "kind": "commit",
+      "ref": "7bcabfb2bfd89413f273067ff9953cf2dea7e6ee"
+    }
   ],
   "history": [
     {
@@ -31,6 +37,27 @@
       "reason": "ZCode 侧车道已开工",
       "from": "approved",
       "to": "doing"
+    },
+    {
+      "at": "2026-12-02T05:25:11.176Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "合入 main（合并 7bcabfb2）：首页进度的 liveOf 口径、放行后模块读「在开发」、额度停住的首页行与 view.json 字段、建一张项目图按钮、每件需求一行回话、「说重点」折叠词、/wish 提示句、onepage-done 条 6。车道门禁三道 exit 0（4145 过），车道探针 638/641（三红全在 rules-handover，同树定向复跑 15/15）。主检出 gate13 门禁三道 exit 0（4194 过），探针 648/653，5 条红是 ablation 产物目录在运行中被并行的外部测试清空，同树定向复跑 15/15 过",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "from": "doing",
+      "to": "done",
+      "evidence": [
+        {
+          "kind": "commit",
+          "ref": "7bcabfb2bfd89413f273067ff9953cf2dea7e6ee"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-02T05:25:13.754Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "车道交回 2026-12-02（.agents/tasks/zc-panel-fixes/progress.md）。八个代码项各有提交：首页进度 remainingOf / leafWorkOf 改 liveOf 口径（自身与祖先都滤废弃与被取代）；moduleStateOf 接 derivedStage，放行后有活在 execute 或 merge 的模块读「在开发」；额度停住：LoopsView.quotaWait 读 drive.jsonl 里还站着的 quota-wait 行，首页行在持位状态之后加「推进停住：<约几点> 重置，之后自己接上」；没图卡片在接管行在时出「建一张项目图」按钮，点击走 WishCard 同路把 /wish 写进输入框；首页每件需求下渲染回话行；「说重点」：plainFoldWord 折起「讲细点」、展开「说重点」，四处展开面改走 PlainDetails；两处 /wish 提示句换设计句；onepage-done 条 6 改四种事。探针 exec quota 的 view 检查红过两轮，根因是场景配置：该场景循环板行 disabled，工作区里从没有 view.json；改为行启用加 probe-sessions 覆盖行、等一拍 60 s。第三轮全量 638/641，三红全在 rules-handover，同树定向复跑 15/15：探针宿主里 agents 服务与计时的运行间非确定性，归探针专项。"
     }
   ]
 }
