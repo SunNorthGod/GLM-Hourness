@@ -97,3 +97,49 @@ docs、test 链注册）无交集。
   探针侧的验证是 `tests/probe-lock.spec.ts`（L2）。
 - 未起任何桌面实例（红线）；未读未拷任何凭证文件；主检出零跟踪文件改动
   （日志写 `.llm/logs/`，锁冒烟后槽已清空）。
+
+## 第二轮接手（2026-12-02，前任 03:51 用量中断后）
+
+- 变基：main 前进到 `4d7bc85b`（zc/probe-runner 合入）。rebase 一处冲突：
+  package.json 的 test:2 长行——probe-runner 车道在同一行插了
+  `tests/probe-isolation.spec.ts`。按并集解决：`desktop-lock.spec.ts` 在
+  `probe-lock.spec.ts` 前（本车道原位），`probe-isolation.spec.ts` 在
+  `probe-workspace.spec.ts` 后（main 原位）；test:3 不动。中途一次修复：
+  首轮解冲突误把冲突残线留进文件，已修正并 amend；终态 package.json 对 main
+  是单行 diff（test:2），JSON 可解析，test:2 72 项 / test:3 75 项。
+- 车道自有六文件（`scripts/desktop/lock.mjs`、`scripts/lock-slot.mjs`、
+  `scripts/probe/probe-lock.mjs`、`tests/desktop-lock.spec.ts`、
+  `docs/DEVELOPMENT.md`、本进度文件）与变基前提交逐字一致（git diff 为空）。
+- `docs/DEVELOPMENT.md` 的自动合并经行级核对：L4 行取本车道版本，§3 探针
+  runner 行取 main 新文本（verdict.json 与隔离清扫的描述），两处零重叠。
+- 门禁（日志主检出 `.llm/logs/dlk-*.log`，副本
+  `%TEMP%\glm-hourness-logs-1202\`）：
+  - `npm run build` → exit 0（build-info: dsh-glm-zcode, dsh-hourness 97a1862）
+  - `npm run preflight` → exit 0（22 rows composed）
+  - `npm test` 三次尝试均挂在既有计时/清理类用例，逐次隔离复跑归因机器负载
+    （编排方确认 88-99% CPU、九车道并发全量链与探针互踩）：
+    1. `tests/env-checks.spec.ts:393`（N17 进程槽位，等 1 秒被掐的计时断言）
+       ——隔离复跑 18/18 绿（10.6 秒；日志只在会话记录，未落盘）。
+    2. `tests/loops-script.spec.ts:25` 测试体第 21 例清理 %TEMP% 临时目录
+       EBUSY——隔离复跑 25/25 绿（28.3 秒；负载下同 suite 10.5 分钟，慢
+       22 倍），留档 `dlk-loops-script-isolated.log`。
+    3. `tests/loops-script.spec.ts:450`（第 25 例「第五个门位脚本等位等待
+       计入超时」，断言在上限附近放弃，实测 2323 ms 漂出断言窗）——按编排方
+       协调停手不再重跑。三次失败日志留档
+       `dlk-test-attempt1-envchecks-flake.log`、
+       `dlk-test-attempt2-loops-script-ebusy.log`、`dlk-test.log`（attempt3）。
+  - 棘轮三项（eslint 57 / knip 18 / jscpd 1）在三次尝试的 test:1 早期均跑绿
+    （check-lint.mjs 位于 env-checks 之前）。
+- 全量探针未跑：按编排方协调等静默窗口（探针锁全天被各车道轮转持有）。
+- 静默窗口收尾配方（留给下一班）：工作树 `.worktrees/zc-desktop-lock`；
+  `npm test` 与 `node scripts/probe/run-probe.mjs`（跑前
+  `unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0`；日志重定向主
+  检出 `.llm/logs/`、退出码追加末行、拷 `%TEMP%\glm-hourness-logs-1202\` 记
+  SHA-256）；绿后把本节门禁行改为终值，推 origin（`--force-with-lease`）。
+
+## 欠账（第二轮更新）
+
+- 最终全量 `npm test` exit 0（静默窗口补跑；三次失败均已归因机器负载，
+  非本车道改动面，隔离复跑全绿背书）。
+- 全量探针（静默窗口补跑）。
+- 真机取锁实测与免焦点点验（不变，归桌面批次）。
