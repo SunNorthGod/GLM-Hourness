@@ -36,7 +36,7 @@
  */
 import { readdir, stat } from 'node:fs/promises'
 import { basename, dirname, extname, join, relative, resolve } from 'node:path'
-import { cachedWorktrees, checkoutRootOf } from '../data/project-root.ts'
+import { checkoutRootOf, worktreesOf } from '../data/project-root.ts'
 import { fileToolTargetOf, type Correction, type GuardRule, type RuleVerdict, type ToolCall } from './rules.ts'
 import { pathKey } from './mention.ts'
 import type { RuleContext } from './context.ts'
@@ -52,9 +52,6 @@ export const SCRATCH_DIR = '.llm/scratch'
  */
 export const WALK_TEST_DIR = 'tests/walk'
 export const WALK_OUT_DIR = '.hourness/walk'
-
-/** The work trees of a root's repository, read at most once a minute (the gates' shared reader). */
-const workTreesOf = cachedWorktrees(() => Date.now())
 
 /** At most this many file paths are listed; `total` says how many there are. */
 const SCRATCH_LIST_LIMIT = 200
@@ -132,14 +129,17 @@ export function scratchOnly(roots: readonly string[], context: RuleContext, ref:
     const keyed = pathKey(target)
     return keyed === prefix || keyed.startsWith(`${prefix}/`)
   })
-  // Each root counts as itself as well as through its repository's work trees:
-  // a task worker's session directory is its work tree (index.ts `rootsFor`
-  // takes the session cwd), and `worktreesOf` lists work trees only from a
-  // main checkout, so the work tree as a root would otherwise list nothing.
-  const walkPrefixes = roots
-    .flatMap(root => [resolve(root), ...workTreesOf(resolve(root))])
+  // Read when a new script is judged, not when the rule is built: a task
+  // work tree is created between two tool calls of the same session (the
+  // main agent's interview, then the worker's first write), so a list read
+  // at the session's first call misses it. Each root counts as itself as
+  // well as through its repository's work trees: a task worker's session
+  // directory is its work tree (index.ts `rootsFor` takes the session cwd),
+  // and `worktreesOf` lists work trees only from a main checkout.
+  const walkPrefixesOf = (): string[] => roots
+    .flatMap(root => [resolve(root), ...worktreesOf(resolve(root))])
     .flatMap(tree => [WALK_TEST_DIR, WALK_OUT_DIR].map(dir => pathKey(resolve(tree, ...dir.split('/')))))
-  const underWalkDirs = (target: string): boolean => walkPrefixes.some(prefix => {
+  const underWalkDirs = (target: string): boolean => walkPrefixesOf().some(prefix => {
     const keyed = pathKey(target)
     return keyed === prefix || keyed.startsWith(`${prefix}/`)
   })

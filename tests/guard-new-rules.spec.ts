@@ -166,6 +166,7 @@ test('scratch-only: the walk test and output directories pass (user graph design
   // that is not a workspace root.
   const root = tempRepo(['README.md'])
   const wt = `${root}-wt`
+  const late = `${root}-late`
   const other = tempRepo(['README.md'])
   try {
     execFileSync('git', ['-C', root, 'worktree', 'add', '-q', wt], { stdio: 'ignore' })
@@ -183,10 +184,17 @@ test('scratch-only: the walk test and output directories pass (user graph design
     assert.equal(detect(workerRule, write(join(wt, ...WALK_TEST_DIR.split('/'), 'driver.mjs'))).kind, 'allow', 'the work tree that is itself the root')
     assert.equal(detect(workerRule, write(join(wt, ...WALK_OUT_DIR.split('/'), 'flow-1', 'gen.cjs'))).kind, 'allow', 'the walk job\'s output under the work tree that is the root')
     assert.equal(detect(workerRule, write(join(wt, 'sub', ...WALK_TEST_DIR.split('/'), 'driver.mjs'))).kind, 'deny', 'a same-named directory deeper down under the work tree is not the design\'s path')
+    // A work tree created after an earlier call of the same root (the main
+    // agent's interview, then the worker's work tree): the list is read when a
+    // script is judged, not kept from the session's first call.
+    const lateRule = scratchOnly([root], { target: { exists: false }, tracked: ['README.md'] }, 'r-9')
+    execFileSync('git', ['-C', root, 'worktree', 'add', '-q', late], { stdio: 'ignore' })
+    assert.equal(detect(lateRule, write(join(late, ...WALK_TEST_DIR.split('/'), 'driver.mjs'))).kind, 'allow', 'a work tree created after the rule was built')
   }
   finally {
     rmSync(root, { recursive: true, force: true })
     rmSync(wt, { recursive: true, force: true })
+    rmSync(late, { recursive: true, force: true })
     rmSync(other, { recursive: true, force: true })
   }
 })
