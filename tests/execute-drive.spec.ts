@@ -102,6 +102,38 @@ test('update_goal complete with gaps is denied with the gaps and the goal stays 
   assert.ok(!tell.text.includes('\n'), 'the tell is one line')
 }))
 
+/** The user graph under the rig's goal: one role, one flow with its entry, two steps, and the done task serving both (no write scope, so the gate needs no commit evidence). */
+const USER_GRAPH_NODES = [
+  { type: 'role', id: 'role-1', title: '读博客的人', parent: 'goal-1' },
+  { type: 'flow', id: 'flow-1', title: '看一篇文章', parent: 'role-1', body: '走法：命令 · 预计 30 秒' },
+  { type: 'step', id: 'step-2', title: '看到文章', parent: 'flow-1', acceptance: ['列表里多了一行'] },
+  { type: 'step', id: 'step-1', title: '点开文章', parent: 'flow-1', acceptance: ['页面打开了'], edges: [{ type: 'next', to: 'step-2' }] },
+  { type: 'task', id: 'task-feed', title: 'Add the feed', parent: 'goal-1', edges: [{ type: 'serves', to: 'step-1' }, { type: 'serves', to: 'step-2' }] },
+]
+
+test('the goal lands with a user graph: the drive hands design.user-graph (phase done) through the design row\'s sink, counts only', () => withRig(() => startedRig({ nodes: [GOAL, ...USER_GRAPH_NODES] }), async (rig) => {
+  // The goal is released, so the shape writes are the person's: the entry link lands the way graph_link as the human does.
+  await graphWrite(rig, 'human', { op: 'link', id: 'flow-1', reason: '流程从这一步开始', type: 'next', to: 'step-1' })
+  // The serving work closed before the walks: a move at or after a walk would stale the flow. The evidence commit is the trunk tip itself.
+  const head = rig.repo.git('rev-parse', 'HEAD')
+  await graphWrite(rig, 'harness', { op: 'status', id: 'task-feed', to: 'done', evidence: [{ kind: 'commit', ref: head }], reason: 'test: the feed task is done' })
+  // Both steps walked by the harness at the trunk tip, so the completion gate's user items pass.
+  for (const id of ['step-1', 'step-2']) {
+    await graphWrite(rig, 'harness', { op: 'walk', id, reason: 'j1 流程「看一篇文章」走一遍', evidence: [{ kind: 'walk', ref: 'command:npm test', exit: 0, note: `@${head} 通过` }] })
+  }
+  const graph = await rig.graph()
+  const goal = graph.nodes.get('goal-1')
+  assert.ok(goal !== undefined)
+  await graphWrite(rig, 'harness', { op: 'comment', id: 'goal-1', text: `验收审查第 1 轮：APPROVED · 挡路 0 · hz-goal-1-acc-a1-abcdef · @${head.slice(0, 12)} · ${renderPins(pinsOf(graph, goal, sha256Hex))}` })
+  const allowed = await completeGoal(rig, 'call-done')
+  if (allowed.kind !== 'allow') assert.fail(`the completion gate denied: ${allowed.reason ?? ''}`)
+  await until(() => rig.node('goal-1').then(node => node.status === 'done'), 'the goal was marked done')
+  const handed = rig.designMetrics.filter(entry => entry.event.k === 'design.user-graph')
+  assert.equal(handed.length, 1, JSON.stringify(rig.designMetrics))
+  assert.equal(handed[0]?.event.by, 'design')
+  assert.deepEqual(handed[0]?.event.body, { phase: 'done', goal: 'goal-1', roles: 1, flows: 1, steps: 2, unserved: 0, orphanModules: 0 })
+}))
+
 /** main-1 completes its drive goal without a credential: only the outside-the-gate comment, the graph goal stays open. */
 async function completeOutsideGate(rig: DriveRig): Promise<void> {
   const goal = goalNow(rig)

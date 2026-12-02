@@ -18,10 +18,13 @@
  * question, the goal (or the module) for a confirm and a release, so that a
  * showing and the answer to it pair up.
  */
+import type { LoadedGraph } from '../graph/parse.ts'
+import type { GraphNode } from '../graph/schema.ts'
+import { userGraphOf, type GapKey } from '../graph/user-graph.ts'
 import type { ServiceLookup, SessionLike } from '../shared/dsh-min.ts'
 import { emitMetric, metricsWhereOf, toMetricsId, type BodyEventOf, type DesignBodies, type MetricsWhere } from '../shared/metrics.ts'
 
-/** One of the design row's ten kinds, before the sink adds the submitter. */
+/** One of the design row's eleven kinds, before the sink adds the submitter. */
 export type DesignMetricEvent = BodyEventOf<DesignBodies>
 
 /** Where the design row and its rules hand their events. Never throws. */
@@ -65,4 +68,40 @@ export interface HolderMove {
 /** The event of a holder move: the session ids shaped as ids. */
 export function holderMoved(move: HolderMove): DesignMetricEvent {
   return { k: 'design.holder-moved', body: { how: move.how, ...optionalId('from', move.from), ...optionalId('to', move.to) } }
+}
+
+/**
+ * The goal's user graph at one of its three moments (`design.user-graph`,
+ * user graph design 0.4.1 §11): confirmed (the person agreed to the
+ * requirement), released (they agreed to the design) and done (the goal
+ * landed) — the moments this row records for confirm and release, and the
+ * execution row's completion for done, which hands its event through this
+ * sink like the git snapshot does. The shape as counts — roles, flows, steps
+ * — and the two sides of the serving gaps; never a title, a reason or a gap
+ * sentence. A goal without a user graph, or one whose derivation throws
+ * (§8.1), hands in nothing: undefined, not a fabricated zero.
+ */
+export function userGraphEvent(graph: LoadedGraph, goal: GraphNode, phase: 'confirm' | 'release' | 'done'): DesignMetricEvent | undefined {
+  let ug: ReturnType<typeof userGraphOf>
+  try {
+    ug = userGraphOf(graph, goal)
+  }
+  catch {
+    return undefined
+  }
+  if (!ug.present) return undefined
+  const count = (key: GapKey): number => ug.gaps.filter(gap => gap.key === key).length
+  const flows = ug.roles.flatMap(role => role.flows)
+  return {
+    k: 'design.user-graph',
+    body: {
+      phase,
+      goal: toMetricsId(goal.id),
+      roles: ug.roles.length,
+      flows: flows.length,
+      steps: flows.reduce((sum, view) => sum + view.steps.length, 0),
+      unserved: count('step:unserved'),
+      orphanModules: count('work:orphan'),
+    },
+  }
 }

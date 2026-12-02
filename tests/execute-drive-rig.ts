@@ -22,6 +22,7 @@ import { createGit } from '../src/execute/git.ts'
 import { createLoopLink, type LoopEmit, type LoopLink } from '../src/execute/loop-link.ts'
 import { setMetricSink, type MetricEvent } from '../src/execute/metrics.ts'
 import type { AgentLike, ServiceLookup, SessionEventDocumentLike, ToolFinalResult } from '../src/shared/dsh-min.ts'
+import { METRICS_SERVICE } from '../src/shared/metrics.ts'
 import { PEAK_MODE_SERVICE, type PeakHold, type PeakModeService } from '../src/shared/peak-mode.ts'
 import { PRICING_SERVICE } from '../src/shared/pricing.ts'
 import type { QuotaView } from '../src/shared/quota.ts'
@@ -61,6 +62,8 @@ export interface DriveRig {
   readonly projections: Map<string, unknown>
   /** The handbacks the reconcile handed to the processing. */
   readonly handbacks: { readonly attempt: Attempt, readonly settlement: Settlement }[]
+  /** The events the drive hands the metrics service (the design row's namespace, `design.user-graph` among them), each with its `where`. */
+  readonly designMetrics: { readonly event: { readonly k: string, readonly by: string, readonly body: Record<string, unknown> }, readonly where: unknown }[]
   /** What the reconcile's trunk step reports (default: nothing written). */
   reconcileTrunk: (project: string, sessionId: string | undefined) => Promise<number>
   readonly now: () => Date
@@ -115,6 +118,7 @@ export async function driveRig(options: {
   const agents = new Map<string, AgentLike>()
   const metrics: MetricEvent[] = []
   const previous = setMetricSink(event => { metrics.push(event) })
+  const designMetrics: { readonly event: { readonly k: string, readonly by: string, readonly body: Record<string, unknown> }, readonly where: unknown }[] = []
   const reports: string[] = []
   const emitted: LoopEmit[] = []
   // The clock runs with real time (the engine's own writes use it) plus what a case advances.
@@ -163,6 +167,7 @@ export async function driveRig(options: {
     [REQUESTS_SERVICE]: requestsDesk,
     [PEAK_MODE_SERVICE]: peak,
     [PRICING_SERVICE]: pricing,
+    [METRICS_SERVICE]: { emit: (event: { readonly k: string, readonly by: string, readonly body: Record<string, unknown> }, where: unknown) => { designMetrics.push({ event, where }) } },
   }
   const lookup: ServiceLookup = { get: (name: string) => services[name] }
   const cache = createGraphCache(() => {})
@@ -228,6 +233,7 @@ export async function driveRig(options: {
     drive: makeDrive(),
     emitted,
     metrics,
+    designMetrics,
     reports,
     focus: 'goal-1',
     hold: undefined,

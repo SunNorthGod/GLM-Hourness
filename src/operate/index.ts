@@ -42,7 +42,7 @@ import type { AgentLike, InjectHost, ProvideHost, ServiceLookup, ToolDefinitionL
 import type { StatusItem } from '../shared/status.ts'
 import { errorText, isRecord, mainAgentCall, refuse, toolShell } from '../design/tool-support.ts'
 import { collectStatus, statusPlaceholders } from '../report/status.ts'
-import { fourAnswers } from '../report/four-answers.ts'
+import { fourAnswers, userGapCounts } from '../report/four-answers.ts'
 import { dora, doraBody } from '../report/metrics.ts'
 import { weeklyReport } from '../report/weekly.ts'
 import { askSummary, localDay, readEffects } from '../report/morning-report.ts'
@@ -202,6 +202,12 @@ export function hournessReportTool(deps: OperateDeps): ToolDefinitionLike {
             ...(placeholders.length > 0 ? { placeholders } : {}),
           })
       metricsOf(deps.lookup)?.emit({ k: 'operate.report', by: 'operate', body: { kind, lines: text.split('\n').length, units: [...text].length } }, where)
+      // The morning kind's gap counts ride its call (user graph design 0.4.1 §11): read from the same
+      // user graphs the report rendered, emitted into the metrics journal, never into the report text.
+      // A graph that cannot be read is no event — absent, not a fabricated zero.
+      if (kind === 'morning' && 'nodes' in graph) {
+        metricsOf(deps.lookup)?.emit({ k: 'report.user-gaps', by: 'operate', body: userGapCounts(graph) }, where)
+      }
       // The four delivery numbers ride the weekly call (M7 design 0.6 §3.13, m7-9): computed from the
       // same records the report read, emitted into the metrics journal, never into the report text
       // (`d-metrics-ratios-person-only` — ratios stay off the model context).

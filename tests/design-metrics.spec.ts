@@ -1,11 +1,14 @@
 /**
  * The design row's events in the metrics journal (M3 addendum 0.6 §3.12;
  * metrics design §4.5, §6.2): with the metrics service there, each of the
- * ten kinds the design row and the main agent's rules hand in passes the
+ * kinds the design row and the main agent's rules hand in passes the
  * journal's own validator as it is (no field outside the closed table, every
  * required one there), carries `by: design` and names the session it
  * happened in; without the service nothing is handed in and nothing is
- * said. The service is a stand-in that keeps what it is given.
+ * said. The service is a stand-in that keeps what it is given. The goal's
+ * user-graph snapshot at its confirm and release moments rides the same sink
+ * (user graph design 0.4.1 §11); the done moment is the drive's, pinned in
+ * tests/execute-drive.spec.ts.
  */
 import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
@@ -17,7 +20,7 @@ import { checkEvent, FORMAT_VERSION } from '../src/metrics/schema.ts'
 import { METRICS_SERVICE, type MetricsWhere, type QueuedEvent } from '../src/shared/metrics.ts'
 import { PROPOSE_TO_HUMAN, RECORD_HUMAN_ANSWER } from '../src/shared/tool-names.ts'
 import { denied, designHost, type DesignHost, type FakeAgent } from './design-host.ts'
-import { fillRequirementCard, mainAgentWithGoal, writeDesign, type MainAgentFixture } from './design-tools-helpers.ts'
+import { NOD, agreeRecord, drawUserGraph, engineWrite, fillRequirementCard, mainAgentWithGoal, shownTo, writeDesign, type MainAgentFixture } from './design-tools-helpers.ts'
 import { sh } from './git-fixture.ts'
 import { captureWarnings } from './graph-helpers.ts'
 import { exampleArgs } from './proposal-examples.ts'
@@ -151,6 +154,37 @@ test('the design released: kind release, the goal as pending, the released outco
   assert.deepEqual([put?.kind, put?.goal, put?.pending, put?.module], ['release', 'goal-1', 'goal-1', undefined])
   const [answered] = ofKind(handed, 'design.answer-recorded', agent.id)
   assert.deepEqual([answered?.kind, answered?.outcome, answered?.pending], ['release', 'released', 'goal-1'])
+})
+
+// ---------------------------------------------------------------- the goal's user graph at its moments (user graph design 0.4.1 §11)
+
+test('a confirmed requirement hands design.user-graph (phase confirm) with the drawn shape and the unserved steps; a goal without a user graph hands none', async () => {
+  const fixture = await withMetrics('llm')
+  const { agent, handed, engine } = fixture
+  await fillRequirementCard(fixture, ['flows'])
+  await drawUserGraph(engine)
+  await shownTo(fixture, { kind: 'confirm', goal: 'goal-1', text: '需求就按上面这样定，可以吗？' })
+  ok(await agreeRecord(fixture, { kind: 'confirm', goal: 'goal-1' }, NOD, '需求按上面这样定'))
+  // The drawing: one role, one flow, two steps, nobody serves a step yet, no work serves no step.
+  assert.deepEqual(ofKind(handed, 'design.user-graph', agent.id), [{ phase: 'confirm', goal: 'goal-1', roles: 1, flows: 1, steps: 2, unserved: 2, orphanModules: 0 }])
+  // The card says the goal has no end user: no user graph, no event.
+  const plainFixture = await withMetrics()
+  await fillRequirementCard(plainFixture)
+  await shownTo(plainFixture, { kind: 'confirm', goal: 'goal-1', text: '需求就按上面这样定，可以吗？' })
+  ok(await agreeRecord(plainFixture, { kind: 'confirm', goal: 'goal-1' }))
+  assert.deepEqual(ofKind(plainFixture.handed, 'design.user-graph', plainFixture.agent.id), [])
+})
+
+test('a released design hands design.user-graph (phase release) with every step served', async () => {
+  const fixture = await withMetrics()
+  const { agent, handed, engine } = fixture
+  await writeDesign(fixture, 'small')
+  await drawUserGraph(engine, true)
+  await engineWrite(engine, 'llm', { op: 'link', id: 'task-1', reason: '这件活做这一步', type: 'serves', to: 'step-1' })
+  await engineWrite(engine, 'llm', { op: 'link', id: 'task-1', reason: '这件活也做这一步', type: 'serves', to: 'step-2' })
+  await shownTo(fixture, { kind: 'release', goal: 'goal-1', text: '照上面的方案放行，可以吗？' }, undefined, '可以，放行')
+  ok(await agreeRecord(fixture, { kind: 'release', goal: 'goal-1' }, '可以，放行', '照这一页放行'))
+  assert.deepEqual(ofKind(handed, 'design.user-graph', agent.id), [{ phase: 'release', goal: 'goal-1', roles: 1, flows: 1, steps: 2, unserved: 0, orphanModules: 0 }])
 })
 
 // ---------------------------------------------------------------- the holder record and the rules

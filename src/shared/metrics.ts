@@ -9,10 +9,10 @@
  * The vocabulary is closed (metrics design §4.2): the kinds this design
  * named (host kinds, `timeout.*`, `progress.*`, `lift`), plus the ones the
  * sibling designs already fixed — rules board 0.10 §10.5, loop board 0.6
- * §6.10, M7 0.6 §3.16, M6 0.6 §14.2, M3 addendum 0.6 §3.12 and the takeover
- * 0.6 trial, and the memory row's two counts. Value lists that a sibling
- * design owns stay there: such fields are typed `string` (id) and only the
- * names are fixed here.
+ * §6.10, M7 0.6 §3.16, M6 0.6 §14.2, M3 addendum 0.6 §3.12, the user graph
+ * design 0.4.1 §11 and the takeover 0.6 trial, and the memory row's two
+ * counts. Value lists that a sibling design owns stay there: such fields are
+ * typed `string` (id) and only the names are fixed here.
  */
 import type { ServiceLookup, SessionLike } from './dsh-min.ts'
 import { buildStamp } from './build-info.ts'
@@ -262,6 +262,18 @@ export interface OperateBodies {
   'operate.dora': { readonly deploys: number, readonly leadTasks: number, readonly leadMs?: number, readonly failed?: number, readonly restoreN: number, readonly restoreMs?: number }
 }
 
+/**
+ * The morning report's gaps kind, fields from user graph design 0.4.1 §11
+ * (§4.5): the burden counts of one morning generation, summed over the open
+ * goals whose user graphs could be read — the unserved steps, the works that
+ * serve no step, the failed steps and the flows whose work moved after their
+ * last walk. Counts only, never a title or a reason; handed in by the
+ * operations row that renders the report (`by: operate`).
+ */
+export interface ReportBodies {
+  'report.user-gaps': { readonly unserved: number, readonly orphan: number, readonly failed: number, readonly outdated: number }
+}
+
 /** The GLM channel's kinds, field names from M6 0.6 §14.2 (§4.5). */
 export interface GlmBodies {
   'glm.quota-read': { readonly ok: boolean, readonly why?: string, readonly ms: number, readonly by: string, readonly windows: MetricsMap, readonly dropped: number }
@@ -280,6 +292,14 @@ export interface DesignBodies {
   'design.holder-moved': { readonly how: string, readonly from?: string, readonly to?: string }
   'design.rule-denied': { readonly rule: string, readonly tool: string, readonly sessionKind: string }
   'design.bypass-refused': { readonly rule: string, readonly sessionKind: string, readonly goal: string, readonly from: string, readonly to: string }
+  /**
+   * The goal's user graph at one of its three moments (user graph design
+   * 0.4.1 §11; confirmed, released, done): the shape as counts — roles,
+   * flows, steps — and the two sides of the serving gaps, the steps nobody
+   * serves and the works that serve no step. `phase` is the moment, the
+   * value list stays with the user graph design.
+   */
+  'design.user-graph': { readonly phase: string, readonly goal: string, readonly roles: number, readonly flows: number, readonly steps: number, readonly unserved: number, readonly orphanModules: number }
   'git.snapshot': { readonly class: string, readonly saved: MetricsMap, readonly tagged: boolean, readonly ignored: number, readonly ignoredBytes: number, readonly ms: number }
   'git.snapshot-refused': { readonly code: string }
 }
@@ -318,6 +338,7 @@ export type EmittedEvent =
   | EventsOf<LoopBodies>
   | EventsOf<ExecuteBodies>
   | EventsOf<OperateBodies>
+  | EventsOf<ReportBodies>
   | EventsOf<GlmBodies>
   | EventsOf<DesignBodies>
   | EventsOf<BootstrapBodies>

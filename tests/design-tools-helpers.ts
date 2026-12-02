@@ -14,6 +14,7 @@ import { TALK_PROJECTION, type TalkState } from '../src/design/talk.ts'
 import { openEngine, type GraphEngine } from '../src/graph/engine.ts'
 import type { GraphNode } from '../src/graph/schema.ts'
 import { loadGraph } from '../src/graph/store.ts'
+import { PROPOSE_TO_HUMAN, RECORD_HUMAN_ANSWER } from '../src/shared/tool-names.ts'
 import { designHost, type DesignHost, type FakeAgent } from './design-host.ts'
 import { exampleArgs, exampleRecord } from './proposal-examples.ts'
 
@@ -121,6 +122,29 @@ export async function writeDesign(fixture: Pick<MainAgentFixture, 'engine' | 'no
   }
 }
 
+/** Apply one engine write as `actor`, with the node's current revision unless it is a propose or a comment; a refusal throws. */
+export async function engineWrite(engine: GraphEngine, actor: 'human' | 'llm', input: Record<string, unknown>): Promise<void> {
+  const rev = input.op === 'propose' || input.op === 'comment' ? {} : { rev: (await engine.load()).revisions.get(input.id as string) }
+  const done = await engine.apply(actor, { ...input, ...rev })
+  if (!done.ok) throw new Error(JSON.stringify(done.error))
+}
+
+/**
+ * The interview's drawing as the main agent's own proposals (user graph
+ * design 0.4.1 §5.1): one role, one flow walked by command, its two steps and
+ * the flow's entry; with `gate`, the merge gate's walk line too (what a
+ * release asks for).
+ */
+export async function drawUserGraph(engine: GraphEngine, gate = false): Promise<void> {
+  const propose = (node: Record<string, unknown>): Promise<void> => engineWrite(engine, 'llm', { op: 'propose', reason: '访谈 2b', node })
+  await propose({ id: 'role-1', type: 'role', title: '记账的人', parent: 'goal-1' })
+  await propose({ id: 'flow-1', type: 'flow', title: '记一笔', parent: 'role-1', body: '走法：命令 · 预计 30 秒' })
+  await propose({ id: 'step-2', type: 'step', title: '看到这一笔', parent: 'flow-1', acceptance: ['列表里多了一行'] })
+  await propose({ id: 'step-1', type: 'step', title: '输入一笔花销', parent: 'flow-1', acceptance: ['看到记好了'], edges: [{ type: 'next', to: 'step-2' }] })
+  await engineWrite(engine, 'llm', { op: 'link', id: 'flow-1', reason: '流程从这一步开始', type: 'next', to: 'step-1' })
+  if (gate) await propose({ id: 'norm-merge-gate', type: 'norm', title: '合入前检查', parent: 'goal-1', acceptance: ['`npm test` 通过', '`walk 命令 $ npm run e2e -- --flow {flow}`'] })
+}
+
 /**
  * The graph as the release of the framework leaves it (writeDesign 'split'):
  * the candidates are modules in design, the framework decision and the
@@ -176,6 +200,23 @@ export async function fillRequirementCard(fixture: Pick<MainAgentFixture, 'engin
     await apply('human', { op: 'decide', id, rev: await revOf(id), conclusion: '默认少做', reason: '人拍板' })
   }
 }
+
+/** The words the human nods with in these fixtures. */
+export const NOD = '对，就这样'
+
+/** Put a matter to the human; the main agent says `said` (the text it got back when left out), and the human answers with `words`. */
+export async function shownTo(fixture: MainAgentFixture, args: Record<string, unknown>, said?: (text: string) => string, words: string = NOD): Promise<Record<string, unknown>> {
+  const outcome = await fixture.host.callTool(fixture.agent, PROPOSE_TO_HUMAN, args)
+  const value = outcome.kind === 'ok' ? outcome.value : assert.fail(JSON.stringify(outcome))
+  const text = String(value.text)
+  fixture.host.reply(fixture.agent, said === undefined ? text : said(text))
+  await fixture.host.say(fixture.agent, words)
+  return value
+}
+
+/** Record the human's agree, `args` carrying the kind and its matter, `words` what they said, `recordedAs` what the main agent takes it to mean. */
+export const agreeRecord = (fixture: MainAgentFixture, args: Record<string, unknown>, words: string = NOD, recordedAs = '照这样定'): Promise<Awaited<ReturnType<MainAgentFixture['host']['callTool']>>> =>
+  fixture.host.callTool(fixture.agent, RECORD_HUMAN_ANSWER, { answer: 'agree', words: [words], recordedAs, ...args })
 
 export interface FakeBoard {
   readonly board: AttachBoard

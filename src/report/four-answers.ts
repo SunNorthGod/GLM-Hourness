@@ -326,6 +326,24 @@ function gapCountLine(ug: UserGraph): string | undefined {
   return `- 缺口：没人负责 ${unserved} 步、不服务任何步骤的活 ${orphans} 件、指向已不要的步骤的连线 ${dropped} 条`
 }
 
+/** The counts one morning generation hands the journal (`report.user-gaps`, user graph design 0.4.1 §11): summed over the open goals whose user graphs were readable — the unserved steps, the works that serve no step, the failed steps, and the flows whose work moved after their last walk. A goal whose derivation throws contributes nothing (its line in the report says so). */
+export function userGapCounts(graph: LoadedGraph): { readonly unserved: number, readonly orphan: number, readonly failed: number, readonly outdated: number } {
+  let unserved = 0
+  let orphan = 0
+  let failed = 0
+  let outdated = 0
+  for (const view of userViews(graph)) {
+    const ug = view.ug
+    if (ug === undefined) continue
+    const count = (key: GapKey): number => ug.gaps.filter(gap => gap.key === key).length
+    unserved += count('step:unserved')
+    orphan += count('work:orphan')
+    failed += count('step:failed')
+    outdated += ug.roles.flatMap(role => role.flows).filter(flow => flowWord(flow) === OUTDATED_LABEL).length
+  }
+  return { unserved, orphan, failed, outdated }
+}
+
 /** 一、目标：one line per open goal — its stage, its tasks done, the advances of the period that carried them; a goal with a user graph leads with its flow block (§5.6). */
 function goalLines(graph: LoadedGraph, period: Period, advances: readonly AdvanceRecord[], views: readonly GoalUserView[], walks: readonly WalkLine[] | undefined, limits: readonly WalkLimitLine[] | undefined): string[] {
   const children = childrenOf(graph)

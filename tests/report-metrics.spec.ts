@@ -11,7 +11,7 @@
  * carries no delivery number (`d-metrics-ratios-person-only`).
  */
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -246,9 +246,9 @@ test('the numbers are pure: the same input computes the same numbers', () => {
 })
 
 /** A lookup whose metrics service records what the row is handed. */
-function hostWith(): { readonly lookup: ServiceLookup, readonly emitted: { readonly k: string, readonly body: unknown }[] } {
-  const emitted: { readonly k: string, readonly body: unknown }[] = []
-  const lookup: ServiceLookup = { get: (name) => name === 'glmHournessMetrics' ? { emit: (event: { k: string, body: unknown }) => { emitted.push(event) } } : undefined }
+function hostWith(): { readonly lookup: ServiceLookup, readonly emitted: { readonly k: string, readonly by: string, readonly body: unknown }[] } {
+  const emitted: { readonly k: string, readonly by: string, readonly body: unknown }[] = []
+  const lookup: ServiceLookup = { get: (name) => name === 'glmHournessMetrics' ? { emit: (event: { k: string, by: string, body: unknown }) => { emitted.push(event) } } : undefined }
   return { lookup, emitted }
 }
 
@@ -263,6 +263,26 @@ function weeklyTool(lookup: ServiceLookup): { readonly tool: ReturnType<typeof h
   return { tool, exec }
 }
 
+/** The tool over a temp project whose graph carries one open goal with a user graph: a role, a flow with its entry, two steps, and the doing task serving the first. */
+function morningToolWithGraph(lookup: ServiceLookup): { readonly tool: ReturnType<typeof hournessReportTool>, readonly exec: ToolExecutionContext, readonly dispose: () => void } {
+  const cwd = mkdtempSync(join(tmpdir(), 'report-metrics-ug-'))
+  const nodes = join(cwd, 'docs', 'graph', 'nodes')
+  mkdirSync(nodes, { recursive: true })
+  const at = new Date(NOW - 86_400_000).toISOString()
+  const seed = (node: Record<string, unknown>): void => {
+    writeFileSync(join(nodes, `${String(node.id)}.json`), `${JSON.stringify({ ...node, history: [{ at, actor: 'human', op: 'propose', reason: 'test seed', to: node.status ?? 'approved' }] }, null, 2)}\n`)
+  }
+  seed({ id: 'goal-1', type: 'goal', title: '记账小工具', status: 'doing' })
+  seed({ id: 'role-1', type: 'role', title: '记账的人', parent: 'goal-1', status: 'approved' })
+  seed({ id: 'flow-1', type: 'flow', title: '记一笔', parent: 'role-1', status: 'approved', body: '走法：命令 · 预计 30 秒', edges: [{ type: 'next', to: 'step-1' }] })
+  seed({ id: 'step-2', type: 'step', title: '看到这一笔', parent: 'flow-1', status: 'approved', acceptance: ['列表里多了一行'] })
+  seed({ id: 'step-1', type: 'step', title: '输入一笔花销', parent: 'flow-1', status: 'approved', acceptance: ['看到记好了'], edges: [{ type: 'next', to: 'step-2' }] })
+  seed({ id: 'task-1', type: 'task', title: '记的活', parent: 'goal-1', status: 'doing', edges: [{ type: 'serves', to: 'step-1' }] })
+  const tool = hournessReportTool({ lookup, isMain: () => true, graphDirOf: () => join(cwd, 'docs', 'graph'), now: () => NOW })
+  const exec = { agent: { id: 'main-1', session: { id: 's1', header: { cwd } } } } as unknown as ToolExecutionContext
+  return { tool, exec, dispose: () => rmSync(cwd, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }) }
+}
+
 test('the weekly call emits operate.dora from the journals it read; the morning call emits none', async () => {
   const host = hostWith()
   const { tool, exec } = weeklyTool(host.lookup)
@@ -275,4 +295,26 @@ test('the weekly call emits operate.dora from the journals it read; the morning 
   host.emitted.length = 0
   await Promise.resolve(tool.execute({ kind: 'morning' }, exec))
   assert.equal(host.emitted.filter(event => event.k === 'operate.dora').length, 0)
+  // The graph the morning call cannot read hands in no gaps event: absent, not a fabricated zero (user graph design 0.4.1 §11).
+  assert.equal(host.emitted.filter(event => event.k === 'report.user-gaps').length, 0)
+})
+
+test('the morning call emits report.user-gaps from the user graphs it rendered, by operate, counts only; the weekly call emits none', async () => {
+  const host = hostWith()
+  const { tool, exec, dispose } = morningToolWithGraph(host.lookup)
+  try {
+    const morning = await Promise.resolve(tool.execute({ kind: 'morning' }, exec)) as { text: string }
+    assert.ok(morning.text.includes('# 晨报'))
+    const gaps = host.emitted.filter(event => event.k === 'report.user-gaps')
+    assert.equal(gaps.length, 1)
+    assert.equal(gaps[0]?.by, 'operate')
+    // One step served, one not; nothing failed, nothing stale.
+    assert.deepEqual(gaps[0]?.body, { unserved: 1, orphan: 0, failed: 0, outdated: 0 })
+    host.emitted.length = 0
+    await Promise.resolve(tool.execute({ kind: 'weekly' }, exec))
+    assert.equal(host.emitted.filter(event => event.k === 'report.user-gaps').length, 0)
+  }
+  finally {
+    dispose()
+  }
 })

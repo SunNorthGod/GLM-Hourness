@@ -22,6 +22,7 @@ import { LOOP_KINDS } from '../src/metrics/kinds/loops.ts'
 import { MEMORY_KINDS } from '../src/metrics/kinds/memory.ts'
 import { OPERATE_KINDS } from '../src/metrics/kinds/operate.ts'
 import { PROGRESS_KINDS } from '../src/metrics/kinds/progress.ts'
+import { REPORT_KINDS } from '../src/metrics/kinds/report.ts'
 import { RULES_KINDS } from '../src/metrics/kinds/rules.ts'
 import { TIMEOUT_KINDS } from '../src/metrics/kinds/timeout.ts'
 import { AT_PATTERN, CHAIN_PATTERN, ID_PATTERN, MAX_ENTRIES, METRICS_BY, WRITER_ID_PATTERN, checkEvent, serializeEvent, type KindTable, type MetricsEvent } from '../src/metrics/schema.ts'
@@ -44,12 +45,14 @@ test('every namespace holds exactly the kinds its design section lists', () => {
   const loops = ['loop-fired', 'loop-done', 'loop-wake-failed', 'loop-entry', 'loop-drift', 'loop-note', 'loop-read', 'loop-contribution', 'loop-duplicate', 'loop-holder', 'loop-handover', 'loop-task-delete']
   // M7 0.6 §3.16 plus the kind the reval design 0.2 §4.5 added and user graph §2.7/§8.1 execute.walk and execute.walk-timeout: 24 execute.*.
   const execute = ['execute.dispatch', 'execute.dispatch-refused', 'execute.plan', 'execute.ask', 'execute.handback', 'execute.review-depth', 'execute.policy-drift', 'execute.review', 'execute.stop', 'execute.check', 'execute.walk', 'execute.walk-timeout', 'execute.advance', 'execute.advance-refused', 'execute.unchecked-advance', 'execute.goal', 'execute.tier', 'execute.completion-gate', 'execute.acceptance-review', 'execute.reconcile', 'execute.loop-entry', 'execute.loop-fallback', 'execute.loop-contribute', 'execute.peak-cap']
-  // M7 0.6 §3.16 plus §3.13 (m7-9): the reports row's three kinds.
+  // M7 0.6 §3.16 plus §3.13 (m7-9): the reports row's three kinds; user graph design 0.4.1 §11 adds the morning kind's gaps kind.
   const operate = ['operate.report', 'operate.patrol', 'operate.dora']
+  // user graph design 0.4.1 §11: the morning report's gaps kind, handed in by the operations row.
+  const report = ['report.user-gaps']
   // M6 0.6 §14.2: 4 kinds.
   const glm = ['glm.quota-read', 'glm.upstream-limit', 'glm.login-rejected', 'glm.peak-reminder']
-  // M3 addendum 0.6 §3.12: 8 design.* plus 2 git.*.
-  const design = ['design.proposal-shown', 'design.answer-recorded', 'design.delegation', 'design.proposal-refused', 'design.answer-refused', 'design.holder-moved', 'design.rule-denied', 'design.bypass-refused', 'git.snapshot', 'git.snapshot-refused']
+  // M3 addendum 0.6 §3.12: 8 design.* plus 2 git.*, plus user graph design 0.4.1 §11's design.user-graph: 9 design.*.
+  const design = ['design.proposal-shown', 'design.answer-recorded', 'design.delegation', 'design.proposal-refused', 'design.answer-refused', 'design.holder-moved', 'design.rule-denied', 'design.bypass-refused', 'design.user-graph', 'git.snapshot', 'git.snapshot-refused']
   // takeover 0.6: 1 kind.
   const bootstrap = ['bootstrap.trial']
   // the memory row (project graph node m5-index-truncation-alarm): 2 kinds.
@@ -57,11 +60,11 @@ test('every namespace holds exactly the kinds its design section lists', () => {
   const pinned: ReadonlyArray<readonly [string, readonly string[], readonly KindTable[]]> = [
     ['host', host, HOST_KINDS], ['timeout', timeout, TIMEOUT_KINDS], ['progress', progress, PROGRESS_KINDS],
     ['rules', rules, RULES_KINDS], ['loops', loops, LOOP_KINDS], ['execute', execute, EXECUTE_KINDS],
-    ['operate', operate, OPERATE_KINDS], ['glm', glm, GLM_KINDS], ['design', design, DESIGN_KINDS],
+    ['operate', operate, OPERATE_KINDS], ['report', report, REPORT_KINDS], ['glm', glm, GLM_KINDS], ['design', design, DESIGN_KINDS],
     ['bootstrap', bootstrap, BOOTSTRAP_TABLES], ['memory', memory, MEMORY_KINDS],
   ]
   for (const [namespace, expected, tables] of pinned) assert.deepEqual(tables.map(table => table.name), expected, namespace)
-  assert.equal(METRICS_KINDS.size, host.length + timeout.length + progress.length + rules.length + loops.length + execute.length + operate.length + glm.length + design.length + bootstrap.length + memory.length)
+  assert.equal(METRICS_KINDS.size, host.length + timeout.length + progress.length + rules.length + loops.length + execute.length + operate.length + report.length + glm.length + design.length + bootstrap.length + memory.length)
 })
 
 /** A typical body for one field table, generated from the closed grammar itself. */
