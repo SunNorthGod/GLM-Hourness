@@ -3,7 +3,7 @@
   "type": "task",
   "title": "用户图的三个指标种类补齐",
   "why": "用户图的四种用量记录只落地了一种；晨报按流程写起来，才有原料交给缺口的报表",
-  "status": "approved",
+  "status": "doing",
   "parent": "metrics",
   "kind": "implement",
   "body": "依据 user-graph/acceptance-audit-2026-12-02.md 与 graph-ops-2026-12-02.json 的 metrics 条。execute.walk 已交；execute.walk-timeout 由 zc-ug-code 办。剩两个：design.user-graph（确认、放行、做完三时刻各一条：roles/flows/steps/unserved/orphanModules/phase）与 report.user-gaps（晨报生成时一条：unserved/orphan/failed/outdated）。字段只放 id 与整数，不带文字（设计 §4.4）。",
@@ -50,6 +50,15 @@
           "to": "用户图的四种用量记录只落地了一种；晨报按流程写起来，才有原料交给缺口的报表"
         }
       }
+    },
+    {
+      "at": "2026-12-02T10:18:18.636Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "车道开工（GLM-5.3-Flash），任务书 .agents/tasks/zc-1202/",
+      "relay": "好了，可以继续了",
+      "from": "approved",
+      "to": "doing"
     }
   ]
 }

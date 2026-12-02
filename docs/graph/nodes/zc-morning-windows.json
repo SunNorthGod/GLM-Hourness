@@ -3,7 +3,7 @@
   "type": "task",
   "title": "晨报的用量一节两扇窗并排",
   "why": "晨报只写本期怎么花的，面板写整本的账，两处并列时数对不上",
-  "status": "approved",
+  "status": "doing",
   "parent": "m7",
   "kind": "implement",
   "body": "依据 M7 设计 §13 ③ 与人 2026-12-02 的回答（两扇并排）。四答晨报的「用量（今天）」一节在现在的本期切片旁加整本一扇，照面板的用量清单口径；两扇同源于状态采集器的用量条目，不各算各的。实现落在 src/report/four-answers.ts 与状态板块的用量条目，面板一侧不改。",
@@ -24,6 +24,15 @@
       "reason": "M7 设计 §13 ③ 的待定项，人 2026-12-02 定两扇并排，编排方立任务",
       "relay": "两扇并排（推荐）",
       "to": "approved"
+    },
+    {
+      "at": "2026-12-02T10:18:19.177Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "车道开工（GLM-5.3-Flash），任务书 .agents/tasks/zc-1202/",
+      "relay": "好了，可以继续了",
+      "from": "approved",
+      "to": "doing"
     }
   ]
 }

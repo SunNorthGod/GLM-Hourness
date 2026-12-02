@@ -1,0 +1,34 @@
+{
+  "id": "zc-docs-1202b",
+  "type": "task",
+  "title": "十车道合入后的交接文档与编排文档对账",
+  "why": "十车道各自改了自己那段，交接文档的状态行与编排文档的循环板一节有几处停在合入前",
+  "status": "doing",
+  "parent": "docs-at-hand",
+  "kind": "implement",
+  "body": "HANDOFF §3 的循环板行按现状重写（默认条目五项、投递记宿主、叫醒失败改记、额度停住、用量读法、原因码收编），守卫行记走查目录例外与两笔热修，§3 与 §8 对账其余车道；ORCHESTRATION §18.5 的高峰两项归属按代码写准。任务书 .agents/tasks/zc-1202/docs-1202b.md。",
+  "acceptance": [
+    "HANDOFF §3 循环板行与守卫行按 main 现状重写，每处改动注明依据的提交或代码",
+    "ORCHESTRATION §18.5 的高峰两项归属与 src/loops、src/glm-prompt 的代码一致",
+    "门禁三道全绿（文档有 spec 在读）"
+  ],
+  "history": [
+    {
+      "at": "2026-12-02T10:18:11.144Z",
+      "actor": "llm",
+      "op": "propose",
+      "reason": "十车道落地后的文档对账，编排方按委托立任务",
+      "relay": "好了，可以继续了",
+      "to": "approved"
+    },
+    {
+      "at": "2026-12-02T10:18:20.291Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "车道开工（GLM-5.3-Flash），任务书 .agents/tasks/zc-1202/",
+      "relay": "好了，可以继续了",
+      "from": "approved",
+      "to": "doing"
+    }
+  ]
+}
