@@ -237,7 +237,7 @@ L3 核实〔实测 2026-10-28，派发可行性验证 (c)，`ROADMAP.md` 借用�
 
 提议式待决〔M3 第 6 步，设计行默认启用；决策 `d-ask-three-gates`，试行，人看效果再调数〕：待决有两种形状。带 `options` 的是表格卡（上）；没有 `options` 的是提议式，由主 Agent 在对话里交给人（`propose_to_human`，§3.1），人在同一个对话里回话，主 Agent 用 `record_human_answer` 带人的原话记下，面板只看不点（`d-ui-look-not-operate`）。记录与问话分开：记录是上表的字段；问话是主 Agent 自己写的一句话，不进图，只由工具查几条硬限制（§3.1）。引擎在 `propose` 与 `edit` 时按问法核对记录（`src/graph/proposal.ts` 的 `proposalRecordRefusal`），第一条不符就拒绝（`invalid`），`field` 是要改的字段：标题（一行，不超过 40 个字）；`form` 是四种之一；问句一行、恰好一个问号并以它结尾、不超过该问法的字数上限；`choose` 的 `ways`（两条或三条，每条一行、不超过 50 个字、没有问号、互不相同）；`proposal`（一行，不超过 60 个字；`choose` 的等于 `ways` 的最后一条）；按问法该有与不收的字段：`recommend` 要 `reason`，可有 `cost`、`notTaken`，不收 `ways`；`choose` 要 `reason` 与 `ways`，可有 `notTaken`，不收 `cost`；`want`、`look` 只有 `proposal`；可选的几行不能是填充（「无」「没有」「暂无」「不适用」、n/a、none 或只有标点）。`form` 建后不能改：`edit` 带 `form` 是 `invalid`，`hint` 说明丢掉旧的（`graph_status` 改为 `dropped`，带人的原话）、再新提一张。已拍板的提议式待决，LLM 与 harness 不能再改它的记录字段（人可以）。人定的提议式待决用 `decide` 带 `conclusion` 拍板（一行，不超过 120 个字，去掉首尾空白），不带 `option`；带 `options` 的待决照旧带 `option`，两者互斥；写下 `conclusion` 的同时追加一条 `decision` 证据，`ref` 为 `conclusion`。文件校验只查形状；行文与长度是写入规则，所以规则之前写下的待决照常读入。`ask` 取那句话从开头到第一个问号，所以 `recommend` 的 `proposal` 与 `reason`、`want` 的 `proposal` 必须逐字在这个问句里（由 `propose_to_human` 查，§3.1）。`PLAIN_LIMITS`（`schema.ts`）有标题、`why` 与背景三个数，其余的数在 `src/graph/proposal.ts`，改数只动这一处与 `src/design/talk.ts`。需求卡的「岔路」一项（`stage.ts`）把提议式待决的 `conclusion` 与表格卡的 `decision` 一样算人拍过板的选择，`pins.ts` 按 `conclusion ?? decision` 读结论。
 
-写法规则〔plain-ui 1.3 §5.3 第一阶段，2026-11-05，`src/graph/plain.ts`〕：人要读的字是节点的 `title` 与 `why`，提议式待决的 `proposal`、`notTaken` 与拍板后的 `conclusion`。`llm` 与 `harness` 的写入（带转述的也算）在整图校验之后按下列规则查；`human` 的写入不查。
+写法规则〔plain-ui 1.3 §5.3；2026-11-05 起第一阶段，2026-12-02 切到第二阶段，`src/graph/plain.ts`〕：人要读的字是节点的 `title` 与 `why`，提议式待决的 `proposal`、`notTaken` 与拍板后的 `conclusion`。`llm` 与 `harness` 的写入（带转述的也算）在整图校验之后按下列规则查；`human` 的写入不查。
 
 | 规则 | 判据 |
 | --- | --- |
@@ -249,7 +249,7 @@ L3 核实〔实测 2026-10-28，派发可行性验证 (c)，`ROADMAP.md` 借用�
 | `jargon` | 换词表 `PLAIN_WORDS` 里的词（`src/graph/plain-question.ts`），提示给出右边的说法；只查待决与状态为 `proposed` 的节点，进行中的工作的标题不查 |
 | `length` | `title` 一行、至多 40 个字，`why` 一行、至多 80 个字（`PLAIN_LIMITS`，按码点） |
 
-另有 `typeWord`（特性、任务、规范、复盘与英文类型名），只查面板模板自己写的字，不查写入。问话 `ask` 与 `reason`、`cost`、`ways` 不在这里查：`propose_to_human` 从第一天起对它们查换词表与长度并直接拒绝（§3.1）。第一阶段（`PLAIN_PHASE = 1`）违反时照常写入，结果多一个 `warnings`（英文字符串数组，每条写规则、字段路径如 `node.title`、`set.why`，与改法）；第二阶段同样的违反以 `invalid` 拒绝，`field` 是字段路径，`hint` 写改法；`conclusion` 两个阶段都只警告（记下人的决定不因措辞被挡）。`edit` 改了 `body` 或 `acceptance` 而没改 `title`、`why` 时，`warnings` 多一条提醒，从不拒绝。阶段由常量切换，切到第二阶段是单独一个提交，前提见 plain-ui 设计 §5.3（现有节点改写已写入图、每个写这些字段的入口有契约测试）。读入时没关闭的节点违反这些规则，每处报一条带 `rule` 的提示（同「不是规范写出的样子」，只提示），已关闭的不查。编排方经命令行 `npm run -s graph` 写图（身份 `llm`）时照这几条写：标题与 `why` 用这个项目的使用者能懂的话，说做成后有什么不同、为什么做；编号、id、代码名与英文状态词放进 `body`；先后用 `depends` 连线表达。
+另有 `typeWord`（特性、任务、规范、复盘与英文类型名），只查面板模板自己写的字，不查写入。问话 `ask` 与 `reason`、`cost`、`ways` 不在这里查：`propose_to_human` 从第一天起对它们查换词表与长度并直接拒绝（§3.1）。写法检查跑在第二阶段（`PLAIN_PHASE = 2`，2026-12-02 切换，单独一个提交）：违反以 `invalid` 拒绝、不落盘，`field` 是字段路径（例 `node.title`、`set.why`），`hint` 写改法；`conclusion` 只警告不拒（记下人的决定不因措辞被挡），它的措辞警告落在结果的 `warnings` 里；`edit` 改了 `body` 或 `acceptance` 而没改 `title`、`why` 时，`warnings` 多一条提醒，从不拒绝。退回第一阶段（违反只警告、照常写入，`warnings` 装规则、字段路径与改法）或再切换，都只改这一个常量；切换的前提见 plain-ui 设计 §5.3（现有节点改写已写入图、每个写这些字段的入口有契约测试）。读入时没关闭的节点违反这些规则，每处报一条带 `rule` 的提示（同「不是规范写出的样子」，只提示），已关闭的不查。编排方经命令行 `npm run -s graph` 写图（身份 `llm`）时照这几条写：标题与 `why` 用这个项目的使用者能懂的话，说做成后有什么不同、为什么做；编号、id、代码名与英文状态词放进 `body`；先后用 `depends` 连线表达。
 解析失败、或已知字段的类型与必填不对的文件不进节点表；其余问题（未知字段、跨字段规则、引用与环）只报告，节点照常显示。这样一个手误不会让它的整棵子树从面板里消失。只读 `nodes/` 下的 `.json` 文件；引擎写入时的临时文件名为 `.<id>.<随机串>.tmp`，读入时忽略；`nodes/` 不存在时是一张空图。
 
 修订号：节点修订号是节点文件字节的 SHA-256 前 12 位十六进制；图修订号是 SHA-256 的前 12 位，输入是每个节点文件一行 `<id> <节点修订号>\n`，按 id 排序，解析失败的文件也算在内。引擎写入、手改文件、git 检出都会改变修订号，查看器与并发检查都以它为准（§2.11）。
@@ -379,7 +379,7 @@ guard 拦截〔已实现，规则 `graph-files-only`，`src/guard/graph-files.ts
 
 拒绝返回 `{ok: false, error}`，`error` 是结构化错误 `{code, message, field?, hint}`，`hint` 写正路（`CHARTER.md` §6）。错误码：`invalid`（请求或字段不合法，含写后的节点或整图通不过 §2.6 的校验）、`not_found`、`conflict`（id 或连线已存在）、`stale_revision`、`forbidden`（身份无权）、`evidence_required`、`bad_transition`（状态转换不允许）、`graph_invalid`、`unavailable`（此刻写不了，例 `graph_walk` 读不到项目根的提交）。`field` 是请求里的字段路径，例 `node.parent`、`set.acceptance`、`evidence[0].ref`、`next[2]`。
 
-检查顺序：请求结构（含只有 `llm` 能转述）→ 要人权限的操作（`approve`、`reject`、`supersede`，不带转述时）→ 图有无校验错误 → 节点是否存在 → `decide` 的决定者 → 修订号 → 按节点判断的权限 → 状态转换 → 证据 → 写后的节点校验 → 待决的写入规则（§2.6）→ 用户图的写入规则 W1 至 W5（只查本次新增或改动的部分，读写后的整图）→ 整图校验 → 写法检查（只查 `llm` 与 `harness` 的写入，第一阶段只警告，§2.6「写法规则」）→ 写入。只看身份的拒绝排在修订号之前，LLM 不会先被要求重读、重读后才被告知无权。被拒绝的请求不写任何文件。
+检查顺序：请求结构（含只有 `llm` 能转述）→ 要人权限的操作（`approve`、`reject`、`supersede`，不带转述时）→ 图有无校验错误 → 节点是否存在 → `decide` 的决定者 → 修订号 → 按节点判断的权限 → 状态转换 → 证据 → 写后的节点校验 → 待决的写入规则（§2.6）→ 用户图的写入规则 W1 至 W5（只查本次新增或改动的部分，读写后的整图）→ 整图校验 → 写法检查（只查 `llm` 与 `harness` 的写入，违反即拒绝，`conclusion` 只警告，§2.6「写法规则」）→ 写入。只看身份的拒绝排在修订号之前，LLM 不会先被要求重读、重读后才被告知无权。被拒绝的请求不写任何文件。
 
 ### 2.10 三个客户端与交互〔已实现，2026-10-28 用户批准原型；人的客户端改为 DSH 原生面板，见下〕
 

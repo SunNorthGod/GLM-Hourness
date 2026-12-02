@@ -3,9 +3,9 @@
  * the human reads, held to plain words. That is a node's title and why, the
  * proposal and the way not taken of a question put as a proposal, its
  * conclusion, and the words the panel's templates write (`generated`). Pure
- * text and pure functions, no Node built-ins: the engine (warnings now,
- * refusals in the second phase), the graph reader (notices on open nodes)
- * and the panel import it.
+ * text and pure functions, no Node built-ins: the engine (refusals: the
+ * check has run in the second phase since 2026-12-02), the graph reader
+ * (notices on open nodes) and the panel import it.
  *
  * The ask, the reason, the cost and the ways of a question are not checked
  * here: propose_to_human refuses the plain-words list and the lengths on
@@ -17,12 +17,12 @@ import { PLAIN_WORDS, plainWordsIn } from './plain-question.ts'
 import { NODE_TYPES, PLAIN_LIMITS, type GraphNode, type Status } from './schema.ts'
 
 /**
- * The phase of the check (§5.3): 1 warns and writes, 2 refuses. Switching
- * is a commit of its own, made only when the preconditions of §5.3 hold
- * (the open nodes rewritten, a contract test for every entry that writes
- * what the human reads); going back is changing this constant.
+ * The phase of the check (§5.3): 1 warns and writes, 2 refuses. The second
+ * phase went live on 2026-12-02, its §5.3 preconditions met (the open
+ * nodes rewritten, a contract test for every entry that writes what the
+ * human reads); going back is setting this constant to 1.
  */
-export const PLAIN_PHASE: 1 | 2 = 1
+export const PLAIN_PHASE: 1 | 2 = 2
 
 type PlainRule = 'code' | 'id' | 'identifier' | 'enum' | 'term' | 'typeWord' | 'jargon' | 'length'
 

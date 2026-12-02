@@ -7,6 +7,7 @@ import test from 'node:test'
 import { apply } from '../src/graph/index.ts'
 import type { GraphNode } from '../src/graph/schema.ts'
 import { graphTools } from '../src/graph/tools.ts'
+import { PLAIN_PHASE } from '../src/graph/plain.ts'
 import { loadGraph } from '../src/graph/store.ts'
 import type { ToolDefinitionLike, ToolFinalResult } from '../src/shared/dsh-min.ts'
 import { RESIDENT_TOOLS, buildToolExposure } from '../src/toolsearch/exposure.ts'
@@ -240,7 +241,8 @@ toolTest('graph_propose writes as llm: planned work starts approved, a new branc
   refused(await call('graph_propose', { node: { type: 'task', title: '缺父节点' }, reason: '试' }), 'invalid')
 })
 
-toolTest('graph_propose and graph_edit describe the writing rules and the plain words; a write that breaks one comes back with warnings (plain-ui 1.3 §5.3)', async ({ runtime, call, rev }) => {
+toolTest('graph_propose and graph_edit describe the writing rules and the plain words; in the second phase a write that breaks one is refused with its field path, a body-only edit keeps its reminder (plain-ui 1.3 §5.3)', async ({ runtime, call, rev }) => {
+  assert.equal(PLAIN_PHASE, 2, 'the graph tools read PLAIN_PHASE; this pins the phase they run under')
   const schemaOf = (name: string): Record<string, { description?: string, properties?: Record<string, { description?: string }> }> =>
     runtime.scoped.find(tool => tool.name === name)!.parameters.properties as Record<string, { description?: string, properties?: Record<string, { description?: string }> }>
   const node = schemaOf('graph_propose').node.properties!
@@ -250,10 +252,11 @@ toolTest('graph_propose and graph_edit describe the writing rules and the plain 
     assert.match(text, /验收 or acceptance -> 怎样算做完/)
   }
   assert.match(node.why.description!, /at most 80 characters/)
-  const warned = ok(await call('graph_propose', { node: { type: 'task', title: 'M3 写工具', why: '读 graphLive', parent: 'feature-1' }, reason: '拆分' }))
-  assert.deepEqual(warned.warnings?.map(line => line.split(':')[0]), ['code in node.title', 'identifier in node.why'])
+  const proposed = refused(await call('graph_propose', { node: { type: 'task', title: 'M3 写工具', why: '读 graphLive', parent: 'feature-1' }, reason: '拆分' }), 'invalid', 'node.title')
+  assert.match(proposed.message, /^node\.title breaks the writing rule code/)
+  assert.match(proposed.hint, /the human reads node\.title/)
   const edited = ok(await call('graph_edit', { id: 'task-1', rev: await rev('task-1'), set: { body: '换个读法' }, reason: '改正文' }))
-  assert.equal(edited.warnings?.length, 1, 'the reminder of a body changed under the same title')
+  assert.equal(edited.warnings?.length, 1, 'the reminder of a body changed under the same title never refuses')
   assert.equal(ok(await call('graph_comment', { id: 'task-1', text: '记一笔' })).warnings, undefined)
 })
 

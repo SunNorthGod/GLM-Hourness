@@ -841,7 +841,7 @@ const modulesTest = fixtureTest(() => engineFixture('graph-engine-modules-', 29,
 }))
 
 modulesTest('a task the llm proposes below a module that is not released waits for the release, at any depth; below a released module it is plan-internal; the other types are as before', async g => {
-  const born = async (parent: string, type: string = 'task'): Promise<string> => (await g.run('llm', { op: 'propose', reason: '计划', node: { type, title: `${type}在${parent}下`, parent, ...type === 'question' ? { options: [{ key: 'A', label: '甲', gain: 'x', cost: 'y' }, { key: 'B', label: '乙', gain: 'x', cost: 'y' }], recommend: 'B', crux: '谁定？', verdict: '是 → A；否 → B', weight: 'two-way' } : {} } })).node.status
+  const born = async (parent: string, type: string = 'task'): Promise<string> => (await g.run('llm', { op: 'propose', reason: '计划', node: { type, title: `${type}的小步`, parent, ...type === 'question' ? { options: [{ key: 'A', label: '甲', gain: 'x', cost: 'y' }, { key: 'B', label: '乙', gain: 'x', cost: 'y' }], recommend: 'B', crux: '谁定？', verdict: '是 → A；否 → B', weight: 'two-way' } : {} } })).node.status
   assert.equal(await born('module-a'), 'proposed', 'directly below a module in design')
   assert.equal(await born('feature-1'), 'proposed', 'below a feature below it')
   assert.equal(await born('module-b'), 'approved', 'below a released module')
@@ -899,26 +899,28 @@ modulesTest('nothing else is let through without the human: a module still in de
 })
 // The writing check (src/graph/plain.ts, plain-ui 1.3 §5.3): llm and harness writes, warnings in the first phase, refusals in the second.
 
-graphTest('first phase: an llm or harness proposal whose title breaks a rule is written, with warnings; the human\'s is not checked; a relayed one is', async g => {
+graphTest('first phase, pinned to plainPhase: 1: an llm or harness proposal whose title breaks a rule is written, with warnings; the human\'s is not checked; a relayed one is', async g => {
+  const lenient = openEngine(g.dir, { plainPhase: 1, now: () => new Date(Date.UTC(2026, 9, 28, 9)) })
   for (const actor of ['llm', 'harness'] as const) {
-    const written = must(await g.engine.apply(actor, { op: 'propose', reason: '拆', node: { type: 'task', title: 'M3 记一条', why: '调 graph_focus 之后', parent: 'task-1' } }))
+    const written = must(await lenient.apply(actor, { op: 'propose', reason: '拆', node: { type: 'task', title: 'M3 记一条', why: '调 graph_focus 之后', parent: 'task-1' } }))
     assert.equal(written.node.title, 'M3 记一条')
     assert.deepEqual(written.warnings?.map(line => line.split(':')[0]), ['code in node.title', 'identifier in node.why'], actor)
     assert.match(written.warnings?.[0] ?? '', /say what it is in plain words/)
   }
   assert.equal((await g.run('human', { op: 'propose', reason: '拆', node: { type: 'task', title: 'M3 人写的', parent: 'task-1' } })).warnings, undefined)
-  const relayed = must(await g.engine.apply('llm', { op: 'propose', reason: '人要的', relay: '加一个 M3 的特性', node: { type: 'feature', title: 'M3 特性', parent: 'goal-1' } }))
+  const relayed = must(await lenient.apply('llm', { op: 'propose', reason: '人要的', relay: '加一个 M3 的特性', node: { type: 'feature', title: 'M3 特性', parent: 'goal-1' } }))
   assert.deepEqual(relayed.warnings?.map(line => line.split(':')[0]), ['code in node.title'])
-  assert.equal((await g.run('llm', { op: 'propose', reason: '拆', node: { type: 'task', title: '渲染', why: '面板能画出整张图', parent: 'task-1' } })).warnings, undefined, 'clean words carry no warnings')
+  assert.equal(must(await lenient.apply('llm', { op: 'propose', reason: '拆', node: { type: 'task', title: '渲染', why: '面板能画出整张图', parent: 'task-1' } })).warnings, undefined, 'clean words carry no warnings')
 })
 
-graphTest('first phase: an edit is checked on the fields it changes; a new body or acceptance under the same title and why gets a reminder', async g => {
+graphTest('first phase, pinned to plainPhase: 1: an edit is checked on the fields it changes; a new body or acceptance under the same title and why gets a reminder', async g => {
+  const lenient = openEngine(g.dir, { plainPhase: 1, now: () => new Date(Date.UTC(2026, 9, 28, 9)) })
   await g.run('human', { op: 'edit', id: 'task-2', rev: await g.rev('task-2'), set: { title: 'M3 旧标题' }, reason: '人改的' })
-  const body = must(await g.act('llm', { op: 'edit', id: 'task-2', set: { body: '换一种做法' }, reason: '改正文' }))
+  const body = must(await lenient.apply('llm', { op: 'edit', id: 'task-2', rev: await g.rev('task-2'), set: { body: '换一种做法' }, reason: '改正文' }))
   assert.deepEqual(body.warnings, ['the body or acceptance changed and title and why did not: do title and why still say it? If not, edit set.title or set.why'], 'the old title is not checked, the reminder is there')
-  const why = must(await g.act('llm', { op: 'edit', id: 'task-2', set: { why: '跟 task-1 一起做', body: '再换一种' }, reason: '补一句' }))
+  const why = must(await lenient.apply('llm', { op: 'edit', id: 'task-2', rev: await g.rev('task-2'), set: { why: '跟 task-1 一起做', body: '再换一种' }, reason: '补一句' }))
   assert.deepEqual(why.warnings?.map(line => line.split(':')[0]), ['id in set.why'])
-  assert.equal(must(await g.act('llm', { op: 'edit', id: 'task-2', set: { title: '存储之后再做' }, reason: '改标题' })).warnings, undefined)
+  assert.equal(must(await lenient.apply('llm', { op: 'edit', id: 'task-2', rev: await g.rev('task-2'), set: { title: '存储之后再做' }, reason: '改标题' })).warnings, undefined)
   assert.equal((await g.node('task-2')).why, '跟 task-1 一起做', 'the warned write went through')
 })
 
