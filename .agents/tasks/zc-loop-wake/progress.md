@@ -61,19 +61,35 @@ docs、L2）。工作树 `.worktrees/zc-loop-wake`，分支 `zc/loop-wake`，日
   index.ts 的 profileContext 接线 6 行无单测（toMetricsId 整形与盖章已由
   loops-wake.spec 的 stamps 支覆盖）。
 
-## 门禁与探针
+## 门禁与探针（编排方 2026-12-02 的静默槽指示后的中间状态：整链与探针待重跑）
 
-- build：`.llm/logs/lwk-build.log` 退出码 0。
-- preflight：`.llm/logs/lwk-preflight.log` 退出码 0（22 rows composed）。
-- test（test:1+2+3）：`.llm/logs/lwk-test.log` 退出码 __TBD__。
-- 探针（全量一次）：__TBD__。
-- 每份日志拷贝 `%TEMP%\glm-hourness-logs-1202\`，SHA-256 __TBD__。
+- build：`.llm/logs/lwk-build.log` 退出码 0（最终状态 8c0da031 上重跑）。
+- preflight：`.llm/logs/lwk-preflight.log` 退出码 0（22 rows composed；跑在 lint 修正
+  之前，preflight 只看目录表与行，不受其后改动影响）。
+- test：整链跑过一次，停在 test:1 的 lint 步——8 条 eslint 错误（`.llm/logs/
+  lwk-test.log` 退出码 1；`reconcileWakes` 无 await 的 async、spec 里 6 处多余断言/
+  断言与一处 let）。已在 8c0da031 修净，`scripts/check-lint.mjs` 单独重跑退出码 0
+  （`.llm/logs/lwk-lint-fix.log`；eslint 57 抑制、knip 18、jscpd 1，全在棘轮地板）。
+  受影响的三支 spec 单独重跑全绿：loops-wake 7/7、metrics-schema 10/10、
+  loops-bind 25/25。test:1→3 整链与全量探针按编排方指示待静默槽。
+- 探针（全量一次）：未跑（静默槽等待；run-probe 会自己在锁上排队，到点直接跑）。
+- 日志拷贝与 SHA-256：见下节。
+
+## 日志拷贝（`%TEMP%\glm-hourness-logs-1202\`）
+
+| 日志 | 大小（字节） | SHA-256 |
+| --- | --- | --- |
+| `lwk-build.log` | 433 | `b783f02319d46464…`（全串 `b783f02319d4646483c9080c7d6d926679b8d023b4b8376700795621be230437`） |
+| `lwk-preflight.log` | 261 | `a5252b601c817b1d…`（全串 `a5252b601c817b1dde880885b4034ea06dc799eec4a82a8e017c70746144aac7`） |
+| `lwk-test.log` | 1999 | `ee264977bb8b1750…`（全串 `ee264977bb8b17503b9682c613840ba8428d1c1857c6e8872a871958a1196dae`） |
+| `lwk-lint-fix.log` | 123 | `f980e80b052e3d1e…`（全串 `f980e80b052e3d1eddbb4b41a9d7c694c846435aa68ae6dd4d71ac9dc28da3a2`） |
 
 ## 提交
 
 - 441e1030 D1：投递记录带记账进程的宿主标识（7 files）。
 - ce9562c7 D3：叫醒结果对账 + `loops-wake.spec.ts`（13 files；spec 已登 test:1 链）。
 - cb3e4c16 docs：ORCHESTRATION §18.10 两条 + FACTS §3 D2。
+- 8c0da031 lint 修正 + 本进度文件（reconcileWakes 改同步、spec 去多余断言）。
 
 ## 没做 / 边界（如实）
 
