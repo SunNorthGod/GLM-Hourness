@@ -1,7 +1,7 @@
 {
   "id": "docs-at-hand-gen",
   "type": "task",
-  "title": "组件文档的生成：简报与接管（等 M7）",
+  "title": "组件文档的生成：简报与接管（等「执行、汇合与运维」那批活）",
   "why": "组件文档由接管之后的活与 worker 随改动写出来，而不是靠人想起",
   "status": "approved",
   "parent": "docs-at-hand",
@@ -43,6 +43,18 @@
       "actor": "llm",
       "op": "comment",
       "text": "真火核查 2026-12-02（real-fire-2026-12-02.md §3）：简报句落在 724897e3 的 src/execute/brief.ts:490；L2 tests/execute-brief.spec.ts 与 L3 glm-exec-docs 的逐字核对都在。桌面 L4 欠：11-10 后的会话日志里没找到真实投递的简报句（唯一命中是工人 grep 源码）。后两句（接管结束提醒、execute.release 提示）自 2026-11-09 批注起等人定，仍挂起。节点保持开着，欠两件：人定后两句做不做；下一次真实派单时点验工人首请求简报。"
+    },
+    {
+      "at": "2026-12-02T04:12:31.376Z",
+      "actor": "llm",
+      "op": "edit",
+      "reason": "改写为 plain 写法（第二阶段的写法检查）：原题「组件文档的生成：简报与接管（等 M7）」",
+      "changes": {
+        "title": {
+          "from": "组件文档的生成：简报与接管（等 M7）",
+          "to": "组件文档的生成：简报与接管（等「执行、汇合与运维」那批活）"
+        }
+      }
     }
   ]
 }

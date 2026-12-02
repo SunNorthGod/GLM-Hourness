@@ -1,8 +1,8 @@
 {
   "id": "zc-scratch-walk",
   "type": "task",
-  "title": "走一遍的产出目录与测试代码不受 scratch-only 挡",
-  "why": "设计 §2.7 给 tests/walk/** 与 .hourness/walk/ 留了例外，守卫源码没有；探针里见过实际影响",
+  "title": "走一遍的产出目录与专门的测试代码不被草稿区的门挡下",
+  "why": "设计说好走一遍的产物目录要留例外，守卫还没跟上，已经实际挡过一次",
   "status": "doing",
   "parent": "m4",
   "kind": "implement",
@@ -27,6 +27,22 @@
       "reason": "ZCode 侧车道已开工",
       "from": "approved",
       "to": "doing"
+    },
+    {
+      "at": "2026-12-02T04:12:32.763Z",
+      "actor": "llm",
+      "op": "edit",
+      "reason": "改写为 plain 写法（第二阶段的写法检查）：原题「走一遍的产出目录与测试代码不受 scratch-only 挡」，原句「设计 §2.7 给 tests/walk/** 与 .hourness/walk/ 留了例外，守卫源码没有；探针里见过实际影响」",
+      "changes": {
+        "title": {
+          "from": "走一遍的产出目录与测试代码不受 scratch-only 挡",
+          "to": "走一遍的产出目录与专门的测试代码不被草稿区的门挡下"
+        },
+        "why": {
+          "from": "设计 §2.7 给 tests/walk/** 与 .hourness/walk/ 留了例外，守卫源码没有；探针里见过实际影响",
+          "to": "设计说好走一遍的产物目录要留例外，守卫还没跟上，已经实际挡过一次"
+        }
+      }
     }
   ]
 }

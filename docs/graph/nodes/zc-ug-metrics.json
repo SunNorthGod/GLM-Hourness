@@ -2,7 +2,7 @@
   "id": "zc-ug-metrics",
   "type": "task",
   "title": "用户图的三个指标种类补齐",
-  "why": "设计 §8.1 的四个种类只落地一个；晨报按流程写之后才有原料交 report.user-gaps",
+  "why": "用户图的四种用量记录只落地了一种；晨报按流程写起来，才有原料交给缺口的报表",
   "status": "approved",
   "parent": "metrics",
   "kind": "implement",
@@ -37,6 +37,18 @@
       "edge": {
         "type": "depends",
         "to": "zc-ug-code"
+      }
+    },
+    {
+      "at": "2026-12-02T04:12:33.435Z",
+      "actor": "llm",
+      "op": "edit",
+      "reason": "改写为 plain 写法（第二阶段的写法检查）：原句「设计 §8.1 的四个种类只落地一个；晨报按流程写之后才有原料交 report.user-gaps」",
+      "changes": {
+        "why": {
+          "from": "设计 §8.1 的四个种类只落地一个；晨报按流程写之后才有原料交 report.user-gaps",
+          "to": "用户图的四种用量记录只落地了一种；晨报按流程写起来，才有原料交给缺口的报表"
+        }
       }
     }
   ]
