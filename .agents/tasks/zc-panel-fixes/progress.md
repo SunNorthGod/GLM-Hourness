@@ -49,17 +49,43 @@ main `2d2aae41`，交回前变基到 main `78590848`（docs 对账车道先合�
 
 ## 门禁记录与 env-checks 偶发红的归因
 
-- `npm run build` exit 0、`npm run preflight` exit 0（变基后最终树，日志
-  `pfx-build.log`、`pfx-preflight.log`）。
-- `npm test` 两次 exit 1，同一处：`tests/env-checks.spec.ts` 的「a real sleeper is
-  stopped at its limit」——5 秒真睡被停时断言只收 `5.\d` 秒，实跑 6.1 / 6.0 / 6.2
-  秒（全量链两次、单跑一次各超）。该 spec 单跑在机器空闲时全绿过一次（18/18）。
-- 归因：并发 flake，不是本车道回归。依据：测试与其对象代码相对 main 逐字节相同
-  （`git diff main -- src/env tests/env-checks.spec.ts` 为空）；同一时刻 main 检出
-  跑同一 spec 同样 17/18 红；机器当时被 probe-runner 的长跑与多车道门禁压着。与
-  经验板 L-2d68e6 记的同一族（同文件 18 例一红）。按那条经验不当作回归修（不改
-  断言容差，归 FACTS/经验板记录，由编排方转）。
+- `npm run build` exit 0、`npm run preflight` exit 0、`npm test` exit 0（变基到
+  main `4d7bc85b` 之后的最终树，链上 4145 pass / 0 fail，含 main 新进的两条 spec；
+  日志 `pfx-build.log`、`pfx-preflight.log`、`pfx-test3.log`）。
+- 变基前的一轮 `npm test` 两次 exit 1，同一处：`tests/env-checks.spec.ts` 的
+  「a real sleeper is stopped at its limit」——5 秒真睡被停时断言只收 `5.\d` 秒，
+  实跑 6.1 / 6.0 / 6.2 秒。归因：并发 flake，不是本车道回归。依据：测试与其对象
+  代码相对 main 逐字节相同（`git diff main -- src/env tests/env-checks.spec.ts`
+  为空）；同一时刻 main 检出跑同一 spec 同样 17/18 红；机器当时被 probe-runner 的
+  长跑与多车道门禁压着。与经验板 L-2d68e6 记的同一族（同文件 18 例一红）。按那条
+  经验不当作回归修（不改断言容差）；probe-runner 车道的进度（642fe114）记了同一
+  归因。机器空闲后的复跑（本变基后这轮）全绿，证实归因。
 - knip 18 / jscpd 1 / eslint 57 三道棘轮持平（`check-lint.mjs` 全绿）。
+
+## 探针记录（2026-12-02 恢复后）
+
+- 全量探针第一轮（恢复前夜，树上还没有场景修复）：633/636。三红：env-checks-
+  timeout 两条（5 秒检查在负载下 6.5 秒被停，机制正确、断言收得紧，与上面同一
+  负载族）；exec quota 的 view 检查读到 null。
+- exec quota null 的根因不是竞态而是场景配置：`DRIVE_ON` 里循环板行
+  `disabled: true`，额度停等工作区里从未有 `.llm/loops/view.json`（保留的运行目
+  录实读证实目录不存在）。修复：该场景改为循环板行启用加 probe-sessions 覆盖行
+  （`QUOTA_ROWS` + `SESSIONS_ROW`），加 65 秒一拍等待让板的改写落在 quota-wait 行
+  之后。
+- 第二轮 634/636：exec quota 的 view 检查仍红（当时循环板行还没开，上面那条的
+  根因当时未定位）；env-checks-timeout 那轮过了，rules-handover 一条红（stderr
+  显示规则行降级「宿主没有 agents 服务」，同一树第一轮这条是绿的——探针宿主
+  服务装配的运行间差异，不是本车道回归）。
+- 变基 main `4d7bc85b`（probe-runner 车道改了 run-probe.mjs 的 verdict.json 与
+  隔离断言；与额度场景的两处改动不同区域，两边都留）后第三轮全量：
+  **638/641，exec quota 的 view 检查过**（含本车道新增检查）。三红全在
+  rules-handover：主 agent 7 个请求（检查按 6 个的序号取请求，错位），唤醒行不在
+  最后一条——同一场景第一轮绿、第二轮报别的、第三轮报这个，是探针宿主里
+  agents 服务与计时的运行间非确定性；本车道对该场景的代码与 main 逐字节相同
+  （`git diff main -- scripts/probe/run-probe.mjs` 只有额度场景的两块）。
+  定向复跑 `--only rules-handover` 另行记录。
+- 归编排方/探针车道：rules-handover 的运行间非确定性（建议给该场景配
+  SESSIONS_ROW 或放宽序号取数）。
 
 ## 没做的事与原因
 
