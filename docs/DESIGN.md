@@ -10,11 +10,11 @@
 
 | 项 | 基线 | 依据 |
 | --- | --- | --- |
-| ZCode | 3.17.1 | 用户定案 2026-10-30（项目图 `d-zcode-3171`：「你就彻底都换成新版zcode，工程环境声明那个照旧」；此前为 3.16.3，定案 2026-10-27）；本机安装版 2026-10-29 自动更新到 3.17.1（卸载注册表）〔实读〕 |
+| ZCode | 4.1.2 | 编排方按人 2026-12-02 的委托换钉（项目图 `d-zcode-412`；此前为 3.17.1，定案 2026-10-30，项目图 `d-zcode-3171`；再此前为 3.16.3）；本机安装版 2026-12-01 自动更新到 4.1.2（`.agents/tasks/zcode-drift/findings-2026-12-02.md` §1）〔实读〕 |
 | DSH | Desktop 0.2.2-rc.1，profile `desktop` | 官方类型 `@deepseek-ai/dsh-llm@0.2.2-rc.1` 等作为 devDependency，运行时导出 `reference/dsh-desktop-0.2.2-rc.1/` |
 | 模型 | GLM-5.4、GLM-5.3、GLM-5.3-Flash | 通道目录 |
 
-逐字文本只认 3.17.1 pristine 副本 `reference/zcode-3.17.1/zcode.cjs`（MD5 `331AB13D0CB2E9504EA25420FF9AE663`），逐字门禁只读它（§5.9）。本机 ZCode 安装版随自动更新变化，用户也打过补丁（用户确认 2026-10-27），只能作为机制参考；ZCode 官方源码 `reference/ZCode`（`package.json` 版本 3.16.2，2026-10-20 同步）只作可读参考，它仍含 3.17.1 已删掉的 3.16.3 文本；3.16.3 pristine 副本 `reference/zcode-3.16.3/zcode.cjs` 只作对照。基线从 3.16.3 换到 3.17.1 时逐段比对过（不入库的 `.agents/tasks/zcode-3171/diff.md`，项目图 `zcode-3171-follow`）：身份头、签名、端点路由、设备号、AI SDK 段、请求体与 `max_tokens` 的代码两版逐字节一致；变了的是版本号、系统提示词各节、Read 与 Bash 的几段文本、工具检索增删公告、todo 提醒的计轮、compact 提示词一句，以及归因头新增的会话特征与项目令牌的失败码，逐项见 §4、§5。
+逐字文本只认 4.1.2 pristine 副本 `reference/zcode-4.1.2/zcode.cjs`（15,913,634 字节，MD5 `BB2138D2D0B5806A5A96FE6A4B4DD47B`，来源链见 `reference/zcode-verbatim.md` 开头），逐字门禁只读它（§5.9）。本机 ZCode 安装版随自动更新变化，用户也打过补丁（用户确认 2026-10-27），只能作为机制参考；ZCode 官方源码 `reference/ZCode`（`package.json` 版本 3.16.2，2026-10-20 同步）只作可读参考，它仍含后续版本已删掉的 3.16.3 文本；3.16.3 与 3.17.1 的 pristine 副本只作对照。基线从 3.16.3 换到 3.17.1 时逐段比对过（不入库的 `.agents/tasks/zcode-3171/diff.md`，项目图 `zcode-3171-follow`）：身份头、签名、端点路由、设备号、AI SDK 段、请求体与 `max_tokens` 的代码两版逐字节一致；变了的是版本号、系统提示词各节、Read 与 Bash 的几段文本、工具检索增删公告、todo 提醒的计轮、compact 提示词一句，以及归因头新增的会话特征与项目令牌的失败码，逐项见 §4、§5。3.17.1 到 4.1.2 的漂移只有五句示意与描述文本，签名与请求面零漂移；逐字镜像跟到 4.1.2 的记录见 `reference/zcode-verbatim.md` §4/§6。
 
 反向代理（`zcode-proxy.exe`，8317 端口）不在本项目范围内〔定案 2026-10-27〕。任何插件行都不识别、不依赖反代路由。代码、脚本输出、界面文字与文档中把反代说成在链路上或等待退役的描述已删除（2026-10-28，`ROADMAP.md` M1.3）。仍会出现的相关字样有两类，均不表示链路上有反代：移植模块的出处注释（`reference/zcode-api` 的 `src/proxy/...`；zcode-api 本身是一个反代工程，本项目只移植它的通道模块）；ZCode 服务端配置的 `proxyEndpoint` 字段，那是 ZCode 自己的端点路由（§4.4）。用户 profile 中原有一条指向 8317 端口的 pi-ai `glm` 路由（用户配置）；用户 2026-10-28 把清理交给 agent，2026-10-29 批次 L4 通过后已从 profile 删除（项目图 `m1-cleanup`）；改前备份 `cordis.patch.yml.bak-1793241992974` 只比现行 patch 多这一条，按用户要求「彻底把glm反代那些清掉」于同日删除，profile 里不再有任何指向 8317 的配置。这条路由留下的用量记录也已删除（§2.4）。反代程序本身是用户的工具，按用户决定保留。`ORCHESTRATION.md` §4.2 的需求卡示例保留用户最初的一句话原话。
 
@@ -400,7 +400,7 @@ L3（批次 8，设计 §11 的 L3 中报告路够得着的部分，2026-11-05�
 
 LLM 平面（bundle `g6n` 形态）：`HTTP-Referer`、`User-Agent: ZCode/<ver>`、`X-ZCode-App-Version`、`X-Title: Z Code@electron`、`X-Release-Channel`、`X-Client-Language`、`X-Client-Timezone`、`X-ZCode-Agent: glm`、`X-Platform`、`X-Os-Category`、`X-Os-Version`；不带 `X-Device-Mid`。上下文平面（bundle `TV`，用于端点路由与签名）带 `X-Device-Mid`，不带 `X-ZCode-Agent`。值经可打印 ASCII 规范化〔实读〕。
 
-版本：统一为常量 `ZCODE_APP_VERSION = '3.17.1'`（`src/glm-llm/identity.ts`），供 `User-Agent`、`X-ZCode-App-Version`、OAuth 跳转参数 `app_version`、签名头 `X-Client-Version` 与项目令牌请求的 `clientVersion` 共用〔2026-10-27 统一为 3.16.3，此前分别为 3.14.0 与 3.15.1；2026-10-30 改为 3.17.1，项目图 `zcode-3171-follow`〕。3.17.1 的包里同样没有版本字面量，版本来自构建期常量与环境变量。
+版本：统一为常量 `ZCODE_APP_VERSION = '4.1.2'`（`src/glm-llm/identity.ts`），供 `User-Agent`、`X-ZCode-App-Version`、OAuth 跳转参数 `app_version`、签名头 `X-Client-Version` 与项目令牌请求的 `clientVersion` 共用〔2026-10-27 统一为 3.16.3，此前分别为 3.14.0 与 3.15.1；2026-10-30 改为 3.17.1，项目图 `zcode-3171-follow`；2026-12-02 改为 4.1.2，项目图 `d-zcode-412`。这个值进签名材料与 OAuth 参数，真网验证归编排方在合入后跑，不过就只回退这一笔〕。4.x 的包里同样没有版本字面量，版本来自构建期常量与环境变量。
 
 对照 3.16.3 安装包〔实读〕（这几处代码在 3.17.1 中逐字节一致）：
 
@@ -604,9 +604,9 @@ DSH 的 `TokenUsage` 各计数互不重叠：`inputTokens` 只算未命中缓存
 - 指标事件〔已实现 2026-11-05，项目图 `m6-metrics-events`〕（M6 设计 §14.2，指标设计 §3.5、§4.5）：编排层包的指标行在时（服务 `glmHournessMetrics`），`glm-llm`、`glm-login`、`glm-prompt` 三行经 `src/glm-llm/metrics.ts` 的 `glmMetricSink`（每个事件经 `emitMetric` 按名字找服务，`by: glm`）交四种事件；服务不在时什么都不交、不告警，服务抛错也不改变读取、请求、抛出的错误与提醒。`glm.quota-read`：读取器每发起一次读取在它结束时交一条，`ok`、失败的原因码 `why`（不是 id 形状的，例如 ZCode 的凭证缺失原文，取冒号前的前缀加 `:other`，即 `credential:other`）、耗时 `ms`、发起方 `by`（`command` 或 `service`）、`windows`（窗口名到已用百分比的整数，名字重复的第二个起加 `-2`、`-3`，失败时为空）、`dropped`；60 秒内的复用、`read: false` 与加入进行中的读取都不交，体验套餐不发请求，也不交。发起方与归属由 `QuotaRequest.asker`（`src/shared/quota.ts`）给：`/glm-status` 与 `/hourness` 写 `{kind: 'command', sessionId}`，循环板写 `{kind: 'service', dir}`，`dir` 是它这次的事件要去的项目；加入的读取沿用发起它的那一方；没有 `asker` 的读取算服务的、没有项目，指标行只计数不写。`glm.upstream-limit`（`code`、`hasReset`）与 `glm.login-rejected`（`path`，`status` 或 `code`，不带指纹）由适配器写完对应的额度流水记录之后交，去重与流水相同（登录被拒同一路径同一登录 10 分钟一条）；模型请求遇到的归请求的会话，额度读取铸令牌时被拒的归读取的发起方。`glm.peak-reminder`：每发出一条高峰提醒交一条，`window`、`mode`（档位，读不到时 `none` 并带 `note`）、`cap`（正文写了的子 agent 并发上限），归 agent 的会话与工作目录。事件里只有码、数与窗口名，没有令牌、指纹、请求头与响应正文（L2：`tests/glm-metrics.spec.ts`）。
 - 未核实：V4、V5、V6 命令处理函数等 3 秒在客户端一侧不被打断、V8 登录被拒的三种判据在真实的登录失效时够用。V3 已核（2026-11-01 一次真实读取，`FACTS.md` §2.4）：积分套餐的读数是两行 `CREDIT_LIMIT`（5 小时与每周），不是 `TOKENS_LIMIT`，命名函数已认两种类型；没有 `TIME_LIMIT` 行。V7 已核（`FACTS.md` §1）。
 
-### 4.8 与 ZCode 的一致性与已知差异〔m1-parity 2026-10-28 按 3.16.3；2026-10-30 跟到 3.17.1〕
+### 4.8 与 ZCode 的一致性与已知差异〔m1-parity 2026-10-28 按 3.16.3；2026-10-30 跟到 3.17.1；2026-12-02 跟到 4.1.2〕
 
-验收口径〔定案 2026-10-28，用户：「看量或者扣减看不出来的。你就代码级别一样就行」〕：coding-plan 请求中本包能控制的部分与基线代码级一致（2026-10-30 起为 3.17.1），不做额度或扣减测量。
+验收口径〔定案 2026-10-28，用户：「看量或者扣减看不出来的。你就代码级别一样就行」〕：coding-plan 请求中本包能控制的部分与基线代码级一致（2026-10-30 起为 3.17.1，2026-12-02 起为 4.1.2），不做额度或扣减测量。
 
 已一致（细节与偏移见各节）：模型请求凭证是项目令牌，拿不到即失败（§4.1）；配置请求只带 `x-api-key-id`，凭证不再含 secret（§4.1、§4.4）；`X-Title` 与 User-Agent（§4.2）；头的组装链与线上顺序（§4.3）；归因头（§4.5b）；`metadata.user_id` 的 deviceMid：读取，缺失时生成并在锁内写回 ZCode 状态文件（§4.5b）；请求体键序、`model` 大小写、`thinking` 与 `output_config`、会话标题非流式（§4.5）；`max_tokens` 规则（§4.6），只有主步的窗口是有意的偏离：取 `min(行配置的上下文窗口, 目录窗口)`，3.17.1 取目录窗口（§4.6，人定 512k，2026-11-05）。3.17.1 跟进补上的：版本号（§4.2）、`x-zcode-session-features`（§4.5b）、项目令牌请求失败的细分错误码（§4.1）。额度读取（§4.7，`m6-quota-read`）已一致：地址与 15 秒超时、头恰好 `authorization`（项目令牌原样）与 `x-request-id`（每次新的 UUID）、不加 ZCode 身份头、失败只是一个原因（不重试，401 不重铸）、读取结果 60 秒内复用；偏移按 3.17.1，见 `FACTS.md` §1。
 
@@ -623,7 +623,7 @@ DSH 的 `TokenUsage` 各计数互不重叠：`inputTokens` 只算未命中缓存
 
 - 会话特征只存在本进程：3.17.1 还把集合随会话持久化。桌面版重启或会话被挤出 256 个会话的缓存之后，这个会话下一个 agent 步之前的辅助请求（标题、压缩）不带 `tool_search_local`；`tool_search_called` 只在那次调用还在可见历史里时才能重新推出（§4.5b）。DSH 的标题请求与第一步并发，可能早于第一步记下特征；3.17.1 账号模式在回合完成后才发标题。
 - start-plan 不发 `x-zcode-session-features`，归因保持原样。
-- start-plan 的系统提示：文本已跟到 3.17.1（`cliPrefix`、身份节、Dynamic Behavior、Context management，`src/glm-llm/zcode-system.ts` 与 `reference/zcode-api` 的 sidecar 同步改）；结构没跟。3.17.1 把环境、模型行与当前日期移到 meta_user 附件，环境节的措辞也改了（§5.3 ③），当前日期前缀换了写法；本包的 start-plan 重构仍是三块 system，环境与模型行留在第 3 块，桌面上下文、环境与当前日期前缀保持 3.16.3 的文本。start-plan 没有额度，不能实测。
+- start-plan 的系统提示：文本已跟到 3.17.1（`cliPrefix`、身份节、Dynamic Behavior、Context management，`src/glm-llm/zcode-system.ts` 与 `reference/zcode-api` 的 sidecar 同步改），这些文本 4.1.2 未变，门禁对照 4.1.2 副本仍绿；结构没跟。3.17.1 把环境、模型行与当前日期移到 meta_user 附件，环境节的措辞也改了（§5.3 ③），当前日期前缀换了写法；本包的 start-plan 重构仍是三块 system，环境与模型行留在第 3 块，桌面上下文、环境与当前日期前缀保持 3.16.3 的文本。start-plan 没有额度，不能实测。
 
 只由 DSH 控制、本包改不了的差异：
 
@@ -655,7 +655,7 @@ DSH 的 `TokenUsage` 各计数互不重叠：`inputTokens` 只算未命中缓存
 
 ### 5.1 原则〔定案〕
 
-- 行为习惯类内容逐字镜像 ZCode 3.17.1（训练分布；2026-10-30 起，此前为 3.16.3）。
+- 行为习惯类内容逐字镜像 ZCode 4.1.2（训练分布；2026-10-30 起为 3.17.1，2026-12-02 起为 4.1.2，此前为 3.16.3）。
 - 宿主事实类断言（界面呈现、权限语义、shell、路径、记忆位置）必须与 DSH 实际行为一致；对不上就按 DSH 实况改写，措辞贴原句形态。
 - start-plan 档：除 agentsMd 节外，系统提示词与 ZCode 逐字节一致。
 - coding-plan 档：安全声明段替换为用户的工程环境声明，其余按 §5.3 本地化。
@@ -846,7 +846,7 @@ L3 探针：沙盒里把压缩阈值调低，摘要请求末条是 ZCode 提示�
 
 第 1、2、4、6、8 项的文本对齐状态以 §5.9 为准。
 
-### 5.9 逐字复核（2026-10-27；2026-10-30 换到 3.17.1）
+### 5.9 逐字复核（2026-10-27；2026-10-30 换到 3.17.1；2026-12-02 换到 4.1.2）
 
 方法：把方言里每段号称逐字的文本按行比对 ZCode 源码（`reference/ZCode/apps` 与 `packages`）、本机 3.16.3 安装包、pristine 3.15.1，以及 `reference/zcode-api`〔实读〕。源码路径相对 `apps/zcode-cli/packages/core/src/`。2026-10-30 基线换到 3.17.1：表中每一项都按 3.17.1 pristine 副本复核，变了的已改写，门禁从此只对照这份副本（项目图 `zcode-3171-follow`）。
 
@@ -874,8 +874,8 @@ L3 探针：沙盒里把压缩阈值调低，摘要请求末条是 ZCode 提示�
 
 处置：
 
-- 来源：3.17.1 pristine 副本为准（2026-10-30 起；此前以 3.16.3 安装包为准，用户补丁的安全声明以源码与 pristine 为准）。源码（3.16.2）只作可读参考；它与发布包的已知差异都按包：compact 结尾 `REMINDER` 行；工具检索的 local 模式（§5.10）；Read 部分视图提醒与正文之间、Grep 结果的分页行与计数汇总行之前，包用一个换行，源码用两个；工具检索增删公告的段落之间，包用一个换行，源码用空行（本项目此前按源码，2026-10-30 改正）。
-- 逐字门禁 `scripts/check-verbatim.mjs`（`npm test` 的一道）：每段号称逐字的文本逐行必须出现在 3.17.1 pristine 副本 `reference/zcode-3.17.1/zcode.cjs` 中〔2026-10-30 起，项目图 `zcode-3171-follow`〕；尚未重建的条目列为已知偏差，只许减少，某条一旦对上而未从名单删除也会失败，名单里的条目不再被检查时同样失败；机器上没有这份副本时跳过文本检查〔已实现〕。门禁不读本机桌面版的安装包（随自动更新变化，用户打过补丁），也不读 `reference/ZCode` 源码：此前两者命中其一即算通过，3.16.2 源码仍含 3.16.3 的身份、Harness、Context management、工具检索与 Read 文本，会让 3.17.1 已删的行继续通过。start-plan 的系统提示文本全部受检：`ZCODE_SYSTEM` 的 `cliPrefix`、`stableSections` 与 `dynamicSections`（Dynamic Behavior 与 Context management 两节，2026-10-29 补上，项目图 `prompt-fixes`；此前只查前两项，补上时条目 442 → 444、受检行 269 → 285）；`tests/check-verbatim.spec.ts` 断言这三项的每段文本都在受检条目里。3.17.1 的 Harness 系统轮 bullet 由三元分支与尾句在模板插值点拼成，渲染后的整行不是包里的连续子串；门禁把 start-plan 身份节里渲染出的这一行拆成分支句与尾句分别比对（`systemTurnPieces`，两个分支取自镜像文件 `zcode-harness-text.ts`），只对这两种渲染行生效。2026-10-30 门禁对照 3.17.1 副本：489 段、292 行受检，已知偏差 0。`reference/` 不入库，git worktree 里没有：门禁经 `scripts/reference-dir.mjs` 先找检出自己的 `reference/`，没有就读主检出的（仓库公共 git 目录的上一级），所以 worktree 与主检出比对同一份副本，不需要复制、链接或环境变量。
+- 来源：4.1.2 pristine 副本为准（2026-12-02 起，项目图 `d-zcode-412`；此前 2026-10-30 起以 3.17.1 pristine 副本为准，再此前以 3.16.3 安装包为准，用户补丁的安全声明以源码与 pristine 为准）。源码（3.16.2）只作可读参考；它与发布包的已知差异都按包：compact 结尾 `REMINDER` 行；工具检索的 local 模式（§5.10）；Read 部分视图提醒与正文之间、Grep 结果的分页行与计数汇总行之前，包用一个换行，源码用两个；工具检索增删公告的段落之间，包用一个换行，源码用空行（本项目此前按源码，2026-10-30 改正）。
+- 逐字门禁 `scripts/check-verbatim.mjs`（`npm test` 的一道）：每段号称逐字的文本逐行必须出现在 4.1.2 pristine 副本 `reference/zcode-4.1.2/zcode.cjs` 中〔2026-12-02 起，项目图 `d-zcode-412`；2026-10-30 起对照 3.17.1 副本，项目图 `zcode-3171-follow`〕；尚未重建的条目列为已知偏差，只许减少，某条一旦对上而未从名单删除也会失败，名单里的条目不再被检查时同样失败；机器上没有这份副本时跳过文本检查〔已实现〕。门禁不读本机桌面版的安装包（随自动更新变化，用户打过补丁），也不读 `reference/ZCode` 源码：此前两者命中其一即算通过，3.16.2 源码仍含 3.16.3 的身份、Harness、Context management、工具检索与 Read 文本，会让 3.17.1 已删的行继续通过。start-plan 的系统提示文本全部受检：`ZCODE_SYSTEM` 的 `cliPrefix`、`stableSections` 与 `dynamicSections`（Dynamic Behavior 与 Context management 两节，2026-10-29 补上，项目图 `prompt-fixes`；此前只查前两项，补上时条目 442 → 444、受检行 269 → 285）；`tests/check-verbatim.spec.ts` 断言这三项的每段文本都在受检条目里。3.17.1 的 Harness 系统轮 bullet 由三元分支与尾句在模板插值点拼成，渲染后的整行不是包里的连续子串；门禁把 start-plan 身份节里渲染出的这一行拆成分支句与尾句分别比对（`systemTurnPieces`，两个分支取自镜像文件 `zcode-harness-text.ts`），只对这两种渲染行生效。2026-10-30 门禁对照 3.17.1 副本：489 段、292 行受检，已知偏差 0；换钉前基线 502 段、301 行，已知偏差 0。2026-12-02 门禁对照 4.1.2 副本：519 段、314 行受检，已知偏差 0（条目增量来自换钉的五句整句替换与 4.1.2 新增两段的镜像，含背景句在插值点的切分与 DSH 发射前缀）。`reference/` 不入库，git worktree 里没有：门禁经 `scripts/reference-dir.mjs` 先找检出自己的 `reference/`，没有就读主检出的（仓库公共 git 目录的上一级），所以 worktree 与主检出比对同一份副本，不需要复制、链接或环境变量。
 - 镜像文件：整份文件都是逐字声明的源文件（`src/toolsearch/zcode-text.ts`、`src/glm-prompt/zcode-tool-text.ts`、`src/glm-prompt/zcode-harness-text.ts`、`src/glm-prompt/zcode-compact-text.ts`、`src/glm-llm/zcode-wire.ts`、`src/shared/zcode-notice.ts`），门禁抽出其中每个字符串与模板字面量片段逐行比对，模板按插值点切开。这样带插值的模板也能逐片检查。镜像文件里不能出现正则字面量和除法，扫描器不解析它们。
 - 镜像文件的导入〔已实现 2026-10-29，split 第 1 步〕：文件开头（头注释之后）可以有一段单行导入语句（`import …`、`export … from …`），即导入块。切字面量之前只去掉导入块里的语句行，模块路径不算逐字声明，导入块之后的内容一个字符都不去，所以模板里以 `import ` 开头的原文行、`zcode-tool-text.ts` 里 `"… from the user's profile."` 这种句子照常受检。值导入只许来自其他镜像文件，`import type` 只许来自 `src/shared/`，导入带不进没有检查过的文本。导入块之后再出现导入或再导出语句就失败（写成多行的导入让导入块在它的第一行结束，同样失败）；这一条在去掉注释、字面量内容换成空白的代码文本上判定，字面量里的文字不会被当成语句。门禁通过时报告受检行数（不短于 13 个字符的行）。上线时（2026-10-29）条目从 443 变为 442：少的是 `zcode-tool-text.ts` 里从未受检的模块路径 `'./json.ts'`；受检行数前后都是 269，没有放宽任何文本的检查。用例在 `tests/check-verbatim.spec.ts`。本地化的组合（删去哪几行、改写哪几行、删去或追加哪些字段）写在镜像文件之外；标 `localized` 的别名规格（Grep、Bash）不再整段比对描述，由镜像文件的逐片检查覆盖其原文部分。
 - 已知偏差：无（2026-10-28 起名单为空）。名单机制保留，以后出现新的待重建文本时仍按只减不增处理。
