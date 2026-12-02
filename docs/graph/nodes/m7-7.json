@@ -95,6 +95,12 @@
       "actor": "llm",
       "op": "comment",
       "text": "真火核查 2026-12-02（real-fire-2026-12-02.md §6）：02:30 巡检从未运行，原因是设计内现状——桌面 profile 没有 glm-hourness/operate 条目，bundle 层该行出厂 disabled（packages/hourness/cordis.patch.yml:213-225），宿主定时器里没有 patrol 的 schedule。启用后板上会多三条时间条目（morning 08:30、weekly 周一 09:00、patrol 02:30，都 wake），夜里会自主派活；NO_ADAPTER 修好前启用只会复现空转。批注里写的场景名 glm-operate-patrol 对不上现行名 operate-patrol；operate 行注释「两条时间条目」实为三条，由任务 zc-loop-reason 顺手改。启用与否由人定。"
+    },
+    {
+      "at": "2026-12-02T10:11:44.570Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "人 2026-11-14 批注里留的「启用与否由人定」已答（2026-12-02，原话「先修宿主，主人自己启用（推荐）」）：先停掉共用同一份 DSH home 的 web 宿主、或给它自己的 DSH home，桌面主 Agent 醒来就报错的那件修好之后，由人自己改桌面 profile 启用 operate 行；启用之前三条时间条目（晨报 08:30、周报周一 09:00、巡检 02:30）照旧不出板，编排方不动 ~/.dsh。"
     }
   ]
 }
