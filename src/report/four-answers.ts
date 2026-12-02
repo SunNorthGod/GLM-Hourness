@@ -3,8 +3,8 @@
  * answers four questions — what the goals amount to, how the plan went, why
  * things were decided, how the architecture stands — and carries what waits
  * for the person, the checks and reviews, the spend and the exceptions.
- * Pure: reads a loaded graph, the execute journals and the status hub's
- * entries, emits text.
+ * Pure: reads a loaded graph, the execute journals, the period usage
+ * records the caller hands in and the status hub's entries, emits text.
  *
  * Same source (status hub design 0.3 §12 M7 row): the rows another module
  * owns — the peak, the quota, the usage, the check timeouts, the lifts and
@@ -13,6 +13,14 @@
  * checks, the advances, the drive) is computed here from the same records
  * the execute row writes. The exception section therefore states the
  * whole-journal account the entries carry, not a period slice.
+ *
+ * The spend section carries both usage windows (M7 design 0.6 §3.10; §13 ③,
+ * answered 2026-12-02): the 本期 window takes the period's records out of
+ * the usage journal the caller read (the report's own `inPeriod` window) and
+ * computes the day's spend in the words the /hourness report's 用量（今天）
+ * section has always shown (the same functions and gap rules); the 整本
+ * window is the hub's usage entry, still only relayed. Without the journal
+ * the section keeps the whole-journal window alone.
  *
  * Same input, same text word for word (m7-6 acceptance): no clock and no
  * random read inside — `nowMs` and the period come in with the input, and
@@ -41,8 +49,11 @@ import type { AdvanceRecord } from '../execute/advance.ts'
 import type { DriveLine } from '../execute/drive-log.ts'
 import type { VerifiedCheck } from '../execute/check.ts'
 import type { WalkLimitLine, WalkLine } from '../execute/walk.ts'
+import type { UsageRecord } from '../memory/audit.ts'
+import type { UsagePricing } from '../shared/pricing.ts'
 import type { StatusItem } from '../shared/status.ts'
 import type { AskSummary } from './morning-report.ts'
+import { usagePanelLines, usagePanelOf } from './panel.ts'
 import { effectCheckLines, type EffectCheck } from '../memory/effect.ts'
 
 /** Why the project graph could not be read; the report names it in place of the numbers. */
@@ -59,6 +70,21 @@ export interface FourAnswersInput {
   readonly since?: string | undefined
   /** The status hub's agent entries (`collectStatus(..., 'agent', now).items`), the rows other modules own. */
   readonly status: readonly StatusItem[]
+  /**
+   * The lines of the usage journal the caller read: the spend section's
+   * 本期 window takes the records of the period out of them — the same
+   * `inPeriod` window the report's own counts run on — and computes the
+   * lines the /hourness report's 用量（今天） section shows. Absent — the
+   * caller brought no journal — the section keeps the whole-journal window
+   * alone.
+   */
+  readonly usage?: readonly UsageRecord[] | undefined
+  /** Prices the 本期 window in credits; without it the window lists calls and tokens. */
+  readonly pricing?: UsagePricing | undefined
+  /** Hears about a pricing service that throws while pricing the 本期 window. */
+  readonly problem?: ((message: string) => void) | undefined
+  /** Finished list lines for the 本期 window after its first line: the gaps the period meets. */
+  readonly usageScope?: readonly string[] | undefined
   /** The project graph, or why it could not be read. */
   readonly graph: LoadedGraph | GraphUnreadable
   /** The asks of the graph (the questions that wait for the person); absent when the graph could not be read. */
@@ -531,6 +557,15 @@ export function fourAnswers(input: FourAnswersInput): string {
 
   const usage = hubEntryLines(input.status, 'glm/usage')
   lines.push('', '## 花了多少')
+  if (input.usage !== undefined) {
+    // The 本期 window: the day's spend in the words the /hourness report's 用量（今天） section has always shown (M7 design 0.6 §3.10; the two windows of §13 ③) — the same functions and gap rules, nothing reworded. The 整本 window below is still only the hub's entry.
+    const records = input.usage.filter(record => inPeriod(period, record.at))
+    lines.push('本期（今天）：')
+    lines.push(...(records.length === 0
+      ? ['- 无模型调用', ...(input.usageScope ?? [])]
+      : usagePanelLines(usagePanelOf(records, input.pricing, input.problem), { basis: false, scope: input.usageScope ?? [] })))
+    lines.push('整本：')
+  }
   lines.push(...(usage.length === 0 ? ['- 无模型调用'] : usage))
 
   const exceptions: string[] = []

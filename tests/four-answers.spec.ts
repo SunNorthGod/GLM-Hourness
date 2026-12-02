@@ -9,13 +9,16 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { fourAnswers, userGapCounts, type FourAnswersInput } from '../src/report/four-answers.ts'
+import { NO_PRICING_LINE, usagePanelLines, usagePanelOf } from '../src/report/panel.ts'
+import { morningReport, type AskSummary } from '../src/report/morning-report.ts'
 import { plainWordsIn } from '../src/graph/plain-question.ts'
+import { creditPricing } from '../src/glm-llm/credits.ts'
+import type { UsageRecord } from '../src/memory/audit.ts'
 import type { AdvanceRecord } from '../src/execute/advance.ts'
 import type { DriveLine } from '../src/execute/drive-log.ts'
 import type { VerifiedCheck } from '../src/execute/check.ts'
 import type { WalkLimitLine, WalkLine } from '../src/execute/walk.ts'
 import type { GraphNode, HistoryEntry } from '../src/graph/schema.ts'
-import type { AskSummary } from '../src/report/morning-report.ts'
 import { at, graphOf, node } from './execute-helpers.ts'
 import type { EffectCheck } from '../src/memory/effect.ts'
 import { decide, hubEntry, reportInput, section } from './report-helpers.ts'
@@ -340,6 +343,46 @@ test('花了多少 and the exception rows are the hub’s entries word for word 
     '- npm test：超时 120 秒',
     '  - 近 7 天超时 1 次',
   ])
+})
+
+test('the spend section carries both windows: the day’s slice in the /hourness report’s words, the whole journal as the collector’s entry', () => {
+  const records: UsageRecord[] = [
+    { at: at(60), provider: 'glm-zcode', model: 'glm-5.3', usage: { inputTokens: 100, outputTokens: 50, totalTokens: 150 } },
+    { at: at(61), provider: 'glm-zcode', model: 'glm-5.3-flash', usage: { inputTokens: 10, outputTokens: 5, totalTokens: 15 } },
+    { at: at(20), provider: 'glm-zcode', model: 'glm-5.3', usage: { inputTokens: 30, outputTokens: 20, totalTokens: 50 } }, // before the period: the 本期 window never sees it
+  ]
+  const entry = hubEntry('glm/usage', '整本合计一行', { detail: ['- glm-5.3：整本 12 次'] })
+  const text = fourAnswers(input(graphOf([]), { status: [entry], usage: records, pricing: creditPricing }))
+  const lines = section(text, '## 花了多少')
+  const atSlice = lines.indexOf('本期（今天）：')
+  const atWhole = lines.indexOf('整本：')
+  assert.ok(atSlice >= 0 && atWhole > atSlice + 1, lines.join('\n'))
+  // The 本期 window is the lines the /hourness report's 用量（今天） section shows for the same
+  // records and pricing (M7 design 0.6 §3.10: the same two functions and gap rules, nothing reworded).
+  const period = records.filter(record => Date.parse(record.at) >= Date.parse(at(50)))
+  const slice = usagePanelLines(usagePanelOf(period, creditPricing), { basis: false })
+  assert.deepEqual(lines.slice(atSlice + 1, atWhole), slice)
+  const asks: AskSummary = { waiting: { count: 0 }, agentOwn: 0, decided: { person: 0, inChat: 0, agent: 0 } }
+  const harvest = morningReport({ period: '2026-10-30', violations: [], usage: period, pricing: creditPricing, asks })
+  assert.deepEqual(lines.slice(atSlice + 1, atWhole), section(harvest, '## 用量（今天）'))
+  assert.ok(slice.some(line => line.includes('积分')), slice.join('\n'))
+  // The 整本 window is the collector's usage entry word for word.
+  assert.deepEqual(lines.slice(atWhole + 1), ['整本合计一行', '- glm-5.3：整本 12 次'])
+})
+
+test('the 本期 window with no pricing lists the calls and tokens, the note line riding along; an empty period reads 无模型调用 and the entry window still relays', () => {
+  const records: UsageRecord[] = [
+    { at: at(60), provider: 'glm-zcode', model: 'glm-5.3', usage: { inputTokens: 100, outputTokens: 50, totalTokens: 150 } },
+  ]
+  const entry = hubEntry('glm/usage', '整本合计一行', { detail: ['- glm-5.3：整本 12 次'] })
+  const unpriced = section(fourAnswers(input(graphOf([]), { status: [entry], usage: records })), '## 花了多少')
+  const atSlice = unpriced.indexOf('本期（今天）：')
+  const atWhole = unpriced.indexOf('整本：')
+  assert.deepEqual(unpriced.slice(atSlice + 1, atWhole), usagePanelLines(usagePanelOf(records), { basis: false }))
+  assert.equal(unpriced[atSlice + 1], NO_PRICING_LINE)
+  const gapLine = '- 缺口：10-29 09:00 删去 3 条（核对删重的记录）；这些调用不在本节的数字里'
+  const empty = section(fourAnswers(input(graphOf([]), { status: [entry], usage: [], usageScope: [gapLine] })), '## 花了多少')
+  assert.deepEqual(empty, ['本期（今天）：', '- 无模型调用', gapLine, '整本：', '整本合计一行', '- glm-5.3：整本 12 次'])
 })
 
 test('unchecked trunk advances and the incoming must-review files are the period’s own exception lines', () => {
