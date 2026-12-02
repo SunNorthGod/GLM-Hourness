@@ -50,7 +50,7 @@
 ## 核对项（每项：夹具 → 触发 → DOM 证据 → 判定；过 / 不过 / 桌面欠）
 
 1. **起实例与面板可达**：侧栏「项目图」页签挂载，首页（「正在做」）文本可读；控制台除已知噪音外 0 错误、0 条提到 `glm-hourness`/`dsh-hourness`/`dsh-glm-zcode`。这一项不过，后面的项都不用做，先报告。
-2. **用户图面板两种宽度**（HANDOFF §8 用户图行「桌面版 L4：面板页两种宽度」）：先读 `ui/src/graph/` 里用户图面板的组件，找宽窄两种布局怎么切（断点、按钮或页签），各读一次几何：容器宽、各列宽、有没有横向溢出（`scrollWidth > clientWidth`）、文字有没有被截断（`scrollWidth > clientWidth` 的行内元素数）。两种宽度各截一张图（截不到写原因）。
+2. **用户图面板两种宽度**（HANDOFF §8 用户图行「桌面版 L4：面板页两种宽度」；验收 41 的 L4 半，`.agents/tasks/user-graph/acceptance-audit-2026-12-02.md` 第 85 行与第 131 行）：`ui/src/graph/user-view.ts` 的 `SPLIT_WIDTH = 760`，面板容器宽 ≥ 760 走 `split` 布局、否则 `single`，`ui/src/graph/UserView.tsx` 负责切换与联动。工作区 A 的图里要有一个带用户图的目标（用户图由 `userGraphOf(graph, goal)` 从 `docs/graph/nodes/` 里的用户类节点推导，类型见 `src/graph/schema.ts` 的 `USER_TYPES`，形状照 `tests/graph-user-view.spec.ts` 与 `tests/design-tools-helpers.ts` 的 `drawUserGraph`），两种布局各读一次几何：容器宽、各列宽、有没有横向溢出（`scrollWidth > clientWidth`）、文字有没有被截断的行内元素数；`split` 下点一个节点看联动（另一半滚到对应位置、`scrollIntoView` 后目标在容器视野内）。改宽度的办法：优先页面内（侧栏宽度若是本地设置就改它再重载），否则用带 `SWP_NOACTIVATE` 的 `SetWindowPos` 缩放自己实例的窗口。两种宽度各截一张图（截不到写原因）。
 3. **指标板与流水行**（HANDOFF §8 指标行「第 9 步批次 L4」）：指标板页读出的分组与数字等于夹具的合计；流水行列出的种类与条数等于夹具。
 4. **规则板的超时行**（`env/timeouts`，`src/env/status.ts`）：读到的上限是 `limits.jsonl` 最后一行。
 5. **循环板额度停住行**（HANDOFF §3 loops 行 `quotaWait`；`src/loops/view.ts`、`src/loops/boards.ts`）：首页「推进停住：<时刻> 重置，之后自己接下波」一行在，时刻等于夹具；`view.json` 里 `quotaWait.until` 等于同一时刻（`view.json` 由宿主写，等它写出来再读，等不到记「宿主未写」）。
