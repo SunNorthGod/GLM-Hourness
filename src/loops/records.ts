@@ -43,6 +43,8 @@ export const RUN_REASONS = [
   'session-cold', 'no-session-controller', 'row-unloaded',
   // failed: a delivery the host did not take; its words go to the row's health
   'deliver-failed',
+  // failed: a delivered wake whose turn ended in error (wake.ts) — the delivery reached the session, the turn it started did not survive
+  'wake-failed',
   // delivered: DSH did not deliver a due reminder and the board did (bind.ts)
   'board-delivered',
   // suppressed (inbox.ts)
@@ -146,6 +148,27 @@ export interface DuplicateRecord {
   readonly firstSeen: string
 }
 
+/**
+ * A delivery the board recorded as `delivered` whose turn ended in error
+ * (docs/ORCHESTRATION.md §18.10): the correction the runner writes when the
+ * holder session's next turn after the delivery reads `turn/end` with an
+ * error reason. The delivered `loop-done` stands — the journal is append-only
+ * — and the entry's last run is amended to `failed` / `wake-failed`, so the
+ * page and the weekly lists read the wake as the failure it was. `turn` and
+ * `code` are the turn number and the error's code as the host gave them;
+ * `messageId` is the delivery's.
+ */
+export interface WakeFailedRecord {
+  readonly kind: 'loop-wake-failed'
+  readonly at: string
+  readonly project: string
+  readonly entry: string
+  readonly run: string
+  readonly turn?: number
+  readonly code?: string
+  readonly messageId?: string
+}
+
 export interface HandoverRecord {
   readonly kind: 'loop-handover'
   readonly at: string
@@ -198,7 +221,7 @@ export interface ReadRecord {
   readonly hit: boolean
 }
 
-export type LoopRecord = FiredRecord | DoneRecord | DuplicateRecord | HandoverRecord | DriftRecord | HolderRecord | TaskDeleteRecord | ReadRecord
+export type LoopRecord = FiredRecord | DoneRecord | DuplicateRecord | HandoverRecord | WakeFailedRecord | DriftRecord | HolderRecord | TaskDeleteRecord | ReadRecord
 
 /** `run-<12 hex digits>`: one run of one entry, named in both of its records and in the message the main agent gets. */
 export function runId(): string {

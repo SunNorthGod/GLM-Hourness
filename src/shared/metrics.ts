@@ -213,6 +213,8 @@ export interface RulesBodies {
 export interface LoopBodies {
   'loop-fired': { readonly entry: string, readonly run: string, readonly source: string, readonly plugin?: string, readonly row?: string, readonly trigger: { readonly kind: string, readonly event?: string, readonly occurrenceAt?: string }, readonly events: number, readonly cause?: string, readonly late?: boolean }
   'loop-done': { readonly entry: string, readonly run: string, readonly outcome: string, readonly reason?: string, readonly exits?: readonly number[], readonly durationMs?: number, readonly outputBytes?: number, readonly delivery?: string, readonly messageId?: string, readonly pid?: number, readonly startedAt?: string, readonly profile?: string }
+  /** The wake that a delivery recorded lost its turn: the turn the wake started ended in error (src/loops/wake.ts). */
+  'loop-wake-failed': { readonly entry: string, readonly run: string, readonly turn?: number, readonly code?: string, readonly messageId?: string }
   'loop-entry': { readonly entry: string, readonly op: string, readonly actor: string, readonly via: string, readonly question?: string, readonly sha256?: string }
   'loop-drift': { readonly entry: string, readonly what: string }
   'loop-note': { readonly entry: string, readonly run?: string, readonly chars: number }

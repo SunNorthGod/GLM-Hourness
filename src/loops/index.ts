@@ -477,6 +477,7 @@ export function apply(ctx: LoopsContext, config: LoopsConfig = {}): () => void {
       pid: config.lock?.pid ?? process.pid,
       boot: () => config.lock?.bootTime?.() ?? realLockEnvironment.bootTime?.() ?? Date.now(),
       ...(profile === undefined ? {} : { profile }),
+      ...(ctx.on === undefined ? {} : { on: ctx.on }),
       ctx,
       report: say,
       reportState,

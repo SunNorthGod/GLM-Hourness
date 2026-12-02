@@ -55,6 +55,18 @@ export function metricEventOf(record: LoopRecord): EmittedEvent | undefined {
           ...(record.profile === undefined ? {} : { profile: record.profile }),
         },
       }
+    case 'loop-wake-failed':
+      return {
+        k: 'loop-wake-failed',
+        by: 'loops',
+        body: {
+          entry: record.entry,
+          run: record.run,
+          ...(record.turn === undefined ? {} : { turn: record.turn }),
+          ...(record.code === undefined ? {} : { code: record.code }),
+          ...(record.messageId === undefined ? {} : { messageId: record.messageId }),
+        },
+      }
     case 'loop-duplicate':
       return { k: 'loop-duplicate', by: 'loops', body: { event: record.event, key: record.key, from: record.from, firstSeen: record.firstSeen } }
     case 'loop-handover':

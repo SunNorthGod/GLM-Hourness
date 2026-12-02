@@ -1,7 +1,8 @@
 /**
- * The loop board's eleven kinds (loop board 0.6 §6.10, §4.5): names verbatim
- * from that section, minus `at` and `project`, which the envelope and the
- * file location carry.
+ * The loop board's kinds (loop board 0.6 §6.10, §4.5; the delivery records
+ * and the wake correction are this repository's, docs/ORCHESTRATION.md
+ * §18.10): names verbatim from that section, minus `at` and `project`, which
+ * the envelope and the file location carry.
  */
 import type { LoopBodies } from '../../shared/metrics.ts'
 import type { BodiesOf, Equal, Expect, KindTable } from '../schema.ts'
@@ -35,6 +36,13 @@ const TABLES = [
     { name: 'pid', type: 'int', optional: true },
     { name: 'startedAt', type: 'id', optional: true },
     { name: 'profile', type: 'id', optional: true },
+  ] },
+  { name: 'loop-wake-failed', fields: [
+    { name: 'entry', type: 'id' },
+    { name: 'run', type: 'id' },
+    { name: 'turn', type: 'int', optional: true },
+    { name: 'code', type: 'id', optional: true },
+    { name: 'messageId', type: 'id', optional: true },
   ] },
   { name: 'loop-entry', fields: [
     { name: 'entry', type: 'id' },
