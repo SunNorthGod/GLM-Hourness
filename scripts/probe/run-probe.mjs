@@ -2855,7 +2855,7 @@ const bsDetail = commandsDetail({
 })
 // The two scenarios' shared middle: the gate, the floor, env with its checker, the round, the list question and the detail the human must see (takeover design 0.6 §7.2-§7.3).
 const bsRoundTail = [
-  { tool: { name: 'graph_propose', arguments: { node: { type: 'norm', id: 'norm-merge-gate', title: '合入前的检查', parent: 'goal-1', acceptance: ['`$ node scripts/pass.js`', '`only docs/graph/`', '`' + bsWalkLine + '`'] }, reason: 'probe: the project\'s one command, the suggested walk line; the graph itself passes by paths' } } },
+  { tool: { name: 'graph_propose', arguments: { node: { type: 'norm', id: 'norm-merge-gate', title: '合入前的检查', parent: 'goal-1', acceptance: ['`$ node scripts/pass.js`', '`only docs/graph/`', bsWalkLine] }, reason: 'probe: the project\'s one command, the suggested walk line; the graph itself passes by paths' } } },
   { tool: { name: 'graph_propose', arguments: { node: { type: 'norm', id: 'norm-review-floor', title: '过评底线', parent: 'goal-1', body: '底线' }, reason: 'probe: the review floor' } } },
   { tool: { name: 'graph_propose', arguments: { node: { type: 'feature', id: 'env', title: '环境', parent: 'goal-1' }, reason: 'probe: the environment module' } } },
   { tool: { name: 'graph_propose', arguments: { node: { type: 'tool', title: 'Lint', parent: 'env', acceptance: ['`check lint eslint-json $ node scripts/lint.js`'] }, reason: 'probe: the project\'s checker' } } },
