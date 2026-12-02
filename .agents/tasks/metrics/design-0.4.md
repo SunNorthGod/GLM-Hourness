@@ -621,12 +621,12 @@ export function emitMetric(ctx: ServiceLookup, event: EmittedEvent, where: { rea
 
 `readLog(root, {from, to, basis?})`（`src/metrics/read.ts`）：
 
-1. 列出 `<root>/.llm/metrics/events-*.jsonl` 里日期落在 `[from, to)` 的文件，按文件名的字典序读（F19）。
+1. 列出 `<root>/.llm/metrics/events-*.jsonl` 里 UTC 日与窗口相交的文件——文件日 D 覆盖 `[D 00:00Z, D+1 00:00Z)`，整段不晚于 `from`（`D+1 00:00Z <= from`）或整段不早于 `to`（`D 00:00Z >= to`）才不读——按文件名的字典序读（F19；2026-12-02 前写的是日期落在 `[from, to)`，那在本地时区把窗口截成了日期，窗尾那份当天文件整份丢掉）。窗头、窗尾多读进来的文件由第 6 步按 `at` 收进 `events`。
 2. 逐行读（`node:readline`），每行 `JSON.parse` 后按信封加正文字段表校验。读不出、带 NUL、种类不认识、格式版本 `s` 比本代码新的行不进计算，各自计数并记下文件与行号。
 3. 按 `(w, n)` 去重，保留文件名在前、行号在前的一条（F19）。
 4. 按 `(at, w, n)` 排序。
 5. `basis`（F8）给出时（`ReadonlyMap<文件名, 行数 L>`），每个文件只读前 L 行，不在 `basis` 里的文件不读。
-6. 返回 `{events, basis, problems}`。`basis` 是每个文件的名字与读到的行数：文件只追加，前 L 行以后不会变，所以「某文件的前 L 行」就是一份确定的输入。
+6. 返回 `{events, basis, problems}`。给了 `from`/`to` 时 `events` 只含 `at` 落在 `[from, to)` 里的事件：窗外的行读了、计入 `basis`，坏行照报，但不进 `events`。`basis` 是每个文件的名字与读到的行数：文件只追加，前 L 行以后不会变，所以「某文件的前 L 行」就是一份确定的输入。
 
 ### 7.2 计算：事实与打分两组出口（F9）
 

@@ -37,7 +37,7 @@ interface ScannedLine {
 }
 
 export interface ReadLogOptions {
-  /** Window start, inclusive; a file is read when its UTC date is in the window (ISO instant or date). */
+  /** Window start, inclusive; a file is read when its UTC day intersects the window (ISO instant or date). */
   readonly from?: string | undefined
   /** Window end, exclusive. */
   readonly to?: string | undefined
@@ -48,6 +48,17 @@ export interface ReadLogOptions {
 const FILE_PATTERN = /^events-(\d{4}-\d{2}-\d{2})(?:-([0-9a-f]{8}|bf-[0-9a-f]{7}))?\.jsonl$/
 
 const dateOf = (instant: string): string => instant.slice(0, 10)
+
+/**
+ * A day file named for day D covers `[D 00:00Z, D+1 00:00Z)`; it joins the
+ * window when that span intersects `[from, to)` — the window's edge days are
+ * read whole, and the event filter below (and the calculation's own
+ * `[from, to)` filter) takes the events (§7.1 step 1).
+ */
+const dayJoins = (date: string, from: number | undefined, to: number | undefined): boolean => {
+  const start = Date.parse(`${date}T00:00:00.000Z`)
+  return (to === undefined || start < to) && (from === undefined || start + 86_400_000 > from)
+}
 
 /**
  * Synchronous best-effort read of one `count` stream (`what`) from the
@@ -96,7 +107,7 @@ export function countEventsSync(root: string, what: string, files = 3): Array<{ 
   return counts
 }
 
-/** The journal files of a project in the window, in file-name order; `limit` caps lines per file (§7.1 step 1 and 5). */
+/** The journal files of a project whose UTC day intersects the window, in file-name order; `limit` caps lines per file (§7.1 step 1 and 5). */
 async function journalFiles(root: string, options: ReadLogOptions): Promise<Array<{ readonly name: string, readonly limit: number }>> {
   let names: string[]
   try {
@@ -105,13 +116,13 @@ async function journalFiles(root: string, options: ReadLogOptions): Promise<Arra
   catch {
     return []
   }
+  const from = options.from === undefined ? undefined : Date.parse(options.from)
+  const to = options.to === undefined ? undefined : Date.parse(options.to)
   const files: Array<{ readonly name: string, readonly limit: number }> = []
   for (const name of names) {
     const match = FILE_PATTERN.exec(name)
     if (match === null) continue
-    const date = match[1]
-    if (options.from !== undefined && date < dateOf(options.from)) continue
-    if (options.to !== undefined && date >= dateOf(options.to)) continue
+    if (!dayJoins(match[1], from, to)) continue
     if (options.basis !== undefined) {
       const limit = options.basis.get(name)
       if (limit === undefined) continue
@@ -167,6 +178,10 @@ async function scanFile(root: string, file: string, limit: number): Promise<read
  * Read a window of one project's journal (§7.1): dedupe by `(w, n)` keeping
  * the first line, order by `(at, w, n)`, and return the basis (each file
  * read and how many lines it contributed) that makes runs reproducible.
+ * With a window, the events returned are the ones whose `at` is in
+ * `[from, to)`: the edge days' out-of-window lines are read and counted in
+ * the basis (their problems are reported too), but they do not enter
+ * `events` — the calculation window filters them again either way.
  */
 export async function readLog(root: string, options: ReadLogOptions = {}): Promise<{
   readonly events: readonly MetricsEvent[]
@@ -188,7 +203,9 @@ export async function readLog(root: string, options: ReadLogOptions = {}): Promi
       }
     }
   }
-  const events = [...first.values()].sort((a, b) => a.at.localeCompare(b.at) || a.w.localeCompare(b.w) || a.n - b.n)
+  const events = [...first.values()]
+    .filter(event => (options.from === undefined || event.at >= options.from) && (options.to === undefined || event.at < options.to))
+    .sort((a, b) => a.at.localeCompare(b.at) || a.w.localeCompare(b.w) || a.n - b.n)
   return { events, basis, problems }
 }
 
@@ -278,7 +295,10 @@ function gapCovering(writer: readonly MetricsEvent[], from: number, to: number):
  * serialization (resuming from a gap's `lastH`), the writers that never
  * stopped, the instants that went backwards, the duplicates, the files the
  * manifest remembers that the disk forgot, and a command-line writer that
- * reported host-only kinds.
+ * reported host-only kinds. The window takes the same files the reader
+ * takes (whole edge days) and the findings are per whole file; a writer
+ * still writing does not become a `noStop` finding — it has been quiet for
+ * under ten minutes against the caller's clock (`now`).
  */
 export async function checkLog(root: string, options: CheckLogOptions = {}): Promise<LogFindings> {
   const unreadable: ReadProblem[] = []

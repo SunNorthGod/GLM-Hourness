@@ -22,6 +22,7 @@ import test from 'node:test'
 import { plainWordsIn } from '../src/graph/plain-question.ts'
 import { plainFoldWord } from '../ui/src/graph/model.ts'
 import { apply, METRICS_PROJECTION, METRICS_SELF_CHECK_ENTRY, type MetricsConfig, type MetricsProjectionView } from '../src/metrics/index.ts'
+import { appendEvents } from '../src/metrics/library.ts'
 import { checkLog, readLog } from '../src/metrics/read.ts'
 import type { MetricsEvent } from '../src/metrics/schema.ts'
 import { boardView, boardWindows, capView } from '../src/metrics/board-view.ts'
@@ -119,6 +120,30 @@ test('boardView keeps at most eight named models and sums the rest into 其他; 
   }
   assert.equal(strip(1000), strip(2000), 'view.json differs only in at and tried (acceptance 25 a)')
   assert.doesNotThrow(() => parseMetricsBoardView(compose(boardView(inputOf(events)), new Date(NOW).toISOString(), new Date(NOW).toISOString())))
+})
+
+test('the board read at a UTC+8 afternoon takes the day file of today: the window end is today 16:00Z, mid-file', async () => {
+  const root = scratchGitProject('metrics-board-window-')
+  try {
+    mkdirSync(join(root, '.llm', 'metrics'), { recursive: true })
+    const now = Date.parse('2026-11-04T08:00:00.000Z') // 16:00 local at +08:00; the board window ends at today 16:00Z
+    const at = '2026-11-04T06:00:00.000Z' // 14:00 local, written today
+    const written = await appendEvents(root, [{ k: 'design.proposal-shown', by: 'design', at, body: { kind: 'question', number: 1, goal: 'g-00000001', pending: 'p-00000001', units: 10, again: false } }], 'cli', { now: () => Date.parse(at) })
+    assert.deepEqual(written, { written: 3, rejected: 0 }, 'start, the event and the stop, all in the day file of today')
+    const windows = boardWindows(new Date(now).toISOString(), '+08:00')
+    const [read, findings] = await Promise.all([
+      readLog(root, { from: windows.from, to: windows.to }),
+      checkLog(root, { from: windows.from, to: windows.to, now: () => now }),
+    ])
+    assert.ok(read.basis.has('events-2026-11-04.jsonl'), 'the day file written today joins the read')
+    assert.equal(read.events.filter(event => event.k === 'design.proposal-shown').length, 1, 'the event of today is inside the window')
+    const shaped = boardView({ events: read.events, current: windows.current, previous: windows.previous, tz: '+08:00', findings, basis: read.basis })
+    const load = shaped.groups.find(group => group.id === 'load')
+    assert.equal(load?.rows.find(row => row.label === '问你几次')?.values[0], '1 次', 'the event written today is on the board the same day')
+  }
+  finally {
+    rmSync(join(root, '..'), { recursive: true, force: true })
+  }
 })
 
 test('capView keeps the whole text under 64 KiB, drops the later rows first and names what did not fit (§7.6.2)', () => {

@@ -32,10 +32,10 @@ function line(w: string, n: number, prevH: string, body: Record<string, unknown>
 const TALLY = (n: number): Record<string, unknown> => ({ k: 'count', what: `w${n}`, value: n })
 
 /** A writer of three clean lines; returns the lines and its final digest. */
-function writer(w: string): { readonly lines: string[], readonly h: string } {
-  const a = line(w, 1, '', { k: 'start', host: 'headless', pid: 1, node: 'v22' })
-  const b = line(w, 2, hOf(a), TALLY(1))
-  const c = line(w, 3, hOf(b), TALLY(2))
+function writer(w: string, at = '2026-11-04T12:00:00.000Z'): { readonly lines: string[], readonly h: string } {
+  const a = line(w, 1, '', { k: 'start', host: 'headless', pid: 1, node: 'v22' }, at)
+  const b = line(w, 2, hOf(a), TALLY(1), at)
+  const c = line(w, 3, hOf(b), TALLY(2), at)
   return { lines: [a, b, c], h: hOf(c) }
 }
 
@@ -49,7 +49,7 @@ function write(root: string, name: string, lines: readonly string[]): void {
   writeFileSync(join(root, '.llm', 'metrics', name), `${lines.join('\n')}\n`)
 }
 
-test('readLog takes the window by file date, honors a basis, dedupes by writer and sequence, orders by instant', async () => {
+test('readLog takes the files whose UTC day intersects the window, honors a basis, dedupes by writer and sequence, orders by instant', async () => {
   const root = scratch()
   const otherDay = '2026-11-03'
   try {
@@ -69,6 +69,78 @@ test('readLog takes the window by file date, honors a basis, dedupes by writer a
     assert.deepEqual([...limited.basis.keys()], [`events-${DAY}.jsonl`])
     assert.deepEqual(limited.basis.get(`events-${DAY}.jsonl`), 2)
     assert.equal(limited.events.length, 2)
+  }
+  finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('a window whose end sits mid-day reads the tail file: the board read at 16:00 +08:00 sees the events written today', async () => {
+  const root = scratch()
+  const yesterday = '2026-11-03'
+  try {
+    write(root, `events-${yesterday}.jsonl`, writer('0123abcd', '2026-11-03T12:00:00.000Z').lines)
+    write(root, `events-${DAY}.jsonl`, writer('ffffffff').lines)
+    // The board of 16:00 local (+08:00) reads up to today 16:00Z, which sits mid-day file.
+    const board = await readLog(root, { from: '2026-10-29T16:00:00.000Z', to: `${DAY}T16:00:00.000Z` })
+    assert.deepEqual([...board.basis.keys()], [`events-${yesterday}.jsonl`, `events-${DAY}.jsonl`], 'the day file of the window end is read whole')
+    assert.equal(board.events.length, 6, 'every event of both days is inside the window')
+  }
+  finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('the previous window does not drop its tail file, and its out-of-window lines stay out of the events', async () => {
+  const root = scratch()
+  const tailDay = '2026-10-29'
+  try {
+    const w = '0123abcd'
+    const first = line(w, 1, '', { k: 'start', host: 'headless', pid: 1, node: 'v22' }, '2026-10-29T02:00:00.000Z')
+    const second = line(w, 2, hOf(first), TALLY(1), '2026-10-29T02:05:00.000Z')
+    const third = line(w, 3, hOf(second), TALLY(2), '2026-10-29T20:00:00.000Z')
+    write(root, `events-${tailDay}.jsonl`, [first, second, third])
+    // The previous board window of 16:00 local (+08:00) ends at 10-29 16:00Z, mid-file.
+    const previous = await readLog(root, { from: '2026-10-22T16:00:00.000Z', to: '2026-10-29T16:00:00.000Z' })
+    assert.deepEqual([...previous.basis.keys()], [`events-${tailDay}.jsonl`], 'the tail day file of the window is read')
+    assert.equal(previous.basis.get(`events-${tailDay}.jsonl`), 3, 'the basis counts the lines read, the 20:00Z one included')
+    assert.deepEqual(previous.events.map(event => event.n), [1, 2], 'the 20:00Z event belongs to the current window, not this one')
+  }
+  finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('with a window the events sit in [from, to) while the basis keeps the head file that straddles from', async () => {
+  const root = scratch()
+  try {
+    const w = '0123abcd'
+    const first = line(w, 1, '', { k: 'start', host: 'headless', pid: 1, node: 'v22' }, '2026-11-03T08:00:00.000Z')
+    const second = line(w, 2, hOf(first), TALLY(1), '2026-11-03T22:00:00.000Z')
+    write(root, 'events-2026-11-03.jsonl', [first, second])
+    write(root, `events-${DAY}.jsonl`, [line(w, 3, hOf(second), TALLY(2), '2026-11-04T12:00:00.000Z')])
+    const window = await readLog(root, { from: '2026-11-03T20:00:00.000Z', to: `${DAY}T20:00:00.000Z` })
+    assert.deepEqual(window.events.map(event => event.n), [2, 3], 'the 08:00Z line is outside the window and does not enter the events')
+    assert.deepEqual([...window.basis.keys()], ['events-2026-11-03.jsonl', `events-${DAY}.jsonl`])
+    assert.equal(window.basis.get('events-2026-11-03.jsonl'), 2, 'the basis counts the lines read, the out-of-window one included')
+    assert.equal((await readLog(root)).events.length, 3, 'without a window every line comes back')
+  }
+  finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('checkLog reads the tail file of the window whole, and a writer still writing today is not reported as not having stopped', async () => {
+  const root = scratch()
+  try {
+    const a = writer('0123abcd')
+    write(root, `events-${DAY}.jsonl`, [a.lines[0], '{broken', a.lines[1], a.lines[2]])
+    const window = { from: '2026-10-29T16:00:00.000Z', to: `${DAY}T16:00:00.000Z` }
+    const found = await checkLog(root, { ...window, now: () => Date.parse(`${DAY}T12:05:00.000Z`) })
+    assert.deepEqual(found.unreadable, [{ file: `events-${DAY}.jsonl`, line: 2, reason: 'not-json' }], 'the day file of the window end is checked whole')
+    assert.deepEqual(found.noStop, [], 'the writer went quiet five minutes before the clock: still writing, not a finding')
+    const idle = await checkLog(root, { ...window, now: () => Date.parse(`${DAY}T13:00:00.000Z`) })
+    assert.deepEqual(idle.noStop.map(entry => entry.w), ['0123abcd'], 'an hour of quiet without a stop is the finding it always was')
   }
   finally {
     rmSync(root, { recursive: true, force: true })
