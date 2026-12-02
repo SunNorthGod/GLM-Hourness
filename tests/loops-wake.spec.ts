@@ -22,7 +22,7 @@ import test from 'node:test'
 import type { SessionEventLike, SessionEventOn, SessionLike } from '../src/shared/dsh-min.ts'
 import { readState } from '../src/loops/inbox.ts'
 import type { LoopEntryDefinition } from '../src/loops/model.ts'
-import type { DoneRecord, LoopRecord, WakeFailedRecord } from '../src/loops/records.ts'
+import type { DoneRecord, WakeFailedRecord } from '../src/loops/records.ts'
 import { createTurnTracker, WAKE_TURN_WINDOW_MS, wakeVerdict, type ObservedTurn, type PendingWake } from '../src/loops/wake.ts'
 import { fakeSchedule, type FakeSchedule } from './fake-rc3.ts'
 import { gitProjectTest, journalTakesRecord, loopWorldOf, type LoopWorld } from './loops-helpers.ts'
@@ -44,7 +44,7 @@ const turn = (turnNumber: number, startAt: number, end?: { kind: string, code?: 
 function fakeOn(): SessionEventOn & { readonly feed: (session: string, type: string, data: unknown, time: number) => void } {
   const listeners: Array<(session: SessionLike, event: SessionEventLike) => void> = []
   const feed = (session: string, type: string, data: unknown, time: number): void => {
-    for (const listener of [...listeners]) listener(sessionOf(session), { type, seq: 1, time, data } as SessionEventLike)
+    for (const listener of [...listeners]) listener(sessionOf(session), { type, seq: 1, time, data })
   }
   const on = ((event: string, listener: (session: SessionLike, event: SessionEventLike) => void): (() => void) => {
     if (event === 'session/event') listeners.push(listener)
@@ -74,9 +74,9 @@ const wakeEntry = (): LoopEntryDefinition => ({
 async function wakeBench(root: string): Promise<{ readonly world: LoopWorld, readonly schedule: FakeSchedule, readonly feed: (type: string, data: unknown, time: number) => void }> {
   const on = fakeOn()
   // The fake's clock is the world's: a receipt's deliveredAt is the world moment of the fire.
-  let world: LoopWorld | undefined
-  const schedule = fakeSchedule({ now: () => world?.now() ?? AT })
-  world = await loopWorldOf(root, {
+  const made: { world?: LoopWorld } = {}
+  const schedule = fakeSchedule({ now: () => made.world?.now() ?? AT })
+  const world = await loopWorldOf(root, {
     entries: [wakeEntry()],
     holder: () => ({ kind: 'ok', session: HOLDER }),
     schedule: () => schedule.service,
@@ -84,19 +84,20 @@ async function wakeBench(root: string): Promise<{ readonly world: LoopWorld, rea
     profile: 'desktop',
     at: AT,
   })
+  made.world = world
   return { world, schedule, feed: (type, data, time) => on.feed(HOLDER, type, data, time) }
 }
 
 /** The single `loop-done` the world's ledger holds, if it holds one. */
 function doneOf(world: LoopWorld): DoneRecord | undefined {
-  const done = world.records.filter(record => record.kind === 'loop-done')
-  return done.length === 1 ? done[0] as DoneRecord : undefined
+  const done = world.records.filter((record): record is DoneRecord => record.kind === 'loop-done')
+  return done.length === 1 ? done[0] : undefined
 }
 
 test('tracker: turn starts and ends fold off the host events, and anything else changes nothing', () => {
   const tracker = createTurnTracker()
   const feed = (session: string, type: string, data: unknown, time: number): void => {
-    tracker.onEvent(sessionOf(session), { type, seq: 1, time, data } satisfies SessionEventLike)
+    tracker.onEvent(sessionOf(session), { type, seq: 1, time, data })
   }
   feed(HOLDER, 'assistant/message', { text: 'hello' }, AT)
   assert.deepEqual(tracker.turnsOf(HOLDER), [])
@@ -113,7 +114,7 @@ test('tracker: turn starts and ends fold off the host events, and anything else 
   feed(HOLDER, 'turn/end', { turn: 1, reason: 'completed' }, AT + 90)
   assert.deepEqual(tracker.turnsOf(HOLDER), [turn(1, AT + 10, { kind: 'error', code: 'NO_ADAPTER', at: AT + 40 })])
   // A session without an id is dropped before it reaches the tables.
-  tracker.onEvent({ id: '' } as SessionLike, { type: 'turn/start', seq: 2, time: AT, data: { turn: 3 } })
+  tracker.onEvent({ id: '' }, { type: 'turn/start', seq: 2, time: AT, data: { turn: 3 } })
   // A second session keeps its own turns.
   feed('session-other', 'turn/start', { turn: 1 }, AT + 90)
   assert.equal(tracker.turnsOf('session-other').length, 1)
@@ -183,9 +184,9 @@ gitProjectTest('wake: a delivered reminder whose turn ends in error is corrected
     feed('turn/start', { turn: 1 }, firedAt + 100)
     feed('turn/end', { turn: 1, reason: { kind: 'error', error: { message: 'no adapter registered for provider "glm-zcode"', code: 'NO_ADAPTER' } } }, firedAt + 130)
     await world.tick(60_000)
-    const corrections = world.records.filter(record => record.kind === 'loop-wake-failed')
+    const corrections = world.records.filter((record): record is WakeFailedRecord => record.kind === 'loop-wake-failed')
     assert.equal(corrections.length, 1, 'one correction, written once')
-    const correction = corrections[0] as WakeFailedRecord
+    const correction = corrections[0]
     assert.deepEqual(
       { entry: correction.entry, run: correction.run, turn: correction.turn, code: correction.code, messageId: correction.messageId },
       { entry: ENTRY, run: delivered.run, turn: 1, code: 'NO_ADAPTER', messageId: 'message-wake-1' },
@@ -283,15 +284,15 @@ gitProjectTest('stamps: the fallback delivery carries the host identity too, and
     schedule.due(schedule.tasks()[0].id, new Date(world.now() - 60_000).toISOString())
     await world.tick()
     await world.tick(6 * 60_000)
-    const delivered = world.records.filter(record => record.kind === 'loop-done')
+    const delivered = world.records.filter((record): record is DoneRecord => record.kind === 'loop-done')
     assert.equal(delivered.length, 1)
-    const fallback = delivered[0] as DoneRecord
+    const fallback = delivered[0]
     assert.equal(fallback.delivery, 'followup', 'the board delivered in the host\'s place')
     assert.deepEqual({ pid: fallback.pid, profile: fallback.profile }, { pid: 4001, profile: 'desktop' })
     assert.ok(typeof fallback.startedAt === 'string' && !Number.isNaN(Date.parse(fallback.startedAt)))
     // A run without a delivery carries none of the three fields, and the journal still takes it.
     const held: DoneRecord = { kind: 'loop-done', at: '2026-11-02T03:00:00.000Z', project: root, entry: ENTRY, run: 'run-0123456789ab', outcome: 'held', reason: 'holder-archived' }
-    assert.ok(journalTakesRecord(held as LoopRecord))
+    assert.ok(journalTakesRecord(held))
     assert.equal('pid' in held, false)
   }
   finally {

@@ -1242,7 +1242,7 @@ export function createProjectRuntime(deps: ProjectDeps): ProjectRuntime {
    * first one included (the row's start).
    */
   const wakeFamilies = new Set<string>()
-  async function reconcileWakes(): Promise<void> {
+  function reconcileWakes(): void {
     if (pendingWakes.length === 0 && wakeFamilies.size === 0) return
     const reading = holder()
     const session = reading.kind === 'ok' ? reading.session : undefined
@@ -1410,7 +1410,7 @@ export function createProjectRuntime(deps: ProjectDeps): ProjectRuntime {
       await waitingOnHuman()
       clockBeat()
       told(await reconcile(bindDeps))
-      await reconcileWakes()
+      reconcileWakes()
       await delivery.flush()
       await rerunPeakEnd()
       await rerunDeferred()
