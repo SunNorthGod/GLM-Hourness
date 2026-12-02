@@ -230,7 +230,7 @@
       # glmHournessTranscript to write the session's whole log as plain text
       # to <project>/.llm/transcripts/<session id>.txt (made git-ignored
       # first; not written while git still sees .llm/), and ends the summary
-      # with ZCode 3.17.1's sentence pointing at that file, which the model
+      # with ZCode's sentence pointing at that file, which the model
       # reads with Read. Each write rewrites the session's file and deletes
       # the other sessions' files not written for 14 days. config.home
       # overrides the project data directory. Ships enabled since the

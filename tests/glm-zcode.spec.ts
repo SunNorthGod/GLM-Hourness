@@ -317,7 +317,7 @@ test('the model request leaves with 3.16.3\'s header order: SDK headers sorted, 
   assert.deepEqual(unsigned, [...SDK_HEADERS, 'x-session-id', ...SDK_HEADERS_AFTER_SESSION, 'X-ZCode-Authorization', 'accept'])
 })
 
-test('a step that exposes local tool search sends x-zcode-session-features in its sorted place (3.17.1)', async () => {
+test('a step that exposes local tool search sends x-zcode-session-features in its sorted place (4.1.2)', async () => {
   // The pre-exposure face the adapter composes the exposure from: deferred
   // tools present and both controls registered, so the request face keeps
   // them (src/glm-llm/face-wire.ts).
@@ -338,8 +338,8 @@ test('User-Agent: a step sends the provider-utils chain, the session title (gene
   }
   const runtime = runtimeUserAgent()
   assert.match(runtime, /^runtime\/node\.js\/\d+/)
-  assert.equal(await uaOf(), `ZCode/3.17.1 ai-sdk/provider-utils/4.0.27 ${runtime}`)
-  assert.equal(await uaOf('session-title'), `ZCode/3.17.1 ai/6.0.193 ai-sdk/provider-utils/4.0.27 ${runtime}`)
+  assert.equal(await uaOf(), `ZCode/4.1.2 ai-sdk/provider-utils/4.0.27 ${runtime}`)
+  assert.equal(await uaOf('session-title'), `ZCode/4.1.2 ai/6.0.193 ai-sdk/provider-utils/4.0.27 ${runtime}`)
 })
 
 
@@ -488,7 +488,7 @@ test('without a project access token the request fails closed as in 3.16.3: noth
   const minting = await failingRun(credential, patPlane({ mintStatus: 500 }))
   assert.equal(minting.error.message, 'glm-zcode: project access token unavailable (project_token_http_500) — run /glm-login to sign in again')
   assert.deepEqual(minting.wire.filter(entry => !isPatPlane(entry)), []) // no routing config, no handshake, no model request
-  assert.deepEqual(minting.reports, [['inactive', '未拿到项目令牌（project_token_http_500），按 3.17.1 不发送；运行 /glm-login']])
+  assert.deepEqual(minting.reports, [['inactive', '未拿到项目令牌（project_token_http_500），按 4.1.2 不发送；运行 /glm-login']])
   const { oauthAccessToken: _oauth, ...withoutOAuth } = credential
   const noOAuth = await failingRun(withoutOAuth)
   assert.equal(noOAuth.error.message, 'glm-zcode: project access token unavailable (Account request credential is unavailable: bigmodel) — run /glm-login to sign in again')
@@ -519,7 +519,7 @@ test('a failing handshake is tried once across consecutive requests, which go ou
 
 const START_PLAN_UPSTREAM = 'https://zcode.z.ai/api/v1/zcode-plan/anthropic/v1/messages'
 
-test('start-plan targets the zcode-plan endpoint with Bearer JWT, no x-api-key, no signing handshake, and 3.17.1 headers', async () => {
+test('start-plan targets the zcode-plan endpoint with Bearer JWT, no x-api-key, no signing handshake, and 4.1.2 headers', async () => {
   // 3.16.3 `requiresClientRequestSigning` is false for the start-plan access mode.
   const wire = await runOnGateway({ privateCipher: await sealedSigningKey(FIRST_PAT, PAT_KEY_ID) }, { stored: { ...credential, jwt: '  a.b.c  ' }, plan: 'start-plan' })
   assert.equal(wire.filter(isHandshake).length, 0)
@@ -529,7 +529,7 @@ test('start-plan targets the zcode-plan endpoint with Bearer JWT, no x-api-key, 
   assert.ok(first !== undefined)
   assert.equal(headerOf(first, 'authorization'), 'Bearer a.b.c')
   assert.equal(headerOf(first, 'x-api-key'), undefined)
-  assert.match(headerOf(first, 'user-agent') ?? '', /^ZCode\/3\.17\.1 ai-sdk\/provider-utils\/4\.0\.27 /)
+  assert.match(headerOf(first, 'user-agent') ?? '', /^ZCode\/4\.1\.2 ai-sdk\/provider-utils\/4\.0\.27 /)
   assert.equal(headerOf(first, 'x-zcode-query-source'), 'main_turn')
 })
 

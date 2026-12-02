@@ -3,7 +3,7 @@ import test from 'node:test'
 import { fileToolsOnly, judge, NATIVE_FACE, renderCorrection, workspaceContainment } from '../src/guard/rules.ts'
 import { apply as glmPromptApply, dialectSections, installDialect } from '../src/glm-prompt/index.ts'
 import { REPORTING_DEPTH_SECTION } from '../src/glm-prompt/reporting-depth.ts'
-import { DYNAMIC_BEHAVIOR } from '../src/glm-prompt/verbatim.ts'
+import { DYNAMIC_BEHAVIOR, FINISHING_WORK } from '../src/glm-prompt/verbatim.ts'
 import { wireFace } from '../src/glm-llm/face-wire.ts'
 import { isGlmModel } from '../src/shared/route.ts'
 import type { FakeRuntime } from './fake-rc3.ts'
@@ -82,14 +82,32 @@ test('dialect sections mirror order anchors and carry verbatim content', () => {
     'glm:session-guidance', // ledger ②⑤: coding-plan guidance
     'glm:memory', // ledger ⑧: memory home is .llm
     'glm:context-management', // ledger ⑦
+    'glm:finishing-work', // 4.1.2 Finishing work, verbatim
+    'glm:memory-notes', // 4.1.2 memory notes, one sentence ledger-rewritten
   ])
   assert.equal(sections[1].order, -1000)
   assert.ok(sections[1].text.includes('reverse-engineering')) // coding-plan default carries the user notice
   assert.ok(sections[1].text.includes('DeepSeek Harness Web GUI')) // ledger ①: host-fact rewrite
   assert.equal(sections[2]?.text, DYNAMIC_BEHAVIOR)
   assert.equal(DYNAMIC_BEHAVIOR.split('\n').length, 3)
+  const finishing = sections.find(section => section.name === 'glm:finishing-work')
+  assert.equal(finishing?.text, FINISHING_WORK) // verbatim 4.1.2 text
+  assert.equal(finishing?.order, 2450) // 4.1.2 order: after Context management
   // ZCode announces deferred names in <system-reminder> notices; its system prompt has no deferred section.
   assert.ok(!sections.some(section => section.text.includes('deferred')))
+})
+
+test('the 4.1.2 memory notes ride the memory gate and keep the ZCode lines around one ledger rewrite', () => {
+  const notes = dialectSections().find(section => section.name === 'glm:memory-notes')
+  assert.ok(notes !== undefined)
+  assert.equal(notes.order, 2460)
+  // The saving-conditions sentence is the one rewrite: no ZCode memory directory on DSH.
+  assert.ok(!notes.text.includes('directory for saving memories'))
+  assert.ok(notes.text.includes('the harness keeps the memories this session saves with the memory tools'))
+  // The remaining lines are the 4.1.2 ones (the mirror holds them; the gate checks each).
+  assert.ok(notes.text.includes('# Memory, notes and feedback'))
+  assert.ok(notes.text.includes('This adds to the Memory section and takes precedence over it.'))
+  assert.ok(notes.text.includes("Don't create planning, decision, or analysis documents unless the user asks for them"))
 })
 
 test('start-plan tier keeps the byte-identical official mirror', () => {

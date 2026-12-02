@@ -7,11 +7,11 @@
  * for the main agent only, so what the person's persona says never reaches the code, comments
  * and commit messages of an ordinary session or a subagent.
  *
- * The section reads as ZCode 3.17.1 builds an output style (`n8o`, pristine
+ * The section reads as ZCode builds an output style (`n8o`, pristine
  * reference/zcode-3.17.1/zcode.cjs): `# Output Style: <name>`, one newline, the
  * style text without its surrounding whitespace, no blank line between. The
  * one sentence after it is this project's, not ZCode's (docs/reference/
- * zcode-verbatim.md, 「不跟 3.17.1 的地方」).
+ * zcode-verbatim.md, 「不跟基线的地方」).
  */
 import type { AssembledSection } from '../shared/dsh-min.ts'
 import { OUTPUT_STYLE_SECTION } from '../shared/output-style.ts'

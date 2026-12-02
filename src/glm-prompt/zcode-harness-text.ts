@@ -1,6 +1,7 @@
 /**
- * ZCode 3.17.1 Harness block (bundle `SDn`, buildHarnessBlock), mirrored
- * from the release bundle (reference/zcode-3.17.1/zcode.cjs). Verbatim
+ * ZCode Harness block (bundle `SDn`, buildHarnessBlock), mirrored
+ * from the release bundle (reference/zcode-4.1.2/zcode.cjs; the text is the
+ * 3.17.1 one, unchanged through 4.1.2). Verbatim
  * mirror file: every string and template-literal chunk below must occur in
  * the reference, which scripts/check-verbatim.mjs enforces chunk by chunk.
  * Keep this file free of regex literals and division: the gate's scanner

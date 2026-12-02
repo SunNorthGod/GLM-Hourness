@@ -180,10 +180,10 @@ test('3.17.1 splits re-added and removed names by origin: MCP server, this sessi
   ].join('\n'))
 })
 
-test('the LocalToolSearch description is the 3.17.1 local text', () => {
+test('the LocalToolSearch description is the 4.1.2 local text', () => {
   assert.ok(LOCAL_TOOL_SEARCH_DESCRIPTION.startsWith('Fetches full schema definitions for deferred tools so they can be called using DeferredToolCall.\n\nDeferred tools appear by name'))
   assert.ok(LOCAL_TOOL_SEARCH_DESCRIPTION.includes('Query forms:\nRegular expressions are not supported.'))
-  assert.ok(LOCAL_TOOL_SEARCH_DESCRIPTION.endsWith('"status":"in_progress","priority":"high"}]}})\n</example>'))
+  assert.ok(LOCAL_TOOL_SEARCH_DESCRIPTION.endsWith('"task_id":"<task_id returned when the task started>"}})\n</example>'))
 })
 
 // --- wiring on the rc.1 double (glm-prompt row) ---

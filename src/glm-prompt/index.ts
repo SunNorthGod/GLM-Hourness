@@ -30,10 +30,10 @@
 import { buildIdentitySection } from './identity.ts'
 import { aliasSpecs, buildAliases, type BuiltAlias } from './aliases.ts'
 import { READ_IMAGE_NATIVE, READ_NAME, READ_NATIVE } from './read-alias.ts'
-import { CLI_PREFIX, DYNAMIC_BEHAVIOR } from './verbatim.ts'
+import { CLI_PREFIX, DYNAMIC_BEHAVIOR, FINISHING_WORK } from './verbatim.ts'
 import { readReportingDepth, reportingDepthSection, REPORTING_DEPTHS, type ReportingDepth } from './reporting-depth.ts'
 import { standingDepthReader, type StandingDepth } from './standing-depth.ts'
-import { buildEnvInfoSection, buildMemorySectionDsh, CONTEXT_MANAGEMENT_DSH, SESSION_GUIDANCE_DSH, SKILLS_NOTE_DSH } from './localize.ts'
+import { buildEnvInfoSection, buildMemoryNotesSectionDsh, buildMemorySectionDsh, CONTEXT_MANAGEMENT_DSH, SESSION_GUIDANCE_DSH, SKILLS_NOTE_DSH } from './localize.ts'
 import { CONTEXT_MANAGEMENT_SECTION, hasOutputStyle, isGlmAssembly, rewriteDialectSections } from './assembly.ts'
 import { mapTodoWriteToDsh } from './todowrite.ts'
 import { TODO_WRITE_DESCRIPTION, TODO_WRITE_INPUT_SCHEMA } from './zcode-tool-text.ts'
@@ -99,6 +99,13 @@ const HARNESS_IDENTITY_ORDER = -1000
 const MEMORY_SECTION = 'glm:memory'
 
 /**
+ * The 4.1.2 memory-notes section; it rides the same gate as
+ * {@link MEMORY_SECTION} (its first line points at that section, and its
+ * saving rules need the memory tools on the face).
+ */
+const MEMORY_NOTES_SECTION = 'glm:memory-notes'
+
+/**
  * Sections the dialect adds beyond the shadowed identity. Tier selects the
  * localization ledger (DESIGN.md §5.3). `outputStyleActive` picks the opening
  * sentence of the identity: the one of an active output style when the
@@ -124,6 +131,12 @@ export function dialectSections(outputStyleActive = false, reportingDepth: Repor
           { name: 'glm:session-guidance', order: 2300, text: config.skills === true ? [SESSION_GUIDANCE_DSH, SKILLS_NOTE_DSH].join('\n') : SESSION_GUIDANCE_DSH },
           { name: MEMORY_SECTION, order: 2350, text: buildMemorySectionDsh(false) },
           { name: CONTEXT_MANAGEMENT_SECTION, order: 2400, text: CONTEXT_MANAGEMENT_DSH },
+          // 4.1.2 places Finishing work and the memory notes after Context
+          // management (workflow actors and custom system prompts excepted;
+          // the dialect keeps its no-workflow-actor signal out of the
+          // section set, as for Dynamic Behavior).
+          { name: 'glm:finishing-work', order: 2450, text: FINISHING_WORK },
+          { name: MEMORY_NOTES_SECTION, order: 2460, text: buildMemoryNotesSectionDsh() },
         ]
       : []),
   ]
@@ -241,7 +254,7 @@ export function installDialect(agent: AgentLike, config: GlmPromptConfig = {}, h
     const all = dialectSections(outputStyleActive, activeDepth, { ...baseConfig, tier })
     return {
       all,
-      withoutMemory: all.filter(section => section.name !== MEMORY_SECTION),
+      withoutMemory: all.filter(section => section.name !== MEMORY_SECTION && section.name !== MEMORY_NOTES_SECTION),
       withLessons: all.map(section => section.name === MEMORY_SECTION ? { ...section, text: buildMemorySectionDsh(true) } : section),
     }
   }

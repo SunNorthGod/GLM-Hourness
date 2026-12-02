@@ -12,7 +12,7 @@ import {
   HARNESS_TOOLS_LINE,
   harnessSystemTurnLine,
 } from './zcode-harness-text.ts'
-import { ZCODE_MEMORY_LINES } from './zcode-memory-text.ts'
+import { ZCODE_MEMORY_LINES, ZCODE_MEMORY_NOTES_LINES } from './zcode-memory-text.ts'
 
 /**
  * ① Harness block: the 3.17.1 bullets (zcode-harness-text.ts) with the
@@ -115,6 +115,26 @@ const [ZCODE_HEADING, ZCODE_FENCE_OPEN, ZCODE_NAME, ZCODE_DESCRIPTION, ZCODE_TYP
 
 /** ⑧ Memory section, Z7 to Z9 (one line in ZCode): the sentences about files talk about memories here. */
 const MEMORY_SAVING_DSH = replaceOnce(replaceOnce(ZCODE_SAVING, 'existing file', 'existing memory'), 'Update that file', 'Update that memory')
+
+/**
+ * ⑧ Memory notes (4.1.2 `buildMemoryNotesSection`), the saving-conditions
+ * sentence rewritten: ZCode conditions its saving rules on the session's
+ * memory directory; the harness keeps memories with the memory tools, and
+ * the section is only assembled when all of them are on the face (the same
+ * gate as the Memory section the section's first line points at).
+ */
+const MEMORY_NOTES_CONDITION_DSH
+  = 'The rules about saving apply here: the harness keeps the memories this session saves with the memory tools.'
+
+/** ⑧ Memory notes: the 4.1.2 lines (zcode-memory-text.ts) with the saving-conditions sentence rewritten. */
+export function buildMemoryNotesSectionDsh(): string {
+  const [heading, addsLine, ...rest] = ZCODE_MEMORY_NOTES_LINES
+  return [
+    heading,
+    replaceOnce(addsLine, 'The rules about saving apply only if this session has a directory for saving memories.', MEMORY_NOTES_CONDITION_DSH),
+    ...rest,
+  ].join('\n')
+}
 
 /**
  * ⑧ Memory section: the ZCode 3.17.1 sentences (zcode-memory-text.ts) around

@@ -2,8 +2,8 @@
  * Verbatim gate (docs/DESIGN.md §5.9): every dialect text that claims to
  * mirror ZCode must occur line for line in the ZCode baseline release.
  *
- * The one reference is the pristine 3.17.1 release bundle copied under
- * reference/ (reference/zcode-3.17.1/zcode.cjs; a git worktree has no
+ * The one reference is the pristine 4.1.2 release bundle copied under
+ * reference/ (reference/zcode-4.1.2/zcode.cjs; a git worktree has no
  * reference/ and reads the main checkout's, scripts/reference-dir.mjs).
  * Neither the installed desktop bundle (it follows auto-updates and user
  * patches) nor the 3.16.2 source tree under reference/ZCode is read: either
@@ -35,7 +35,7 @@ import { fileURLToPath } from 'node:url'
 import { referenceDir } from './reference-dir.mjs'
 
 /** The baseline release bundle, under the reference directory. */
-const REFERENCE_BUNDLE = ['zcode-3.17.1', 'zcode.cjs']
+const REFERENCE_BUNDLE = ['zcode-4.1.2', 'zcode.cjs']
 
 /** Items still awaiting a source rebuild. Shrink only; empty since the M1.1 tool rebuild. */
 const KNOWN_DEVIATIONS = new Set([])
@@ -229,7 +229,7 @@ export function importProblems(file, source, mirrorFiles = MIRROR_FILES) {
 /** The reference the text check reads: the baseline bundle copy, when this machine has it. */
 function loadReferences() {
   const bundle = join(referenceDir(), ...REFERENCE_BUNDLE)
-  return existsSync(bundle) ? [{ name: 'reference 3.17.1', text: unescapeJs(readFileSync(bundle, 'utf8')) }] : []
+  return existsSync(bundle) ? [{ name: 'reference 4.1.2', text: unescapeJs(readFileSync(bundle, 'utf8')) }] : []
 }
 
 /** Every verbatim claim the text check compares, by item name. @returns {Promise<Record<string, string>>} */
@@ -245,6 +245,7 @@ export async function loadItems() {
     IDENTITY_OPENING_PLAIN: verbatim.IDENTITY_OPENING_PLAIN,
     SECURITY_NOTICE_OFFICIAL: verbatim.SECURITY_NOTICE_OFFICIAL,
     DYNAMIC_BEHAVIOR: verbatim.DYNAMIC_BEHAVIOR,
+    FINISHING_WORK: verbatim.FINISHING_WORK,
     TODO_REMINDER_BODY: verbatim.TODO_REMINDER_BODY,
     TODO_REMINDER_ECHO_HEADER: verbatim.TODO_REMINDER_ECHO_HEADER,
     'compact prompt': compact.buildCompactPrompt(undefined),
@@ -272,7 +273,7 @@ async function main() {
   for (const line of importFailures) console.error(`check-verbatim: FAIL — ${line}`)
   const references = loadReferences()
   if (references.length === 0) {
-    console.log('check-verbatim: text check skipped (no reference/zcode-3.17.1/zcode.cjs on this machine)')
+    console.log('check-verbatim: text check skipped (no reference/zcode-4.1.2/zcode.cjs on this machine)')
     process.exit(importFailures.length === 0 ? 0 : 1)
   }
   const items = await loadItems()

@@ -1,10 +1,12 @@
 /**
  * Verbatim wire literals of ZCode that the native channel sends or matches,
- * as 3.17.1 has them. Every string here is a verbatim claim:
+ * as 3.17.1 has them (4.1.2 keeps them unchanged; the gate reads
+ * reference/zcode-4.1.2/zcode.cjs). Every string here is a verbatim claim:
  * scripts/check-verbatim.mjs (MIRROR_FILES) requires each one of 13
  * characters or more to occur in the ZCode reference. Offsets are characters
- * in the pristine 3.16.3 CLI bundle, whose literals 3.17.1 keeps unchanged
- * (docs/FACTS.md §1); a literal new in 3.17.1 names its 3.17.1 symbol. Keep
+ * in the pristine 3.16.3 CLI bundle, whose literals later releases keep
+ * unchanged (docs/FACTS.md §1); a literal introduced later names the bundle
+ * that introduced it. Keep
  * this file to plain string constants: the scanner does not parse regex
  * literals or division.
  */
@@ -74,7 +76,8 @@ export const RUNTIME_NODE_UA_PREFIX = 'runtime/node.js/'
  * @526265 through `hne`). ZCode 4.1.2 adds `GLM-5.4` at the head of the
  * same table (installed upstream bundle `zcode.cjs.orig-4120.bak`, 22 to
  * 23 ids; `.agents/tasks/zcode-drift/findings-2026-12-02.md` §3.3); the
- * 3.17.1 reference keeps the 22 and is what the verbatim gate reads.
+ * 3.17.1 reference keeps the 22, the 4.1.2 reference the 23, and the
+ * verbatim gate reads the 4.1.2 one.
  */
 export const OFFICIAL_GLM_MODEL_IDS = [
   'GLM-5.4',

@@ -8,14 +8,14 @@ Material under `reference/` is **not distributed**: `/reference/` is in `.gitign
 
 Survey date: 2026-11-01. Versions are the installed ones at that date.
 
-## 1. ZCode 3.17.1 prompt text reproduced verbatim in this source
+## 1. ZCode 4.1.2 prompt text reproduced verbatim in this source
 
-The GLM dialect of `dsh-glm-zcode` reproduces prompt and tool-surface text from ZCode 3.17.1 word for word. This is a statement of fact about the source, recorded here because the reproduced text is not the licensor's work.
+The GLM dialect of `dsh-glm-zcode` reproduces prompt and tool-surface text from ZCode 4.1.2 word for word (the baseline pin since 2026-12-02; before that it was 3.17.1, and the unchanged parts are older still). This is a statement of fact about the source, recorded here because the reproduced text is not the licensor's work.
 
 - ZCode is published by Z.ai (formerly Zhipu AI). Rights in the reproduced text belong to its publisher.
 - The reproduced text is **not covered by the PolyForm Noncommercial License in `LICENSE`**. That license is granted by NorthGod over NorthGod's own code and cannot and does not grant anything over this text.
 - The text appears in the mirror files `src/toolsearch/zcode-text.ts`, `src/glm-prompt/zcode-tool-text.ts`, `src/glm-prompt/zcode-harness-text.ts`, `src/glm-llm/zcode-wire.ts`, `src/shared/zcode-notice.ts`, in the verbatim constants of `src/glm-prompt/verbatim.ts`, and in the static system-prompt texts inlined in `src/glm-llm/zcode-system.ts`.
-- `scripts/check-verbatim.mjs` is a gate that requires every such string to occur line for line in the ZCode 3.17.1 release bundle. Its one reference is `reference/zcode-3.17.1/zcode.cjs` (not distributed). `docs/reference/zcode-verbatim.md` records the archived passages and the grading of the evidence sources.
+- `scripts/check-verbatim.mjs` is a gate that requires every such string to occur line for line in the ZCode 4.1.2 release bundle. Its one reference is `reference/zcode-4.1.2/zcode.cjs` (not distributed). `docs/reference/zcode-verbatim.md` records the archived passages and the grading of the evidence sources.
 - The release bundle the gate reads is the ZCode desktop distribution, not the Apache-2.0 source tree at `zai-org/ZCode`. `docs/FACTS.md` section 4 records the `zai-org/ZCode` tree as Apache-2.0 and as the source of facts for prompt and tool schema mirroring; the pristine bundle carries the distribution's own terms.
 
 ## 2. Code ported from TriDefender/zcode-api
@@ -148,7 +148,7 @@ Each path below is in a `.gitignore`, so no commit contains it.
 
 | Path | Content | License |
 | --- | --- | --- |
-| `reference/zcode-3.17.1/`, `reference/zcode-3.16.3/` | pristine ZCode release bundles, read by the verbatim gate and as evidence | the ZCode distribution's own terms |
+| `reference/zcode-4.1.2/`, `reference/zcode-3.17.1/`, `reference/zcode-3.16.3/` | pristine ZCode release bundles; the 4.1.2 one is read by the verbatim gate, the older ones are kept as evidence | the ZCode distribution's own terms |
 | `reference/ZCode/` | ZCode 3.16.2 source tree, read as a mechanism reference | Apache-2.0 (`docs/FACTS.md` section 4) |
 | `reference/zcode-api/`, `reference/zcode-plugins/` | upstream of the port in section 2 | CC BY-NC-SA (`docs/FACTS.md` section 4) |
 | `reference/dsh-desktop-0.2.1-rc.3/`, `reference/deepseek-harness/` | DSH runtime packages and source tree, read as a contract reference | MIT |

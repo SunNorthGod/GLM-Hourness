@@ -107,7 +107,7 @@ DSH 官方类型已作为 devDependency 安装（`@deepseek-ai/dsh-llm`、`@deep
 - 新增 adapter / 服务实现时，同样用「官方类型 + 类型级断言」把契约钉死在 tsc 里，禁止只靠运行时手测。
 - 契约来源优先级：桌面版运行时的包（`reference/dsh-desktop-0.2.2-rc.1/`，2026-11-13 从装机 `app.asar` 导出；现行装机 0.2.2-rc.5 尚无导出，rc.1 导出仍是最新证据源）> 官方 `.d.ts` > `reference/deepseek-harness` 源码 > 运行时行为观察。`reference/deepseek-harness` 是更新的主干，版本号相近但接口不同，只用来理解设计意图（`DESIGN.md` §2.4a）。`reference/dsh-desktop-0.2.1-rc.3/` 是上一版（0.2.1-rc.3）运行时的证据源，留作对照，不作为现行契约的出处。
 - 重新导出运行时包（桌面版升级后）：用 Electron node 模式（桌面版 exe 加 `ELECTRON_RUN_AS_NODE=1`）读 `resources/app.asar/dsh/node_modules/`，把 `DESIGN.md` §2.4a 接口对照表与 face-migration design 实际引用的包整目录复制到 `reference/dsh-desktop-<版本>/`（跳过嵌套 `node_modules`；`fs.cpSync` 不能以 asar 目录为源，逐文件复制），并写 provenance README（asar 路径/大小/MD5、导出日期、抽取方式、行号抽检结果）。导出后对核心引用段做行号抽检，再按 `DESIGN.md` §2.4a 接口对照表逐项复核，改动只落在薄适配层，然后跑 `npm run probe`。2026-11-13 的 rc.1 重导出已完成：52 个目录、858 个文件（50 个被引用包 + cordis 的运行时依赖 `@deepseek-ai/cosmokit` 1.9.0、`@deepseek-ai/schemastery` 3.19.0；rc.1 的依赖树不再有顶层 cosmokit/schemastery 散包），12 处行号抽检 10 处原行号命中、2 处漂移已记现行行号（`dsh-tools` 的 `executable` 移到 :530-534；cordis 4.1.0 的 waterfall `next` 移到 :903-918，`next` 定义在 :910-914），`npm run build` 未改薄适配层即过。对照表全表逐项复核已完成（2026-11-13，`DESIGN.md` §2.4a 行号全部改按本导出；三处行为级变化记在对应行内：schedule 服务面 rc.1 改版、组装路由变量改由 agent-loop 写入、`sessionProjections.stateOf` 被 rc.1 标 deprecated）。`npm run probe` 未做，仍是挂账（`HANDOFF.md` §10）。明细见 `reference/dsh-desktop-0.2.2-rc.1/README.md`。
-- 换 ZCode 基线（ZCode 自动更新之后）：安装目录的包随更新变化，门禁不读它。把新版的 pristine 包复制到 `reference/zcode-<版本>/zcode.cjs` 并记下大小与 MD5，旧版副本留作对照；按旧版到新版逐段比对本仓库引用的每段文本与代码（3.16.3 → 3.17.1 用压缩名归一后的偏移映射，差异清单在不入库的 `.agents/tasks/zcode-3171/diff.md`）。文本全部更新之后，最后一个提交把 `scripts/check-verbatim.mjs` 的 `REFERENCE_BUNDLE` 改指新副本，`AGENTS.md` 与各文档的基线条款同批改（`DESIGN.md` §5.9）。
+- 换 ZCode 基线（ZCode 自动更新之后）：安装目录的包随更新变化，门禁不读它。把新版的 pristine 包复制到 `reference/zcode-<版本>/zcode.cjs` 并记下大小与 MD5，旧版副本留作对照；按旧版到新版逐段比对本仓库引用的每段文本与代码（3.16.3 → 3.17.1 用压缩名归一后的偏移映射，差异清单在不入库的 `.agents/tasks/zcode-3171/diff.md`；3.17.1 → 4.1.2 的漂移清单在 `.agents/tasks/zcode-drift/findings-2026-12-02.md`）。文本全部更新之后，提交把 `scripts/check-verbatim.mjs` 的 `REFERENCE_BUNDLE` 改指新副本，`AGENTS.md` 与各文档的基线条款同批改（`DESIGN.md` §5.9）。4.1.2 的换钉还带了两条：`ZCODE_APP_VERSION` 单独一笔提交（版本值进签名材料与 OAuth 参数，真网验证归编排方，不过就只回退那一笔）；上游新增段的跟进与不跟逐条记进 `reference/zcode-verbatim.md` 的「不跟」节。
 
 ## 5. 纪律
 
@@ -210,7 +210,7 @@ DSH 官方类型已作为 devDependency 安装（`@deepseek-ai/dsh-llm`、`@deep
 - npm 发版（`dsh-glm-zcode`、`dsh-hourness`，项目图 `d-npm-after-done`）：等整体彻底做完再发，由人用自己的 npm 账号执行；在此之前不发版。
 - 一件事一个提交；提交信息用技术话术写清改了什么、为什么、怎么验证的（干净区）。项目图上线后，提交信息带节点 id。
 - 不强推，不改写已推送的历史，不跳过钩子。
-- 不入库：`.llm/`（凭证、记忆、审计、原始资料）、`/reference/`（审计用参考源码）、`dist/`、`node_modules/`、`.pnpm-store/`。提交前扫描密钥（`npm test` 含密钥扫描，§10）。git worktree 里因此没有 `reference/`：读参考源的门禁与测试（逐字门禁 `scripts/check-verbatim.mjs` 读 `reference/zcode-3.17.1/zcode.cjs`；`tests/glm-startplan.spec.ts` 拿 start-plan 文本比对 `reference/zcode-api` 的 `zcode_system.json`）经 `scripts/reference-dir.mjs` 读主检出的 `reference/`，worktree 里不复制、不链接，也不设环境变量。
+- 不入库：`.llm/`（凭证、记忆、审计、原始资料）、`/reference/`（审计用参考源码）、`dist/`、`node_modules/`、`.pnpm-store/`。提交前扫描密钥（`npm test` 含密钥扫描，§10）。git worktree 里因此没有 `reference/`：读参考源的门禁与测试（逐字门禁 `scripts/check-verbatim.mjs` 读 `reference/zcode-4.1.2/zcode.cjs`；`tests/glm-startplan.spec.ts` 拿 start-plan 文本比对 `reference/zcode-api` 的 `zcode_system.json`）经 `scripts/reference-dir.mjs` 读主检出的 `reference/`，worktree 里不复制、不链接，也不设环境变量。
 - 换行：`.gitattributes` 固定 LF。
 - 被取代的文档直接删除，原文留在 git 历史中。
 

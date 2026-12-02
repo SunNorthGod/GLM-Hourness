@@ -4,7 +4,7 @@ import test from 'node:test'
 import { aliasSpecs, bashDescription, bashSchema, buildAlias, buildAliases, semanticBoolean, semanticNumber } from '../src/glm-prompt/aliases.ts'
 import { buildReadAlias, fileExtension, mapReadArgs, readDescription, renderReadWindow } from '../src/glm-prompt/read-alias.ts'
 import { globResultText, GREP_DESCRIPTION, GREP_SCHEMA, grepNativeCalls, grepResultText, splitGlobPatterns, typeGlobPattern, zcodeDisplayPath } from '../src/glm-prompt/search-alias.ts'
-import { READ_IMAGE_LINE, READ_INPUT_SCHEMA, READ_VIDEO_LINE, readPartialViewNotice, TODO_WRITE_DESCRIPTION, TODO_WRITE_INPUT_SCHEMA } from '../src/glm-prompt/zcode-tool-text.ts'
+import { READ_IMAGE_LINE, READ_INPUT_SCHEMA, READ_VIDEO_LINE, readBinaryFileMessage, readPartialViewNotice, TODO_WRITE_DESCRIPTION, TODO_WRITE_INPUT_SCHEMA } from '../src/glm-prompt/zcode-tool-text.ts'
 import { installDialect } from '../src/glm-prompt/index.ts'
 import { wireFace } from '../src/glm-llm/face-wire.ts'
 import { isGlmModel } from '../src/shared/route.ts'
@@ -98,7 +98,7 @@ test('Bash is the ZCode description and schema with only the pwsh localizations'
     "- Working directory does not persist between calls: each call starts a fresh process in the session working directory, so prefer absolute paths. Shell state (env vars, functions) does not persist; the shell starts without the user's profile.",
     '- IMPORTANT: Avoid using this tool to run `find`, `grep`, `cat`, `head`, `tail`, `sed`, `awk`, or `echo` commands, unless explicitly instructed or after you have verified that a dedicated tool cannot accomplish your task. Instead, use the appropriate dedicated tool as this will provide a much better experience for the user.',
     '- `timeout` is in milliseconds: default 120000, max 600000 for a foreground command.',
-    '- `run_in_background` runs the command detached: it keeps running across turns and re-invokes you when it exits. No `&` needed.',
+    '- `run_in_background` runs the command detached: it keeps running across turns and re-invokes you when it exits. No `&` needed. You will be notified when it exits \u2014 do not poll its output file while waiting.',
     '',
     '# Git',
     '- Interactive flags (`-i`, e.g. `git rebase -i`, `git add -i`) are not supported in this environment.',
@@ -106,8 +106,10 @@ test('Bash is the ZCode description and schema with only the pwsh localizations'
     '- Commit or push only when the user asks. If on the default branch, branch first.',
   ].join('\n'))
   assert.ok(!bashDescription(false).includes('run_in_background'))
-  // 3.17.1 says command output is not reliably shown to the user; the DSH Web GUI shows it, so the line is left out.
+  // ZCode says command output is not reliably shown to the user; the DSH Web GUI shows it, so the line is left out.
   assert.ok(!bashDescription(true).includes('Command output is displayed to you'))
+  // The 4.1.2 foreground-sleep clause is a ZCode runtime rule the DSH executor does not have, so it is left out.
+  assert.ok(!bashDescription(true).includes('Foreground `sleep` of'))
   const field = 'Clear, concise description of what this command does in active voice. Never use words like \\"complex\\" or \\"risk\\" in the description - just describe what it does.\\n\\nSay what the command does in plain words: do not echo the command\'s text, its flags, or file paths - the user reads this description, often without seeing the command.\\n\\nFor simple commands (git, npm, standard CLI tools), keep it brief (5-10 words):\\n- ls \u2192 \\"List files in current directory\\"\\n- git status \u2192 \\"Show working tree status\\"\\n- npm install \u2192 \\"Install package dependencies\\"\\n\\nFor commands that are harder to parse at a glance (piped commands, obscure flags, etc.), add enough context to clarify what it does:\\n- find . -name \\"*.tmp\\" -exec rm {} \\\\; \u2192 \\"Find and delete all .tmp files recursively\\"\\n- git reset --hard origin/main \u2192 \\"Discard all local changes and match remote main\\"\\n- curl -s url | jq \'.data[]\' \u2192 \\"Fetch JSON from URL and extract data array elements\\"'
   assert.equal(JSON.stringify(bashSchema(true)), `{"type":"object","properties":{"command":{"type":"string","description":"The command to execute"},"timeout":{"type":"number","description":"Optional timeout in milliseconds (max 600000 for a foreground command)"},"description":{"type":"string","description":"${field}"},"run_in_background":{"type":"boolean","description":"Set to true to run this command in the background."}},"required":["command"],"additionalProperties":false,"$schema":"https://json-schema.org/draft/2020-12/schema"}`)
   assert.deepEqual(Object.keys(bashSchema(false).properties as object), ['command', 'timeout', 'description'])
@@ -298,7 +300,7 @@ test('Read refuses ZCode\'s binary extensions and videos, and images without rea
   const rec = recorder()
   const withImages = buildReadAlias(readNative(rec), imageNative(rec))
   const textOnly = buildReadAlias(readNative(rec), undefined)
-  const message = (extension: string) => `This tool cannot read binary files. The file appears to be a binary ${extension} file. Please use appropriate tools for binary file analysis.`
+  const message = readBinaryFileMessage
   await assert.rejects(withImages.execute({ file_path: 'C:/ws/app.EXE' }, undefined), { message: message('.exe') })
   await assert.rejects(withImages.execute({ file_path: 'C:/ws/demo.mp4' }, undefined), { message: message('.mp4') })
   await assert.rejects(textOnly.execute({ file_path: 'C:/ws/shot.png' }, undefined), { message: message('.png') })

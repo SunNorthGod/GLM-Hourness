@@ -1,20 +1,19 @@
 /**
- * ZCode 3.17.1 local tool-search texts, mirrored from the release bundle
- * (reference/zcode-3.17.1/zcode.cjs); bundle names in the comments are the
- * 3.16.3 ones where the text did not change. Verbatim mirror file: every
- * string and template-literal chunk below must occur in the reference, which
- * scripts/check-verbatim.mjs enforces chunk by chunk. Templates keep the
- * bundle's interpolation points and joins.
+ * ZCode 4.1.2 local tool-search texts, mirrored from the release bundle
+ * (reference/zcode-4.1.2/zcode.cjs; the baseline since the 4.1.2 re-pin,
+ * docs/reference/zcode-verbatim.md — the texts of the unchanged parts are the
+ * 3.17.1 ones, so older bundle names in the comments stay as provenance).
+ * Verbatim mirror file: every string and template-literal chunk below must
+ * occur in the reference, which scripts/check-verbatim.mjs enforces chunk by
+ * chunk. Templates keep the bundle's interpolation points and joins.
  *
- * The 3.16.2 source tree (reference/ZCode, core/src/tool/search/) has the
- * same structure; 3.16.3 differs in that the local-mode search tool is
- * exposed as LocalToolSearch (toolSearchNameForMode), the description gains
- * the "Regular expressions are not supported" paragraph and a new select
- * example, the no-match text is longer, and the loaded reminder names
- * LocalToolSearch. Keep this file free of regex literals and division: the
- * gate's scanner does not parse them. The DeferredToolCall name and the
- * <system-reminder> wrapping are shared with the orchestration rows and live
- * in the shared mirror file src/shared/zcode-notice.ts.
+ * The example sentences name upstream tools (TaskStop, TodoWrite before
+ * 3.18, the byob browser MCP) that DSH does not register; they demonstrate
+ * the query and call forms, and a search for a missing name fails loud
+ * (NO_MATCHING_DEFERRED_TOOLS). Keep this file free of regex literals and
+ * division: the gate's scanner does not parse them. The DeferredToolCall name
+ * and the <system-reminder> wrapping are shared with the orchestration rows
+ * and live in the shared mirror file src/shared/zcode-notice.ts.
  */
 import { DEFERRED_TOOL_CALL_NAME, wrapSystemReminder } from '../shared/zcode-notice.ts'
 
@@ -33,7 +32,7 @@ Result format: each matched tool appears as one <function>{"description": "...",
 Query forms:
 Regular expressions are not supported. Use space-separated keywords for broad searches, or "select:<name>[,<name>...]" for exact tool names. Characters such as "|" and ".*" are treated literally. For example, use "shell terminal execute command".
 
-- "select:TodoWrite,mcp__byob__browser_navigate" \u2014 fetch these exact deferred tools by name
+- "select:TaskStop,mcp__byob__browser_navigate" \u2014 fetch these exact deferred tools by name
 - "notebook jupyter" \u2014 keyword search, up to max_results best matches
 - "+slack send" \u2014 require "slack" in the name, rank by remaining terms`
 }
@@ -45,9 +44,9 @@ export const LOCAL_TOOL_SEARCH_DESCRIPTION = `${description(
   '. For deferred tools, parameters describes the input object passed to DeferredToolCall.',
 )}
 
-Example (TodoWrite is deferred and already loaded):
+Example (TaskStop is deferred and already loaded):
 <example>
-DeferredToolCall({"name":"TodoWrite","input":{"todos":[{"content":"Inspect the implementation","status":"in_progress","priority":"high"}]}})
+DeferredToolCall({"name":"TaskStop","input":{"task_id":"<task_id returned when the task started>"}})
 </example>`
 
 /**

@@ -998,7 +998,7 @@ function missingAccountCredential(credential: Credential): string | undefined {
  */
 function failClosed(report: (state: HealthState, reason: string) => void, error: unknown): never {
   const code = error instanceof Error ? error.message : String(error)
-  report('inactive', `未拿到项目令牌（${code}），按 3.17.1 不发送；运行 /glm-login`)
+  report('inactive', `未拿到项目令牌（${code}），按 4.1.2 不发送；运行 /glm-login`)
   throw new Error(`glm-zcode: project access token unavailable (${code}) — run /glm-login to sign in again`)
 }
 

@@ -255,7 +255,7 @@ async function session(order: Order, persona: DesignConfig, options: { readonly 
 }
 
 const identityOf = (assembled: AssemblePayload): string => assembled.sections.find(section => section.name === 'harness:identity')!.text
-const WITH_PERSONA = ['glm:cli-prefix', 'harness:identity', 'glm:dynamic-behavior', 'glm:reporting-depth', 'glm:session-guidance', OUTPUT_STYLE_SECTION, 'glm:context-management', 'tool:read', MAIN_AGENT_SECTION]
+const WITH_PERSONA = ['glm:cli-prefix', 'harness:identity', 'glm:dynamic-behavior', 'glm:reporting-depth', 'glm:session-guidance', OUTPUT_STYLE_SECTION, 'glm:context-management', 'glm:finishing-work', 'tool:read', MAIN_AGENT_SECTION]
 const WITHOUT_PERSONA = WITH_PERSONA.filter(name => name !== OUTPUT_STYLE_SECTION)
 const memoryTools: AssembledTool[] = MEMORY_TOOL_NAMES.map(name => ({ name, description: name, parameters: { type: 'object', properties: {} } }))
 
@@ -283,7 +283,7 @@ for (const order of ['dialect first', 'design first'] as const) {
     const withMemory = await session(order, { persona: PERSONA })
     withMemory.stagedFace = memoryTools
     const memory = await withMemory.assemble({ sections: DSH_SECTIONS, variables: GLM })
-    assert.deepEqual(namesOf(memory), ['glm:cli-prefix', 'harness:identity', 'glm:dynamic-behavior', 'glm:reporting-depth', 'glm:session-guidance', 'glm:memory', OUTPUT_STYLE_SECTION, 'glm:context-management', 'tool:read', MAIN_AGENT_SECTION])
+    assert.deepEqual(namesOf(memory), ['glm:cli-prefix', 'harness:identity', 'glm:dynamic-behavior', 'glm:reporting-depth', 'glm:session-guidance', 'glm:memory', OUTPUT_STYLE_SECTION, 'glm:context-management', 'glm:finishing-work', 'glm:memory-notes', 'tool:read', MAIN_AGENT_SECTION])
     const start = await (await session(order, { persona: PERSONA }, { dialect: { tier: 'start-plan' } })).assemble({ sections: DSH_SECTIONS, variables: GLM })
     assert.deepEqual(namesOf(start), ['glm:cli-prefix', 'harness:identity', 'glm:reporting-depth', OUTPUT_STYLE_SECTION, 'tool:read', MAIN_AGENT_SECTION])
     assert.equal(identityOf(start), buildIdentitySection(true, 'official', 'verbatim'))
@@ -335,11 +335,11 @@ test('no reminder of the style is added each turn (ZCode\'s output-style-is-acti
   }
 })
 
-// ---------------------------------------------------------------- the file that records where this project leaves 3.17.1
+// ---------------------------------------------------------------- the file that records where this project leaves the ZCode baseline
 
-test('docs/reference/zcode-verbatim.md has the section 「不跟 3.17.1 的地方」 with the three deviations, each with its reason', () => {
+test('docs/reference/zcode-verbatim.md has the section 「不跟基线的地方」 with the three deviations, each with its reason', () => {
   const text = readFileSync(new URL('../docs/reference/zcode-verbatim.md', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
-  const start = text.search(/^## \d+\. 不跟 3\.17\.1 的地方$/m)
+  const start = text.search(/^## \d+\. 不跟基线的地方[：:]/m)
   assert.ok(start >= 0, 'the section heading is there')
   const body = text.slice(start).split(/^## /m)[1] ?? ''
   const entry = (n: number): string => body.split('\n').find(line => line.startsWith(`- (${n}) `)) ?? ''
