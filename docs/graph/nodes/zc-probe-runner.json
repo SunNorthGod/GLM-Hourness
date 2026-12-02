@@ -3,7 +3,7 @@
   "type": "task",
   "title": "探针运行器加固：判定落盘与隔离断言按归属判",
   "why": "判定行只进 stdout，会话一丢全量探针白跑；隔离断言在编排并存时必红",
-  "status": "doing",
+  "status": "done",
   "parent": "hourness",
   "kind": "implement",
   "body": "rc.5 重基线车道留下的两处运行器缺口（.agents/tasks/rc5-rebaseline/progress.md §4 发现 4、5）。任务书 .agents/tasks/zc-1202/probe-runner.md。",
@@ -11,6 +11,12 @@
     "一次运行结束在运行目录写判定文件（逐检查、通过数与总数、退出码、运行目录与检出提交号），汇总行末尾打印运行目录",
     "隔离断言只把能归属到本次场景的新增行算违规；归属不出的判违规并写出；纯函数有用例钉三支",
     "门禁三道全绿；全量探针一次"
+  ],
+  "evidence": [
+    {
+      "kind": "commit",
+      "ref": "4d7bc85b227c9862a1309256c4cf472fc900b021"
+    }
   ],
   "history": [
     {
@@ -28,6 +34,27 @@
       "reason": "ZCode 侧车道已开工",
       "from": "approved",
       "to": "doing"
+    },
+    {
+      "at": "2026-12-02T01:11:50.881Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "合入 main（合并 4d7bc85b，带入 5189ecd9）：verdict.json 在退出码定案后、运行目录删除前落盘（逐检查 PASS/FAIL/SKIP、通过数与总数、退出码、运行目录与检出提交号），汇总末行打印路径；两条真实文件的隔离断言改为行快照按写入者归属判（自己的与归属不出的违规、他会话的算并发）；tests/probe-isolation.spec.ts 十例。车道门禁三道 exit 0，全量探针 635/635",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "from": "doing",
+      "to": "done",
+      "evidence": [
+        {
+          "kind": "commit",
+          "ref": "4d7bc85b227c9862a1309256c4cf472fc900b021"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-02T01:11:52.516Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "车道交回 2026-12-02（.agents/tasks/zc-probe-runner/progress.md）。流水格式实读：usage 行 {at, sessionId, provider, model, purpose?, usage}，本机真实 audit/usage.jsonl 2349 行全部带 sessionId；经验与记忆行的写入者在 by.session / by.agent（src/data/record.ts ORIGIN_KEYS）。已知代价：并发的 lessons-cli（by.tool 无 session）或人手写入的行会红，证据行可归因。「并发会话」实况没在探针窗内复现（窗口内真实文件零新增行），foreign 分支由 L2 纯函数用例覆盖。合并时 package.json 的测试链两边各加一个 spec（test:2 加 probe-isolation、test:3 加 calibrate-score），两边都留。"
     }
   ]
 }

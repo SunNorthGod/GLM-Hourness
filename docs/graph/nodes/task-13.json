@@ -3,7 +3,7 @@
   "type": "task",
   "title": "委派子会话面裁剪补漏",
   "why": "给模型一件永远用不了的工具，正是面契约说要省掉的",
-  "status": "approved",
+  "status": "done",
   "parent": "hourness",
   "kind": "implement",
   "tier": "simple",
@@ -21,6 +21,12 @@
     "src/bootstrap/",
     "tests/"
   ],
+  "evidence": [
+    {
+      "kind": "commit",
+      "ref": "f7bd42fd5bf9b6aea714c17f74b5a85e965b681c"
+    }
+  ],
   "history": [
     {
       "at": "2026-11-21T08:54:37.518Z",
@@ -37,6 +43,27 @@
       "relay": "都按你推荐的来",
       "from": "proposed",
       "to": "approved"
+    },
+    {
+      "at": "2026-12-02T01:11:49.439Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "合入 main（合并 f7bd42fd，带入 a226ad76）：src/bootstrap/index.ts 面源 removals 删去 origin subagent 的早退；两支 wire-face spec 与三条探针检查钉住；车道门禁三道 exit 0（4123 过）",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "from": "approved",
+      "to": "done",
+      "evidence": [
+        {
+          "kind": "commit",
+          "ref": "f7bd42fd5bf9b6aea714c17f74b5a85e965b681c"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-02T01:11:51.730Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "ZCode 侧车道交回 2026-12-02（.agents/tasks/zc-smallfixes/progress.md）。修复依据三层核实：那条早退是面迁移批次 D（13e9db75）接 wire 层时新写的，此前的 assemble 期监听器没有它；它与同函数注释、face-migration 设计 0.1 §6 D、src/data/main-agent.ts:55 三处矛盾；子会话的 faceKeeps 永远 undefined，不可能走到保留分支。探针新增 3 条检查（dispatch 子会话面 15 件、exec worker 面 18/40 件、普通子会话 15/37 件，均无 bootstrap_review），干净负载下的地板期望 638/638。车道全量探针在重负载下 636/638：rules-handover 首查与 rules-peak-stop-exit V13 两条红，同场景隔离复跑 16/16——与本改动无交集的 rules 行，负载时序所致，记给探针偶发专项。文档零改动（ORCHESTRATION 与面迁移设计里没有「委派面保留 bootstrap_review」的句子）。"
     }
   ]
 }

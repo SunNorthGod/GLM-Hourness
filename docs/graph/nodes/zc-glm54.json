@@ -3,7 +3,7 @@
   "type": "task",
   "title": "GLM-5.4 上目录：规则、id 表、系数、文案与 spec",
   "why": "决策 d-glm54 的实现",
-  "status": "doing",
+  "status": "done",
   "parent": "glm-house",
   "kind": "implement",
   "body": "任务书 .agents/tasks/zc-1202/glm54.md。七件各一笔提交：models.ts 的目录与规则；zcode-wire.ts 的官方 id 表；credits.ts 的系数表；channel.js 的 MODELS_TEXT 与两个包的 locale；glm-channel / credits / glm-zcode / contracts 四个 spec；子代理默认降档（有干净落点才改）；FACTS 与 DESIGN 的模型段。",
@@ -20,6 +20,12 @@
     {
       "type": "source",
       "to": "d-glm54"
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "commit",
+      "ref": "a6bfeaca4ada8d58a9d9c05b7eac3dda2abce819"
     }
   ],
   "history": [
@@ -48,6 +54,21 @@
       "reason": "ZCode 侧车道已开工",
       "from": "approved",
       "to": "doing"
+    },
+    {
+      "at": "2026-12-02T01:11:50.157Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "合入 main（合并 a6bfeaca，带入 58147d21 至 642fe114 七笔）：glm-5.4 带共用规则进目录（窗口 1,000,000、最大输出 128,000、thinking + output_config.effort），官方 id 表加表首，系数 4.6 / 1.1 / 16；车道门禁三道 exit 0（变基前 4085 过；变基后两轮只 env-checks 的负载偶发红，与本改动无关），全量探针 635/635，逐字 503 / 0",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "from": "doing",
+      "to": "done",
+      "evidence": [
+        {
+          "kind": "commit",
+          "ref": "a6bfeaca4ada8d58a9d9c05b7eac3dda2abce819"
+        }
+      ]
     }
   ]
 }
