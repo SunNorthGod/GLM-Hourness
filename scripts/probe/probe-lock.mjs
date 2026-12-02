@@ -29,11 +29,12 @@
  * waits: the acquirer re-judges both slots until one frees, goes stale, or
  * the wait is spent, and names the holders it saw when it gives up.
  */
-import { spawnSync } from 'node:child_process'
-import { mkdirSync, readFileSync, statSync } from 'node:fs'
-import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { mkdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { acquireLock, realLockEnvironment } from '../../packages/hourness/dist/data/lock.js'
+import { judgeSlotClaim, mainCheckoutRoot } from '../lock-slot.mjs'
+
+export { mainCheckoutRoot }
 
 /** The two slots, in the order the convention prefers them. */
 export const PROBE_LOCK_SLOTS = ['probe-lock', 'probe-lock-2']
@@ -55,60 +56,9 @@ const ATTEMPT_WAIT_MS = 5 * 60_000
 const UNREADABLE_GRACE_MS = 2 * 60_000
 const RETRY_MS = 15_000
 
-/**
- * The checkout whose `.llm` holds the slots: `git rev-parse
- * --git-common-dir` names the main repository's `.git` — from a worktree the
- * main checkout's, from the main checkout its own — so its parent is the
- * main checkout's root whichever checkout the probe runs from.
- */
-export function mainCheckoutRoot() {
-  const cwd = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-  const result = spawnSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd, encoding: 'utf8' })
-  const dir = result.stdout.trim()
-  if (result.status !== 0 || dir === '') throw new Error(`probe: cannot find the main checkout's .git from ${cwd}: ${result.stderr.trim() || `exit ${result.status}`}`)
-  return resolve(dir, '..')
-}
-
-/**
- * What a slot's claim file says: `absent` (nothing to judge), `fresh` (a
- * claim something lives behind — refuse it, whoever wrote it), or `dead`
- * (nothing lives behind it; the next acquire takes it over). A JSON claim is
- * judged by its holder's liveness, its stamp and its boot; any other content
- * is the lanes' text claim, judged by the file's mtime — a rewrite is the
- * heartbeat. `holder` is what the logs name.
- */
+/** The probe's bounds on the shared claim judgment (scripts/lock-slot.mjs). */
 export function judgeClaim(file, environment = realLockEnvironment) {
-  let text
-  let mtimeMs
-  try {
-    text = readFileSync(file, 'utf8')
-    mtimeMs = statSync(file).mtimeMs
-  }
-  catch {
-    return { verdict: 'absent', holder: '' }
-  }
-  const claim = parseClaim(text)
-  if (claim !== undefined) {
-    const holder = typeof claim.holder === 'string' && claim.holder !== '' ? claim.holder : typeof claim.pid === 'number' ? `unnamed claim (pid ${claim.pid})` : 'unnamed claim'
-    if (typeof claim.pid === 'number' && !environment.isAlive(claim.pid)) return { verdict: 'dead', holder: `${holder}, pid gone` }
-    const boot = environment.bootTime?.()
-    if (typeof claim.boot === 'number' && typeof boot === 'number' && Math.abs(claim.boot - boot) > PROBE_LOCK_BOOT_TOLERANCE_MS) return { verdict: 'dead', holder: `${holder}, written before the last boot` }
-    if (typeof claim.at === 'number' && environment.now() - claim.at > PROBE_LOCK_HOLD_MS) return { verdict: 'dead', holder: `${holder}, stamp ${Math.round((environment.now() - claim.at) / 60_000)} min old` }
-    return { verdict: 'fresh', holder: typeof claim.pid === 'number' ? `${holder} (pid ${claim.pid})` : holder }
-  }
-  const holder = text.trim() !== '' ? text.trim().split('\n')[0] : '(empty claim file; a writer may be between creating it and writing it)'
-  if (environment.now() - mtimeMs > PROBE_LOCK_STALE_MS) return { verdict: 'dead', holder: `${holder} (last write ${Math.round((environment.now() - mtimeMs) / 60_000)} min ago)` }
-  return { verdict: 'fresh', holder }
-}
-
-function parseClaim(text) {
-  try {
-    const parsed = JSON.parse(text)
-    return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed) ? parsed : undefined
-  }
-  catch {
-    return undefined
-  }
+  return judgeSlotClaim(file, environment, { holdMs: PROBE_LOCK_HOLD_MS, bootToleranceMs: PROBE_LOCK_BOOT_TOLERANCE_MS, staleMs: PROBE_LOCK_STALE_MS })
 }
 
 /**
