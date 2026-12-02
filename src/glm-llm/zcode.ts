@@ -29,7 +29,7 @@ import { encodeRequest, decodeMessage, decodeSse, metadataUserId, splitSystemPro
 import { wireFace } from './face-wire.ts'
 import { glmImageRequestTarget, prepareRequestImages } from './images.ts'
 import { buildStartPlanSystem, buildContextPrefixMessage } from './start-plan.ts'
-import { GLM_CONTEXT_WINDOW, GLM_DEFAULT_MAX_TOKENS, GLM_MODELS, GLM_REASONING_EFFORTS, glmInputModalities, zcodeModelRule, zcodeWireModelId, type ZcodeModelRule } from './models.ts'
+import { GLM_CONTEXT_WINDOW, GLM_DEFAULT_EFFORT, GLM_DEFAULT_MAX_TOKENS, GLM_MODELS, GLM_REASONING_EFFORTS, glmInputModalities, zcodeModelRule, zcodeWireModelId, type ZcodeModelRule } from './models.ts'
 import { maxOutputTokensFor } from './token-budget.ts'
 import { messageText, type AttachmentsLike, type GenerateOptionsLike } from '../shared/lm-min.ts'
 import { CODING_PLAN_PROVIDER, isGlmModel, START_PLAN_PROVIDER } from '../shared/route.ts'
@@ -508,7 +508,7 @@ export class ZcodeAdapter {
       // No `systemPromptUpdate`: Anthropic has no mid-conversation system
       // role, so a changed prompt must rewrite the leading system message
       // (which the encoder lifts into the `system` field).
-      reasoning: { efforts: GLM_REASONING_EFFORTS.map(effort => ({ ...effort, id: effort.id as ReasoningEffortId })), defaultEffort: 'high' as ReasoningEffortId },
+      reasoning: { efforts: GLM_REASONING_EFFORTS.map(effort => ({ ...effort, id: effort.id as ReasoningEffortId })), defaultEffort: GLM_DEFAULT_EFFORT as ReasoningEffortId },
     })
   }
 

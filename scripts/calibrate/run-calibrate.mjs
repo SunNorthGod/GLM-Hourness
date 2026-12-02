@@ -76,7 +76,7 @@ import { fencedPathOf } from './fence.mjs'
 import { compareMetrics, metricsSection } from './metrics.mjs'
 import { CAVEAT, countedRunsOf, infraOf, round, summarize, taskFieldProblems, validityOf } from './score.mjs'
 import { closeBatch, collectBatch, openBatch, openRun } from './run-dir.mjs'
-import { configDiff, configOf, profileStampOf } from './stamp.mjs'
+import { configDiff, configOf, modelArmStampOf, profileStampOf } from './stamp.mjs'
 import { acquireProbeLock, bindProbeLockExit } from '../probe/probe-lock.mjs'
 
 const TASKS_DIR = join(repo, 'tests', 'calibration')
@@ -437,9 +437,9 @@ async function calibrate(task, model, index) {
     model,
     provider: PROVIDER,
     run: index + 1,
-    // The configuration stamp (reading-digest 2026-11-20 ②): the commit this checkout ran, and the profile's row composition as the overlay patch left it.
+    // The configuration stamp (reading-digest 2026-11-20 ②): the commit this checkout ran, the profile's row composition as the overlay patch left it, and this run's model arm (id, generation, thinking effort).
     commit,
-    profile: { rows: profileStampOf(readFileSync(join(dir, 'calibrate.patch.yml'), 'utf8')), arm, permission },
+    profile: { rows: profileStampOf(readFileSync(join(dir, 'calibrate.patch.yml'), 'utf8')), arm, permission, models: [modelArmStampOf(model)] },
     sessionId: events('session')[0]?.sessionId,
     startedAt,
     durationMs: run.durationMs,
@@ -493,8 +493,8 @@ const writeResults = () => {
     dirty,
     caveat: CAVEAT,
     options: { arm, tasks: taskIds, models, repeat, bounds: Object.fromEntries(tasks.map(task => [task.id, { maxSteps: task.bounds.maxSteps, minutes: task.bounds.minutes }])), permission },
-    // The configuration stamp (reading-digest 2026-11-20 ②): the first run's row composition; each run in `runs` carries its own.
-    profile: { rows: runs[0]?.profile?.rows ?? null, arm, permission },
+    // The configuration stamp (reading-digest 2026-11-20 ②): the first run's row composition; each run in `runs` carries its own. `models` stamps every arm the batch ran.
+    profile: { rows: runs[0]?.profile?.rows ?? null, arm, permission, models: models.map(modelArmStampOf) },
     // Per set and overall (score.mjs): pass@1 and pass^K over the counted runs; invalid runs, environment errors and boundary stops are listed apart in each group.
     summary: { bySet: groups(run => run.set), byTaskAndModel: groups(run => `${run.task} ${run.model}`), byModel: groups(run => run.model) },
     runs,
