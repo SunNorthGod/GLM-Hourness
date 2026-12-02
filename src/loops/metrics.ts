@@ -50,6 +50,21 @@ export function metricEventOf(record: LoopRecord): EmittedEvent | undefined {
           ...(record.outputBytes === undefined ? {} : { outputBytes: record.outputBytes }),
           ...(record.delivery === undefined ? {} : { delivery: record.delivery }),
           ...(record.messageId === undefined ? {} : { messageId: record.messageId }),
+          ...(record.pid === undefined ? {} : { pid: record.pid }),
+          ...(record.startedAt === undefined ? {} : { startedAt: record.startedAt }),
+          ...(record.profile === undefined ? {} : { profile: record.profile }),
+        },
+      }
+    case 'loop-wake-failed':
+      return {
+        k: 'loop-wake-failed',
+        by: 'loops',
+        body: {
+          entry: record.entry,
+          run: record.run,
+          ...(record.turn === undefined ? {} : { turn: record.turn }),
+          ...(record.code === undefined ? {} : { code: record.code }),
+          ...(record.messageId === undefined ? {} : { messageId: record.messageId }),
         },
       }
     case 'loop-duplicate':

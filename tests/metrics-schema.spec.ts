@@ -40,8 +40,8 @@ test('every namespace holds exactly the kinds its design section lists', () => {
   const progress = ['progress.due', 'progress.handover']
   // rules board 0.10 §10.5: 15 kinds.
   const rules = ['rules.judged', 'rules.session-summary', 'rules.ticket', 'rules.wake', 'rules.write', 'rules.proposal', 'rules.peak-mode', 'rules.recovery', 'rules.detector-run', 'rules.check', 'rules.health', 'rules.script', 'rules.late-verdict', 'rules.repo', 'rules.stale']
-  // loop board 0.6 §6.10: 11 kinds.
-  const loops = ['loop-fired', 'loop-done', 'loop-entry', 'loop-drift', 'loop-note', 'loop-read', 'loop-contribution', 'loop-duplicate', 'loop-holder', 'loop-handover', 'loop-task-delete']
+  // loop board 0.6 §6.10: 11 kinds, plus this repository's wake correction `loop-wake-failed` (ORCHESTRATION §18.10; the loop-done delivery records carry the recorder host's pid, startedAt and profile).
+  const loops = ['loop-fired', 'loop-done', 'loop-wake-failed', 'loop-entry', 'loop-drift', 'loop-note', 'loop-read', 'loop-contribution', 'loop-duplicate', 'loop-holder', 'loop-handover', 'loop-task-delete']
   // M7 0.6 §3.16 plus the kind the reval design 0.2 §4.5 added and user graph §2.7/§8.1 execute.walk and execute.walk-timeout: 24 execute.*.
   const execute = ['execute.dispatch', 'execute.dispatch-refused', 'execute.plan', 'execute.ask', 'execute.handback', 'execute.review-depth', 'execute.policy-drift', 'execute.review', 'execute.stop', 'execute.check', 'execute.walk', 'execute.walk-timeout', 'execute.advance', 'execute.advance-refused', 'execute.unchecked-advance', 'execute.goal', 'execute.tier', 'execute.completion-gate', 'execute.acceptance-review', 'execute.reconcile', 'execute.loop-entry', 'execute.loop-fallback', 'execute.loop-contribute', 'execute.peak-cap']
   // M7 0.6 §3.16 plus §3.13 (m7-9): the reports row's three kinds.

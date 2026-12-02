@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { DATA_SERVICE } from '../src/shared/data-home.ts'
-import type { ScheduleService, ServiceLookup } from '../src/shared/dsh-min.ts'
+import type { ScheduleService, ServiceLookup, SessionEventOn } from '../src/shared/dsh-min.ts'
 import type { EmittedEvent } from '../src/shared/metrics.ts'
 import { METRICS_SERVICE } from '../src/shared/metrics.ts'
 import { CHANNEL_EVENTS } from '../src/loops/channel.ts'
@@ -265,6 +265,10 @@ export interface LoopWorldOptions {
   readonly schedule?: () => ScheduleService | undefined
   /** How the main agent's session reads; the default is what the holder record file says. */
   readonly holder?: () => HolderState
+  /** The host's session-log observer (wake.ts reads the holder session's turn ends off it); absent, no wake is reconciled. */
+  readonly on?: SessionEventOn
+  /** The DSH profile the host runs under, as the row reads it from `profileContext`; it rides the delivery records (records.ts `DoneRecord`). */
+  readonly profile?: string
 }
 
 /**
@@ -349,6 +353,8 @@ export async function loopWorldOf(root: string, options: LoopWorldOptions = {}, 
     ...(options.holder === undefined ? {} : { holder: options.holder }),
     ...(options.peak === undefined ? {} : { peak: options.peak }),
     ...(options.waiting === undefined ? {} : { waiting: options.waiting }),
+    ...(options.on === undefined ? {} : { on: options.on }),
+    ...(options.profile === undefined ? {} : { profile: options.profile }),
   }
   const runtime = createProjectRuntime({ ...deps, report: (text, level) => { told.push({ text, level }) } })
   // Every record of this process is kept for the assertions as well as handed to the metrics journal.

@@ -56,6 +56,7 @@ import { entryIdOfPrompt, isOurs, promptLineOf, removeTask, targetSessionIdOf, T
 import type { LoopsPaths } from './store.ts'
 import type { Trigger } from './trigger.ts'
 import type { Deliver } from './deliver.ts'
+import type { PendingWake as WakePending } from './wake.ts'
 
 /** How long the board waits for a delivery the host owes before it calls it a failure and delivers once itself (design §6.2, review F25). */
 export const NOT_DELIVERED_MS = 5 * 60_000
@@ -157,6 +158,14 @@ export interface BindDeps {
   readonly reportState?: (family: string, text: string | undefined, level: 'info' | 'degraded') => void
   /** Deliver one message the host owed and did not deliver (design §6.2 "after the due time"). */
   readonly deliver: Deliver
+  /**
+   * Told whenever a delivery of a waking entry is recorded as `delivered`
+   * (wake.ts `PendingWake`): the runner reconciles the turn the wake started
+   * against the holder session's observed turns, and a turn that ended in
+   * error corrects the run to `failed` / `wake-failed`. Absent, nothing is
+   * reconciled — the delivered account stands.
+   */
+  readonly wakeDelivered?: (wake: WakePending) => void
   /** The time zone an entry that names none is read in; the host's own zone. */
   readonly timeZone?: () => string
 }
@@ -293,6 +302,7 @@ export async function reconcile(deps: BindDeps): Promise<BindOutcome> {
         deps.record({ kind: 'loop-done', at, project: deps.paths.projectRoot, entry: item.entry.id, run, outcome: 'delivered', delivery: 'dsh', messageId: receipt.messageId })
         state.last[item.entry.id] = { run, at, outcome: 'delivered' }
         state.bindings[item.entry.id] = { ...binding, done: true, deliveredMessageId: receipt.messageId }
+        toldWake(deps, item, run, at, Date.parse(receipt.deliveredAt), receipt.messageId)
       }
       else {
         state.bindings[item.entry.id] = { ...binding, done: true }
@@ -450,6 +460,29 @@ async function repair(
 }
 
 /**
+ * Whether the entry's tell wakes the main agent (design §6.4's wake table):
+ * only a wake revives or steers the session into a turn, so only a wake has a
+ * turn whose ending the reconciliation reads (wake.ts).
+ */
+function wakesOf(item: RunnableEntry): boolean {
+  return item.entry.action.kind === 'tell-main' ? item.entry.action.wake : true
+}
+
+/**
+ * Hand one delivered wake of a waking entry to the runner's reconciliation
+ * (wake.ts `PendingWake`), with the moment the delivery reached the session:
+ * the host receipt's `deliveredAt` (rc.3 dsh-schedule) when the host delivered,
+ * or the board's own delivery moment when it delivered in the host's place. A
+ * delivered time that does not parse has no window to match a turn in, and no
+ * reconciliation either.
+ */
+function toldWake(deps: BindDeps, item: RunnableEntry, run: string, at: string, deliveredAtMs: number, messageId?: string): void {
+  const deliveredAt = Number.isFinite(deliveredAtMs) ? deliveredAtMs : Number.NaN
+  if (!wakesOf(item) || deps.wakeDelivered === undefined || Number.isNaN(deliveredAt)) return
+  deps.wakeDelivered({ entry: item.entry.id, run, at, deliveredAt, ...(messageId === undefined ? {} : { messageId }) })
+}
+
+/**
  * What the host did with a reminder that was due: a delivery it made is one run
  * of the entry, and five minutes without one is a failure the board delivers
  * itself (the host does not retry until the next write or the next start,
@@ -468,11 +501,13 @@ async function afterDue(
   const delivery = task.lastDelivery
   if (delivery !== undefined && delivery.messageId !== binding.deliveredMessageId) {
     const run = runId()
-    deps.record(firedRecord({ at: iso(), project: deps.paths.projectRoot, run, entry: item.entry, from: item, events: 1 }))
-    deps.record({ kind: 'loop-done', at: iso(), project: deps.paths.projectRoot, entry: item.entry.id, run, outcome: 'delivered', delivery: 'dsh', messageId: delivery.messageId })
-    state.last[item.entry.id] = { run, at: iso(), outcome: 'delivered' }
+    const at = iso()
+    deps.record(firedRecord({ at, project: deps.paths.projectRoot, run, entry: item.entry, from: item, events: 1 }))
+    deps.record({ kind: 'loop-done', at, project: deps.paths.projectRoot, entry: item.entry.id, run, outcome: 'delivered', delivery: 'dsh', messageId: delivery.messageId })
+    state.last[item.entry.id] = { run, at, outcome: 'delivered' }
     const { dueSince: _dropped, ...rest } = binding
     state.bindings[item.entry.id] = { ...rest, deliveredMessageId: delivery.messageId }
+    toldWake(deps, item, run, at, Date.parse(delivery.deliveredAt), delivery.messageId)
     return
   }
   const due = Date.parse(task.scheduledAt)
@@ -495,9 +530,10 @@ async function afterDue(
   const text = item.entry.action.kind === 'tell-main' ? item.entry.action.text : item.entry.title
   const wake = item.entry.action.kind === 'tell-main' ? item.entry.action.wake : true
   const told = await deps.deliver({ project: deps.paths.projectRoot, entry: item.entry.id, run, title: item.entry.title, text, wake }).catch((error: unknown) => ({ kind: 'failed' as const, reason: message(error) }))
+  const toldAt = iso()
   deps.record({
     kind: 'loop-done',
-    at: iso(),
+    at: toldAt,
     project: deps.paths.projectRoot,
     entry: item.entry.id,
     run,
@@ -505,7 +541,8 @@ async function afterDue(
     reason: told.kind === 'delivered' ? 'board-delivered' : told.kind === 'held' ? told.reason : 'deliver-failed',
     ...(told.kind === 'delivered' ? { delivery: told.how } : {}),
   })
-  state.last[item.entry.id] = { run, at: iso(), outcome: told.kind === 'delivered' ? 'delivered' : told.kind }
+  state.last[item.entry.id] = { run, at: toldAt, outcome: told.kind === 'delivered' ? 'delivered' : told.kind }
+  if (told.kind === 'delivered') toldWake(deps, item, run, toldAt, deps.now(), told.messageId)
   const holder = deps.holder()
   if (holder.kind === 'ok' && holder.session !== undefined) {
     // The reminder is replaced, so the host counts its next occurrence from now instead of staying overdue.

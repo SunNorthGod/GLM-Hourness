@@ -64,7 +64,7 @@ import { redactSecrets } from '../data/secret-shape.ts'
 import { checkCall } from '../rules/check.ts'
 import { stamp, type StoreIo } from '../rules/store.ts'
 import { agentsOf } from '../rules/wake.ts'
-import type { ServiceLookup } from '../shared/dsh-min.ts'
+import type { ServiceLookup, SessionEventOn } from '../shared/dsh-min.ts'
 import { emitMetric } from '../shared/metrics.ts'
 import { nextPeakChange } from '../shared/pricing.ts'
 import { reconcile, scheduleOf, type BindDeps, type BindOutcome } from './bind.ts'
@@ -80,13 +80,15 @@ import { createRunLock, type LockStand } from './lock.ts'
 import { watchPaths, type WatchDeps, type Watched } from './file-watch.ts'
 import { metricEventOf } from './metrics.ts'
 import { createPeakEnd, peakLevelOf, type PeakEnd } from './peak.ts'
-import { eventId, firedRecord, reasonCode, ruleReason, runId, type LoopRecord, type RunOutcome, type RunReason } from './records.ts'
+import { eventId, firedRecord, reasonCode, ruleReason, runId, type DoneRecord, type LoopRecord, type RunOutcome, type RunReason, type WakeFailedRecord } from './records.ts'
 import type { LoopsRegistry } from './registry.ts'
 import { commandText, runCommand, runScript, sweepRunCopies, WORK_TIMEOUT_MS, type HookEnvelope, type ScriptResult } from './script.ts'
 import { matchesFilter } from './trigger.ts'
 import type { HarnessResult, ListedRun, LoopEventRecord } from './service.ts'
 import { ensureRuntimeDir, type LoopStore } from './store.ts'
 import { fillPlaceholders, type LoopCheckAction, type LoopScriptAction } from './model.ts'
+import { createTurnTracker, wakeVerdict, WAKE_TURN_WINDOW_MS, type ObservedTurn, type PendingWake, type TurnTracker } from './wake.ts'
+import { toMetricsId } from '../shared/metrics.ts'
 
 /** How often a project's board beats (design §6.1). */
 export const BEAT_MS = 60_000
@@ -108,6 +110,21 @@ export interface ProjectDeps {
   readonly delay: (run: () => void, ms: number) => () => void
   readonly pid: number
   readonly boot: () => number
+  /**
+   * The DSH profile this host runs under (rc.3 app-boot `ProfileContext.name`),
+   * shaped by `toMetricsId` (§4.4); undefined when the host gave none (a
+   * process not launched by a profile). It rides every delivery record
+   * (records.ts `DoneRecord`), so the ledger says which composition wrote it.
+   */
+  readonly profile?: string
+  /**
+   * The host's session-log observer (rc.3 dsh-session `session/event`,
+   * dsh-min.ts `SessionEventOn`): the wake reconciliation reads the holder
+   * session's turn ends off it (wake.ts). Absent, no wake is ever corrected:
+   * a process without the observer cannot see a turn end, and an
+   * unobservable wake keeps its delivered account.
+   */
+  readonly on?: SessionEventOn
   /**
    * The host, for the main agent's side of the board: the holder record, the
    * schedule service, the live agents and the session controller (holder.ts,
@@ -259,10 +276,20 @@ export function createProjectRuntime(deps: ProjectDeps): ProjectRuntime {
   const scriptWindows = new Map<string, { running: boolean, until?: number }>()
 
   const iso = (): string => new Date(deps.now()).toISOString()
+  /**
+   * The identity this runner puts on every delivery record (records.ts
+   * `DoneRecord.pid/startedAt/profile`): the journal must say which process
+   * accounted a delivery — two hosts share one schedule storage, and a
+   * delivery a runner only observed is otherwise indistinguishable from one
+   * it made itself (2026-12-02 no-adapter). The fields are ids and numbers
+   * (metrics §4.4); the profile arrives shaped from the row (index.ts).
+   */
+  const hostStamp: Pick<DoneRecord, 'pid' | 'startedAt' | 'profile'> = { pid: deps.pid, startedAt, ...(deps.profile === undefined ? {} : { profile: deps.profile }) }
   // One metrics event per record, at the same moment (metrics design §12 step 6): a metrics row that is
   // absent or failing is the journal's loss to count, never the run's.
   const record = (line: LoopRecord): void => {
-    const event = metricEventOf(line)
+    const stamped = line.kind === 'loop-done' && line.delivery !== undefined ? { ...line, ...hostStamp } : line
+    const event = metricEventOf(stamped)
     if (event !== undefined) emitMetric(ctx, event, { dir: line.project })
   }
 
@@ -296,6 +323,48 @@ export function createProjectRuntime(deps: ProjectDeps): ProjectRuntime {
     ...(deps.deliverBatchMs === undefined ? {} : { batchMs: deps.deliverBatchMs }),
   })
   const deliver: Deliver = deps.deliver ?? delivery.deliver
+
+  /**
+   * The turns of this process's sessions, folded off the host's
+   * `session/event` (wake.ts): the raw material of the wake reconciliation.
+   * The subscription is taken once, here, and let go at `stop`; a host
+   * without the observer leaves the tracker empty and every wake
+   * unreconciled, which is what a process that cannot see turns can say.
+   */
+  const turns: TurnTracker = createTurnTracker()
+  const stopTurns: (() => void) | undefined = (() => {
+    if (deps.on === undefined) return undefined
+    try {
+      return deps.on('session/event', (session, event) => {
+        try {
+          turns.onEvent(session, event)
+        }
+        catch {
+          // An event of a shape the tracker did not expect changes nothing (wake.ts never throws).
+        }
+      })
+    }
+    catch {
+      deps.report('会话事件没监听上，叫醒的回合结果看不到，对不了账', 'info')
+      return undefined
+    }
+  })()
+
+  /**
+   * The delivered wakes whose turn has not been accounted yet (wake.ts
+   * `PendingWake`). bind.ts reports one whenever it records a delivery of a
+   * waking entry; the beat's reconciliation matches it against the holder
+   * session's turns and ends it `failed` (the correction is written),
+   * `ok` (it just goes) or `gone` (no turn of this process started in the
+   * window — the account stands). At most one window of wakes is kept: a
+   * wake past its window can no longer be reconciled, so keeping it would
+   * only risk a late misattribution.
+   */
+  const pendingWakes: PendingWake[] = []
+  const wakeDelivered = (wake: PendingWake): void => {
+    pendingWakes.push(wake)
+    while (pendingWakes.length > 8) pendingWakes.shift()
+  }
 
   function entries(): readonly RunnableEntry[] {
     if (read !== undefined && deps.now() - read.at < 1_000) return read.entries
@@ -1151,12 +1220,69 @@ export function createProjectRuntime(deps: ProjectDeps): ProjectRuntime {
     report: deps.report,
     ...(deps.reportState === undefined ? {} : { reportState: deps.reportState }),
     deliver,
+    wakeDelivered,
   }
 
   /** What a reconciliation says to the row's health (design §6.2): the entry lines through `report`, the kept count as the one word of its family. */
   function told(done: BindOutcome): void {
     for (const line of done.lines) deps.report(line, 'info')
     deps.reportState?.('loops-kept', done.kept.length > 0 ? `有 ${done.kept.length} 条 DSH 提醒这一拍没删` : undefined, 'info')
+  }
+
+  /**
+   * The wake reconciliation (docs/ORCHESTRATION.md §18.10; wake.ts): every
+   * delivered wake that still waits is matched against the holder session's
+   * observed turns. A turn that ended in error corrects the run — one
+   * `loop-wake-failed` record and metric, the entry's last run amended to
+   * `failed` / `wake-failed`, one degraded line of the row's health — and
+   * `ok` or `gone` (no turn of this process started in the window) ends the
+   * wake without a write, so the delivered account stands. The holder state
+   * it cannot read keeps the wakes waiting until their window passes: which
+   * session to read turns for is then not decidable. Runs at every beat, the
+   * first one included (the row's start).
+   */
+  const wakeFamilies = new Set<string>()
+  function reconcileWakes(): void {
+    if (pendingWakes.length === 0 && wakeFamilies.size === 0) return
+    const reading = holder()
+    const session = reading.kind === 'ok' ? reading.session : undefined
+    const observed: readonly ObservedTurn[] = session === undefined ? [] : turns.turnsOf(session)
+    for (const wake of [...pendingWakes]) {
+      const verdict = session === undefined
+        ? (deps.now() - wake.deliveredAt >= WAKE_TURN_WINDOW_MS ? { verdict: 'gone' as const } : { verdict: 'waiting' as const })
+        : wakeVerdict(wake, observed, deps.now())
+      if (verdict.verdict === 'waiting') continue
+      pendingWakes.splice(pendingWakes.indexOf(wake), 1)
+      if (verdict.verdict !== 'failed') continue
+      // failed: the delivered loop-done stands — the journal is append-only — and
+      // the correction says what the run came to (records.ts `WakeFailedRecord`).
+      const correction: WakeFailedRecord = {
+        kind: 'loop-wake-failed',
+        at: iso(),
+        project: deps.root,
+        entry: wake.entry,
+        run: wake.run,
+        ...(verdict.turn === undefined ? {} : { turn: verdict.turn }),
+        ...(verdict.code === undefined ? {} : { code: toMetricsId(verdict.code) }),
+        ...(wake.messageId === undefined ? {} : { messageId: wake.messageId }),
+      }
+      record(correction)
+      const last = inbox.state().last[wake.entry]
+      if (last?.run === wake.run && last.outcome === 'delivered') {
+        inbox.state().last[wake.entry] = { run: wake.run, at: wake.at, outcome: 'failed', reason: 'wake-failed' }
+      }
+      const title = entries().find(item => item.entry.id === wake.entry)?.entry.title ?? wake.entry
+      const why = verdict.code === undefined ? '回合以报错收场' : `回合以报错收场（${verdict.code}）`
+      deps.reportState?.(`loops-wake:${wake.entry}`, `「${title}」叫醒失败：投到了，${why}`, 'degraded')
+      wakeFamilies.add(wake.entry)
+    }
+    // A corrected entry whose last run no longer reads as the failed wake (a newer delivery landed) takes its line back.
+    for (const entry of [...wakeFamilies]) {
+      const last = inbox.state().last[entry]
+      if (last !== undefined && last.outcome === 'failed' && last.reason === 'wake-failed') continue
+      deps.reportState?.(`loops-wake:${entry}`, undefined, 'info')
+      wakeFamilies.delete(entry)
+    }
   }
 
   /** One reconciliation, with what it says to the row (design §6.2). Runs only through `settleTasks`. */
@@ -1284,6 +1410,7 @@ export function createProjectRuntime(deps: ProjectDeps): ProjectRuntime {
       await waitingOnHuman()
       clockBeat()
       told(await reconcile(bindDeps))
+      reconcileWakes()
       await delivery.flush()
       await rerunPeakEnd()
       await rerunDeferred()
@@ -1338,6 +1465,8 @@ export function createProjectRuntime(deps: ProjectDeps): ProjectRuntime {
       stopped = true
       peakTimer?.()
       watched?.dispose()
+      stopTurns?.()
+      turns.clear()
       delivery.dispose()
       inbox.dispose()
       try {

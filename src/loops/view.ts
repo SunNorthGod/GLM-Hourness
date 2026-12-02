@@ -407,6 +407,7 @@ function outcomeText(run: { readonly outcome: string, readonly reason?: string |
   if (run.outcome === 'delegated') return `交给${label ?? '带来它的插件'}自己做`
   if (run.outcome === 'refused') return REFUSED_WORDS[run.reason ?? ''] ?? OUTCOME_WORDS.refused
   if (run.outcome === 'suppressed' && run.reason === 'self-loop') return '循环板自己做的事引起的，这次停下'
+  if (run.outcome === 'failed' && run.reason === 'wake-failed') return '投到了，但那一回合以报错收场（叫醒失败）'
   if (run.passed === false && run.outcome === 'ran') return '跑完了，没过'
   if (run.passed === false && run.outcome === 'reported') return '没过，已告诉主 Agent'
   return OUTCOME_WORDS[run.outcome] ?? run.outcome
