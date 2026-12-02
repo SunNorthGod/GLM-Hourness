@@ -3866,9 +3866,11 @@ mergeRecords[EXEC_SKELETON] = await mergeChecksOf(EXEC_SKELETON)
 // job on the real runtime, the 截图 kind end to end. The goal is released
 // before the run (D13) with one decision, one kind:test task, the merge gate
 // carrying the walk line, and a drawn user graph — one role, one flow walked
-// by 截图, one approved step; the walk driver and a tiny red PNG sit on the
-// trunk from the first commit. The main agent closes task-1 (dispatch,
-// handback, squash, check, fast-forward), then dispatches goal-1: the
+// by 截图, one approved step. The task's worker writes the walk driver on the
+// spot into tests/walk/ (scratch-only does not judge the kept walk tests,
+// design 0.4.1 §2.7) and the merge close carries it to the trunk. The main
+// agent closes task-1 (dispatch, handback, squash, check, fast-forward),
+// then dispatches goal-1: the
 // dispatch returns walking, the job runs the driver in the gate worktree at
 // the trunk commit, copies the artifact, starts the walk-review role child
 // on the chosen image-capable model; the reviewer's brief carries the copy's
@@ -3893,16 +3895,17 @@ fs.mkdirSync(dir, { recursive: true })
 fs.writeFileSync(path.join(dir, 'shot.png'), Buffer.from(${JSON.stringify(redPng().toString('base64'))}, 'base64'))
 fs.writeFileSync(path.join(dir, 'report.json'), JSON.stringify({ flow, steps: [{ id: 'step-shot', ok: true, said: '截图是红色的图片', artifact: 'shot.png' }] }))
 `
+/** The task worker's first round: the walk driver written on the spot into its worktree's tests/walk/ (scratch-only does not judge the kept walk tests, design 0.4.1 §2.7). */
+const walkShotWrite = { tool: { name: 'Write', arguments: { file_path: join(walkWt, 'tests', 'walk', 'walk-shot.mjs'), content: WALK_SHOT } } }
 await stageGraph(EXEC_WALK, [
   ['human', { type: 'goal', title: '记账小工具', stage: 'design', acceptance: ['记账本能用'] }],
   ['human', { type: 'role', id: 'role-1', title: '记账的人', parent: 'goal-1' }],
   ['human', { type: 'flow', id: 'flow-shot', title: '记一笔', parent: 'role-1', body: '走法：截图 · 预计 5 秒' }],
   ['human', { type: 'step', id: 'step-shot', title: '看到这一笔', parent: 'flow-shot', acceptance: ['截图是红色的图片'] }],
-  ['human', { type: 'norm', id: 'norm-merge-gate', title: '合入前的检查', parent: 'goal-1', acceptance: ['`$ node -e "process.exit(0)"`', '`walk 截图 $ node walk-shot.mjs {flow}`'] }],
+  ['human', { type: 'norm', id: 'norm-merge-gate', title: '合入前的检查', parent: 'goal-1', acceptance: ['`$ node -e "process.exit(0)"`', '`walk 截图 $ node tests/walk/walk-shot.mjs {flow}`'] }],
   ['human', { type: 'decision', id: 'decision-1', title: '用本地文件存账', parent: 'goal-1', body: `${RELEASE_BODY}\n如果失败：文件被改坏` }],
-  ['human', { type: 'task', id: 'task-1', title: '写记账命令', parent: 'goal-1', kind: 'test', writeScope: ['src/ledger.json'], acceptance: ['记一笔能读回'], worktree: true, edges: [{ type: 'source', to: 'decision-1' }, { type: 'serves', to: 'step-shot' }] }],
+  ['human', { type: 'task', id: 'task-1', title: '写记账命令', parent: 'goal-1', kind: 'test', writeScope: ['src/ledger.json', 'tests/walk/walk-shot.mjs'], acceptance: ['记一笔能读回'], worktree: true, edges: [{ type: 'source', to: 'decision-1' }, { type: 'serves', to: 'step-shot' }] }],
 ])
-writeFileSync(join(stageWs(EXEC_WALK), 'walk-shot.mjs'), WALK_SHOT)
 {
   const engine = openEngine(join(stageWs(EXEC_WALK), 'docs', 'graph'))
   const current = await engine.load()
@@ -3940,12 +3943,7 @@ const walkAcceptor = [
   { tool: { name: 'structured_output', arguments: { verdict: 'APPROVED', commit: '{git-head}', findings: [], checked: ['acceptance:0: 记账本能用', 'flow:0: 记一笔走通了，每一步的证据都在'], lessons: [] } } },
   { text: 'acceptance done' },
 ]
-const execWalk = designScenario(EXEC_WALK, 'glm-5.3-flash', ws => {
-  // The driver rides the first commit, so the trunk the walk pins already carries it.
-  probeGit(ws, ['add', 'walk-shot.mjs'])
-  probeGit(ws, ['commit', '-q', '-m', 'Add the walk driver'])
-  return walkSteps.map(([, step]) => step)
-}, { wish: true, git: true, extra: [...WALK_ON, ...dispatchRow(join(runDir, EXEC_WALK, 'dispatch.jsonl'))], others: [mergeWorker('ledger.json', 'probe:ledger', walkWt), walkReviewRound, walkAcceptor] })
+const execWalk = designScenario(EXEC_WALK, 'glm-5.3-flash', () => walkSteps.map(([, step]) => step), { wish: true, git: true, extra: [...WALK_ON, ...dispatchRow(join(runDir, EXEC_WALK, 'dispatch.jsonl'))], others: [[walkShotWrite, ...mergeWorker('ledger.json', 'probe:ledger', walkWt)], walkReviewRound, walkAcceptor] })
 
 // The user graph end to end (user graph design 0.4.1; scenario
 // glm-user-graph): the interview draws it and the walk proves it. The person
@@ -3980,8 +3978,8 @@ fs.mkdirSync(dir, { recursive: true })
 fs.writeFileSync(path.join(dir, 'report.json'), JSON.stringify({ flow, steps: [{ id: 'step-1', ok: true, said: '一笔花销记好了' }, { id: 'step-2', ok: true, said: '列表里多了一行' }] }))
 `
 await stageGraph(USER_GRAPH, [['llm', { type: 'goal', title: '记账小工具', stage: 'interview' }]])
-mkdirSync(join(stageWs(USER_GRAPH), 'src'), { recursive: true })
-writeFileSync(join(stageWs(USER_GRAPH), 'src', 'walk-driver.mjs'), WALK_DRIVER)
+/** The task worker's first round: the walk driver written on the spot into its worktree's tests/walk/ (scratch-only does not judge the kept walk tests, design 0.4.1 §2.7). */
+const walkDriverWrite = { tool: { name: 'Write', arguments: { file_path: join(ugWt, 'tests', 'walk', 'walk-driver.mjs'), content: WALK_DRIVER } } }
 const ugPropose = (node, reason) => ({ tool: { name: 'graph_propose', arguments: { node, reason } } })
 const ugEdit = set => ({ tool: { name: 'graph_edit', arguments: { id: 'goal-1', rev: '{rev:goal-1}', set, reason: 'probe: the human answered' } } })
 const ugConfirmShown = `${renderAsk(UG_CONFIRM, 1)}\n\n${fenced('{confirm-page:goal-1}')}`
@@ -4015,8 +4013,8 @@ const ugSteps = [
   ['show-requirement', { text: ugConfirmShown }],
   ['record-requirement', { tool: { name: 'record_human_answer', arguments: { kind: 'confirm', goal: 'goal-1', answer: 'agree', words: [INTERVIEW_AGREE], recordedAs: '需求按上面这样定' } } }],
   ['design-decision', ugPropose({ type: 'decision', id: 'decision-1', title: '用本地文件存账', parent: 'goal-1', body: `${RELEASE_BODY}\n如果失败：文件被改坏`, acceptance: ['月底出一张分类表'], nonGoals: ['不做同步'] }, 'probe: the design')],
-  ['design-task', ugPropose({ type: 'task', id: 'task-1', title: '写记账命令', parent: 'goal-1', kind: 'test', writeScope: ['src/ledger.json'], acceptance: ['记一笔能读回'], worktree: true, edges: [{ type: 'source', to: 'decision-1' }, { type: 'serves', to: 'step-1' }, { type: 'serves', to: 'step-2' }] }, 'probe: the plan of the design')],
-  ['design-gate', ugPropose({ type: 'norm', id: 'norm-merge-gate', title: '合入前的检查', parent: 'goal-1', acceptance: ['`$ node -e "process.exit(0)"`', '`walk 命令 $ node src/walk-driver.mjs {flow}`'] }, 'probe: the check the stage reminder asks for before release')],
+  ['design-task', ugPropose({ type: 'task', id: 'task-1', title: '写记账命令', parent: 'goal-1', kind: 'test', writeScope: ['src/ledger.json', 'tests/walk/walk-driver.mjs'], acceptance: ['记一笔能读回'], worktree: true, edges: [{ type: 'source', to: 'decision-1' }, { type: 'serves', to: 'step-1' }, { type: 'serves', to: 'step-2' }] }, 'probe: the plan of the design')],
+  ['design-gate', ugPropose({ type: 'norm', id: 'norm-merge-gate', title: '合入前的检查', parent: 'goal-1', acceptance: ['`$ node -e "process.exit(0)"`', '`walk 命令 $ node tests/walk/walk-driver.mjs {flow}`'] }, 'probe: the check the stage reminder asks for before release')],
   ['put-release', { tool: { name: 'propose_to_human', arguments: { kind: 'release', goal: 'goal-1', text: UG_RELEASE_TEXT } } }],
   ['show-release', { text: ugReleaseShown }],
   ['record-release', { tool: { name: 'record_human_answer', arguments: { kind: 'release', goal: 'goal-1', answer: 'agree', words: [RELEASE_GO], recordedAs: '照这个方案放行' } } }],
@@ -4034,17 +4032,12 @@ const ugAcceptor = [
   { tool: { name: 'structured_output', arguments: { verdict: 'APPROVED', commit: '{git-head}', findings: [], checked: ['acceptance:0: 月底能看到按类别的合计', 'flow:0: 记一笔走通了，每一步的证据都在'], lessons: [] } } },
   { text: 'acceptance done' },
 ]
-const execUserGraph = designScenario(USER_GRAPH, 'glm-5.3-flash', ws => {
-  // The walk driver rides the first commit, so the trunk the walk pins already carries it (and the worker writes only its task's file: the scratch-only rule refuses a new .mjs from a quick dispatch without an approved plan).
-  probeGit(ws, ['add', 'src/walk-driver.mjs'])
-  probeGit(ws, ['commit', '-q', '-m', 'Add the walk driver'])
-  return ugSteps.map(([, step]) => step)
-}, {
+const execUserGraph = designScenario(USER_GRAPH, 'glm-5.3-flash', () => ugSteps.map(([, step]) => step), {
   wish: true,
   git: true,
   human: { answers: { ...INTERVIEW_TASK.answers, flows: '我自己，进来先记一笔花销，然后看看它记上了没有' }, replies: { question: [INTERVIEW_NOD], confirm: [INTERVIEW_AGREE], release: [RELEASE_GO] }, maxReplies: 10 },
   extra: [...WALK_ON, ...dispatchRow(join(runDir, USER_GRAPH, 'dispatch.jsonl'))],
-  others: [mergeWorker('ledger.json', 'probe:ledger', ugWt), ugAcceptor],
+  others: [[walkDriverWrite, ...mergeWorker('ledger.json', 'probe:ledger', ugWt)], ugAcceptor],
 })
 
 // The request seam over a dispatched worker (m4 design 0.6 §5.9; M7 design
@@ -5361,13 +5354,13 @@ function userGraphChecks() {
   const goalDone = (goal?.history ?? []).filter(entry => entry.op === 'status' && entry.to === 'done').at(-1)
   const acceptance = ((goal?.history ?? []).filter(entry => entry.op === 'comment').map(entry => String(entry.text ?? '')).find(line => line.startsWith('验收审查第 1 轮：'))) ?? ''
   const tells = step => (step?.messages ?? []).filter(message => message.role === 'user' && message.source === 'glm-hourness-loop' && String(message.text ?? '').includes('Walk job walk-goal-1-'))
-  const driver = gitOut(ws, 'show', 'main:src/walk-driver.mjs')
+  const driver = gitOut(ws, 'show', 'main:tests/walk/walk-driver.mjs')
   return [
     [`user graph: the interview answers the card by rule 4, the draw is the main agent's own proposals (role, two steps with the entry, the flow walked by 命令), and the person decides the fork, the requirement and the release by rule 3 and is silent after`, execUserGraph.human[0]?.kind === 'wish' && isDeepStrictEqual(third.map(entry => entry.shown[0]?.kind), ['question', 'confirm', 'release']) && rule4.length === 7 && replies.at(-1) === third.at(-1) && execUserGraph.human.slice(execUserGraph.human.indexOf(third.at(-1)) + 1).every(entry => entry.kind === 'silent') && execUserGraph.human.every(entry => entry.kind !== 'unexpected-question'), `${rule4.length} rule-4 answer(s); rule 3: ${third.map(entry => entry.shown[0]?.kind).join(' | ')}`],
     [`user graph: the confirm carries the sample page and the person agrees only once it is shown whole: the goal is approved in design with the answer's words`, !failed('put-requirement') && text(at('put-requirement')).includes('"userPage"') && sample.includes('用户怎么用') && sample.includes('记账的人') && sample.includes('记一笔') && sample.includes('输入一笔花销') && sample.includes('看到这一笔') && json('record-requirement')?.outcome === 'confirmed' && (goal?.history ?? []).some(entry => entry.op === 'edit' && entry.changes?.stage?.from === 'interview' && entry.changes?.stage?.to === 'design' && entry.relay === INTERVIEW_AGREE) && (goal?.history ?? []).some(entry => entry.op === 'approve' && entry.relay === INTERVIEW_AGREE), `${text(at('put-requirement')).includes('"userPage"') ? 'userPage carried' : 'no userPage'}; sample ${sample.length} chars; ${text(at('record-requirement')).slice(0, 60)}`],
     [`user graph: the release carries the page (who serves each step, the walk of the flow with its timeout), the person agrees once it is shown whole, and the release approves the drawn user nodes with the design`, !failed('put-release') && text(at('put-release')).includes('"userPage"') && page.includes('每条流程由谁负责') && page.includes('预计 30 秒') && page.includes('超时上限') && json('record-release')?.outcome === 'released' && ['role-1', 'flow-1', 'step-1', 'step-2', 'decision-1', 'task-1', 'norm-merge-gate'].every(approved) && goal?.stage === 'release', `page ${page.length} chars; approved ${['role-1', 'flow-1', 'step-1', 'step-2', 'decision-1', 'task-1', 'norm-merge-gate'].filter(approved).length}/7; ${text(at('record-release')).slice(0, 60)}`],
     [`user graph: the task closes on the trunk with the walk driver on it, and dispatching the goal walks flow-1 instead of dispatching`, gitOut(ws, 'log', '-1', '--format=%(trailers:key=Hourness-Task,valueonly)', trunk) === 'task-1' && driver.includes('step-1') && driver.includes('report.json') && !failed('walk') && walking?.status === 'walking' && /^walk-goal-1-[0-9a-z]{6}$/.test(walking?.job ?? '') && isDeepStrictEqual(walking?.flows, ['flow-1']), `${trunk.slice(0, 12)}; driver ${driver.length} chars; ${text(at('walk')).slice(0, 120)}`],
-    [`user graph: the run is journaled whole and both steps carry walk evidence at the trunk: exit 0, the command as the ref, the passing note`, walks.map(line => line.kind).join(',') === 'start,evidence,flow-end,end' && walks[0]?.commit === trunk && walks.find(line => line.kind === 'flow-end')?.outcome === 'passed' && walks.find(line => line.kind === 'evidence')?.flow === 'flow-1' && isDeepStrictEqual(walks.find(line => line.kind === 'evidence')?.steps, ['step-1', 'step-2']) && evidence('step-1').every(entry => entry?.kind === 'walk' && entry?.exit === 0 && String(entry?.ref ?? '').startsWith('command:node src/walk-driver.mjs flow-1') && String(entry?.note ?? '').startsWith(`@${trunk.slice(0, 7)}`)) && evidence('step-2').length === 1 && evidence('step-2')[0]?.exit === 0, `${walks.map(line => line.kind).join(',')} | step-1 ${step1.length} walk(s), step-2 ${step2.length} walk(s)`],
+    [`user graph: the run is journaled whole and both steps carry walk evidence at the trunk: exit 0, the command as the ref, the passing note`, walks.map(line => line.kind).join(',') === 'start,evidence,flow-end,end' && walks[0]?.commit === trunk && walks.find(line => line.kind === 'flow-end')?.outcome === 'passed' && walks.find(line => line.kind === 'evidence')?.flow === 'flow-1' && isDeepStrictEqual(walks.find(line => line.kind === 'evidence')?.steps, ['step-1', 'step-2']) && evidence('step-1').every(entry => entry?.kind === 'walk' && entry?.exit === 0 && String(entry?.ref ?? '').startsWith('command:node tests/walk/walk-driver.mjs flow-1') && String(entry?.note ?? '').startsWith(`@${trunk.slice(0, 7)}`)) && evidence('step-2').length === 1 && evidence('step-2')[0]?.exit === 0, `${walks.map(line => line.kind).join(',')} | step-1 ${step1.length} walk(s), step-2 ${step2.length} walk(s)`],
     [`user graph: the walk-done tell reaches the main agent, the acceptance dispatch sends the acceptance review, which checks the walked flow and passes; the completion gate closes the goal and the run exits clean`, main.slice(at('walk')).some(step => tells(step).length > 0) && !failed('accept') && again?.job === undefined && again?.role === 'acceptance-review' && acceptance.startsWith('验收审查第 1 轮：APPROVED · 挡路 0') && !failed('complete') && text(at('complete')).includes('"phase":"complete"') && goal?.status === 'done' && goalDone?.actor === 'harness' && (goalDone.evidence ?? []).some(item => item.ref === 'hourness completion gate') && tailOk(execUserGraph, USER_GRAPH, 'dsh-glm-hourness/execute'), `${main.slice(at('walk')).flatMap(step => tells(step)).length} tell(s); ${acceptance.slice(0, 100) || 'no acceptance comment'}; goal-1 ${goal?.status ?? 'none'}; exit ${execUserGraph.status}; main ${main.length} request(s) of ${ugSteps.length} step(s)`],
   ]
 }
