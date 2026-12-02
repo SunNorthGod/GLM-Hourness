@@ -132,7 +132,8 @@ async function rig(project: Project, attempt: Attempt, overrides: Partial<Handba
 
 /** The processing is done when the register entry is gone; poll for it. */
 async function processed(childId: string): Promise<void> {
-  for (let deadline = Date.now() + 4000; registeredAttempt(childId) !== undefined && Date.now() < deadline;) {
+  // 12 s, not 4 s: the processing does real git and graph writes, and a loaded machine can push it past a small bound (two tests of one 40-run loaded loop died on the 4 s poll with the register entry still present, the processing merely slow).
+  for (let deadline = Date.now() + 12_000; registeredAttempt(childId) !== undefined && Date.now() < deadline;) {
     await new Promise(done => setTimeout(done, 20))
   }
   assert.equal(registeredAttempt(childId), undefined, `the processing of ${childId} did not finish`)
