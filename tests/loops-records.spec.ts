@@ -53,3 +53,14 @@ test('a reason in words is refused whole by the journal, so the board turns word
   assert.equal(ruleReason(undefined), 'rules')
   assert.equal(ruleReason('规则 1'), 'rules')
 })
+
+test('the rows’ own harness actions’ skip codes are in the table, so a skipped dream or self-check run records its real reason', () => {
+  // The memory row's dream pass (src/memory/loop-entry.ts): the failed wrong-action word and the four skip words.
+  for (const word of ['action-missing', 'no-project', 'no-transcripts', 'no-candidates', 'settled']) {
+    assert.equal(reasonCode(word, 'plugin-reason'), word, word)
+    assert.ok(journalTakes(doneEvent('skipped', word)), word)
+  }
+  // The metrics row's self-check (src/metrics/index.ts): a clean pass skips with `clean`.
+  assert.equal(reasonCode('clean', 'plugin-reason'), 'clean')
+  assert.ok(journalTakes(doneEvent('skipped', 'clean')), 'clean')
+})
