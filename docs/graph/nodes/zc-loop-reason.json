@@ -3,7 +3,7 @@
   "type": "task",
   "title": "循环行跳过的原因词落账",
   "why": "dream-nightly 与 selfcheck 的跳过原因被封闭码表吞成 plugin-reason，排障靠耗时反推",
-  "status": "doing",
+  "status": "done",
   "parent": "m5",
   "kind": "implement",
   "body": "依据 .agents/tasks/docs-at-hand/real-fire-2026-12-02.md §5：src/loops/records.ts 的 reasonCode 把插件自报词映射进封闭码表，no-transcripts 等不在表内，四次 dream 运行的真实原因在流水、state、页面里都查不到。两条路择一（收编自己插件的原因词，或另记自由文本），依据写进代码注释。顺带改掉 operate 行注释里的「两条时间条目」（entries.ts 实际交三条）。任务书 .agents/tasks/zc-1202/loop-reason.md。",
@@ -13,6 +13,12 @@
   ],
   "nonGoals": [
     "页面上新造句式"
+  ],
+  "evidence": [
+    {
+      "kind": "commit",
+      "ref": "e4da6214eab7d55f16c059e5c2cf8cc5dda0a7a2"
+    }
   ],
   "history": [
     {
@@ -30,6 +36,27 @@
       "reason": "ZCode 侧车道已开工",
       "from": "approved",
       "to": "doing"
+    },
+    {
+      "at": "2026-12-02T02:00:33.571Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "合入 main（合并 e4da6214，带入 dc539a19、81a51386、b8abc632）：RUN_REASONS 收编 dream 四个跳过词与 selfcheck 的 clean；operate 行注释改三条；车道门禁三道 exit 0（4143 过），探针 635/635（分支基点），主检出合入后门禁三道 exit 0",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "from": "doing",
+      "to": "done",
+      "evidence": [
+        {
+          "kind": "commit",
+          "ref": "e4da6214eab7d55f16c059e5c2cf8cc5dda0a7a2"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-02T02:00:36.467Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "车道交回 2026-12-02（.agents/tasks/zc-loop-reason/progress.md）。选路线 A（收编进码表）：路线 B 的自由文本字段走不通——指标流水字段表只有 int / num / bool / id / id[] / int[] / map / 枚举 / 一层 rec，没有文字型，loop-done 种类表拒收未知键。全量清点生产方：runDream 四个跳过词加错误动作的 action-missing（已在表）、selfcheck 干净跳过的 clean 收编；drive、trunk-check、loop-link 交的是成句的话（设计如此），继续落 plugin-reason。页面零改动（skipped 没有 reason 分支，不新造句式）。"
     }
   ]
 }
