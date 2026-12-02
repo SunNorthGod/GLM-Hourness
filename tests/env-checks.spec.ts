@@ -414,17 +414,18 @@ test('the process slots: a third check waits and says so, one that waited too lo
     }, { slots, stepDeadlineMs: 50, queueWaitMs: 1_000 })
     assert.equal(await step(['a.txt']), 'lint has not started: it is queued behind 2 running checks. Its result arrives in a later step.')
     assert.deepEqual((await journalOf(fixture.root)).map(line => line.kind), ['value'], 'waiting is not a timeout')
-    // The drop fires on the 1 s wait timer; a loaded machine can fire it past the old fixed 1.2 s sleep (dlk lane's full-chain red), so poll for the sentence and keep its exact text.
+    // The drop fires on the 1 s wait timer; a loaded machine can fire it past the old fixed 1.2 s sleep (dlk lane's full-chain red), so poll for the sentence. The waited count in it is the time observed at the fire, not the budget (a loaded loop picked the sentence up as '2 s' on the poll), so the shape is pinned and the count is left to the machine.
     let dropped: string | undefined
     for (let tries = 0; tries < 50 && dropped === undefined; tries++) {
       await new Promise(resolve => setTimeout(resolve, 100))
       dropped = await step([])
     }
-    assert.equal(dropped, 'lint did not run: it waited 1 s behind 2 running checks and was dropped. It runs again after your next edit.')
+    assert.ok(dropped !== undefined, 'the drop sentence did not come within the 5 s poll')
+    assert.match(dropped, /^lint did not run: it waited \d+ s behind 2 running checks and was dropped\. It runs again after your next edit\.$/)
     const queue = (await journalOf(fixture.root)).at(-1)
     assert.ok(queue?.kind === 'queue')
     assert.deepEqual([queue.running, queue.session, queue.outcome], [2, 's1', 'not-run'])
-    assert.deepEqual(fixture.board.runs.map(run => [run.outcome, run.reason]), [['failed', 'lint: queue 1s']])
+    assert.deepEqual(fixture.board.runs.map(run => [run.outcome, /^lint: queue \d+s$/.test(run.reason ?? '')]), [['failed', true]], 'the journal records the drop, with whatever second the late fire observed')
     assert.equal(calls, 0)
     for (const free of held) free()
     await new Promise(resolve => setTimeout(resolve, 20))
