@@ -3,7 +3,7 @@
   "type": "task",
   "title": "探针三类运行间红的根因与修法",
   "why": "三条红只在并行与负载下出现，每次都要人去归因，归因的时间比修还多",
-  "status": "doing",
+  "status": "done",
   "parent": "metrics",
   "kind": "implement",
   "body": "2026-12-02 十车道合入过程中全量探针的三类运行间红：规则两场景（交接与高峰停下的退出）在并行负载下的序号与唤醒行位置抖动；非 GLM 派发场景的推送拒绝措辞与命令记录；消融六场景的产物目录在运行中被清空（同时刻系统临时目录里出现别的测试链的夹具目录）。任务书 .agents/tasks/zc-1202/probe-flakes.md。",
@@ -15,6 +15,12 @@
   "nonGoals": [
     "改被测产品的行为",
     "新增场景"
+  ],
+  "evidence": [
+    {
+      "kind": "commit",
+      "ref": "c1dcac426a0237814ca65bde5d2ae1dbaf069bf8"
+    }
   ],
   "history": [
     {
@@ -33,6 +39,27 @@
       "relay": "好了，可以继续了",
       "from": "approved",
       "to": "doing"
+    },
+    {
+      "at": "2026-12-02T14:28:44.657Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "交回批注（2026-12-02，编排方读 .agents/tasks/zc-probe-flakes/progress.md 与分支 diff 实读）：一、三类运行间红都归因到探针断言把合法的运行形态钉成了单一时间线，修法是把断言钉成形态（信封、脚本前缀、分支），产品代码零改动，每处改动引了红绿两次的保留产物。二、ablation 产物被清空：仓库代码逐项排除（removeRunDir 只删自己的目录、trial 与 calib 的前缀不同、测试链无清扫、ablation 场景只追加），按 mtime 时间线是外部行为者在 2026-12-02 13:09 到 13:13 按创建序逐目录清 ablation-A*，更早的 11-26、11-28 各有一次；两次全量探针期间挂的观察者没抓到现行。编排方补核：.worktrees/ablation-trial 与 comms-split 两棵旧工作树的脚本里没有碰 ablation-A 的代码。观察者脚本留在 %TEMP%\\pfl-watch\\，主检出这次全量探针继续挂，抓到现行再立项。三、进度文件 §1 说 handover 的 stderr 断言改为容忍一条降级行，代码里没有这一改（pluginStderrClean 原样，提交说明也写明 stderr 检查不变），红跑产物 01-11-32Z 的 stderr.txt 为空——以代码为准，那句写多了。四、车道第一次全量探针 652/653 的唯一红是 goal-1.json 改名 EPERM 的瞬态，第二次同场景全绿，断言没有放宽；Windows 文件被短暂占用这一类瞬态记档留观。"
+    },
+    {
+      "at": "2026-12-02T14:28:45.384Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "合入 main（合并 c1dcac42，树等于车道提交 5d9be33f 加 main 的任务书一笔）：scripts/probe/run-probe.mjs 的三处断言从单一时间线改成钉形态——rules-handover 的主 Agent 请求数信封 6 到 7、脚本前缀零唤醒、末请求恰一条唤醒；rules-peak-stop-exit 的 V13 接受放行落进 teardown 窗口的第三种退出形态；non-glm-exec-dispatch 的 git 检查接受快照做不出来时守卫拒绝 reset 的分支。产品代码零改动。ablation 产物被清空归因到仓库外的行为者，观察者留给全量探针。主检出 gate15 门禁三道 exit 0（4166 过，棘轮 eslint 57 / knip 18 / jscpd 1 持平），全量探针 653/653，观察者全程无 DROP。车道交回前的全量探针两次：652/653（goal-1.json 改名 EPERM 瞬态）与 653/653，定向三类各 10/10，加负载双 runner 并行也过（见批注）。",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "from": "doing",
+      "to": "done",
+      "evidence": [
+        {
+          "kind": "commit",
+          "ref": "c1dcac426a0237814ca65bde5d2ae1dbaf069bf8"
+        }
+      ]
     }
   ]
 }
