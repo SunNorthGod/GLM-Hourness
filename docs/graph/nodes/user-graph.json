@@ -197,6 +197,12 @@
       "actor": "llm",
       "op": "comment",
       "text": "2026-12-02 验收对账结论（只读车道，逐条表与证据在 .agents/tasks/user-graph/acceptance-audit-2026-12-02.md）。设计 0.4.1 的 46 条验收：成立 42、成立但证据弱 3（第 24 条入口投影字段名、第 33 条走一遍预算公式缺复核/写证据项、第 45 条 L3 场景缺三个中段变化——三者 L2 都已钉）、不成立 1（第 39 条晨报按流程写）。实现 2026-11-14 全部合入 main（UG0-UG7 与 U5b），复核落账 2026-11-17 修复（HANDOFF §10 第 10 条，探针 611/611）。关单还差：晨报按流程（four-answers.ts 加行）、走一遍预算对齐、execute.walk-timeout、remainingOf 不数祖先废弃、桌面 L4 一批（面板两种宽度、真实图片判读）、U8 由人定（user-journey 已收线，见该节点批注）、design-context.md 加「用户图」节、norm-review-floor 第二条清单加五文件（人的清单）、§11 各节点的批注按 2026-12-02 草稿写入（graph-ops-2026-12-02.json，本文件集取代 graph-ops-design.json 的对应条）。"
+    },
+    {
+      "at": "2026-12-02T15:43:38.952Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "桌面 L4 第一批（2026-12-02，隔离实例，只走 DOM 触发）：验收 41 的 L4 半过了——单列（容器 547px）与分栏（1367px，744 + 609）各 0 截断、0 溢出；分栏下点一步，服务它的任务在另一半滚入视野，selected、linked、faded 与同源期望逐字段一致。仍欠要模型回合的部分（真实图片判读）。记录 .agents/tasks/desktop-l4-a/progress.md 第 2 项。"
     }
   ]
 }

@@ -1,0 +1,29 @@
+{
+  "id": "zc-metrics-window",
+  "type": "task",
+  "title": "指标板最近几天的账漏掉最后一份文件",
+  "why": "今天记下的事要到明天才出现在指标板上，前一段的账也少算最后一天，看板的人据此判断会偏",
+  "status": "approved",
+  "parent": "metrics",
+  "kind": "implement",
+  "body": "2026-12-02 桌面 L4 第一批在隔离实例上查出：`src/metrics/read.ts` 的 `journalFiles` 拿文件名的 UTC 日期与窗口端点 instant 的日期前缀比较（`date >= dateOf(to)` 即排除）；指标板「最近 7 天」的 `to` 是明天本地零点，在 UTC+8 是当天 16:00Z，`dateOf(to)` 就是今天，当天的 `events-<日期>.jsonl` 整份被排除，「前 7 天」同样丢掉窗尾那份。`readLog`（依据行）与 `checkLog` 两处都经它。任务书 `.agents/tasks/zc-1202/metrics-window.md`。",
+  "acceptance": [
+    "`journalFiles` 的过滤改成文件日的起止 instant 与窗口比：文件日 D 覆盖 [D 00:00Z, D+1 00:00Z)，整段不晚于 from 或整段不早于 to 才排除；多读进来的文件由逐事件的窗口过滤兜住",
+    "L2 钉住：to 落在当天 16:00Z 的窗口读到当天的文件；前一段窗口的窗尾文件不再丢；`readLog` 与 `checkLog` 两个调用点都有用例",
+    "门禁三道全绿，全量探针一次，数字写进进度文件；依据行列出的文件范围随过滤变化在 spec 里对得上"
+  ],
+  "nonGoals": [
+    "改窗口本身的定义（明天本地零点）",
+    "改写流水的文件命名"
+  ],
+  "history": [
+    {
+      "at": "2026-12-02T15:43:40.778Z",
+      "actor": "llm",
+      "op": "propose",
+      "reason": "桌面 L4 第一批查出读侧窗口过滤丢文件，编排方按人 2026-12-02「下面你就自己推进就好了，不用等我」的委托立任务",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "to": "approved"
+    }
+  ]
+}

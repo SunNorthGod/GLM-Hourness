@@ -277,6 +277,12 @@
           "note": "env-checks family green in the 626 floor; real desktop check execution with logs and board detail verified"
         }
       ]
+    },
+    {
+      "at": "2026-12-02T15:43:39.861Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "桌面 L4 第一批（2026-12-02，隔离实例，只走 DOM 触发）：超时行在计算层读到的上限是 limits.jsonl 最后一行（同源 timeoutLines 离线核对一致）。可见面桌面欠：env/timeouts 条目只进晨报与周报，循环板的检查格只在项目跑起来时重写，走到可见面要主 Agent 回合，本批红线禁止起回合。记录 .agents/tasks/desktop-l4-a/progress.md 第 4 项。"
     }
   ]
 }
