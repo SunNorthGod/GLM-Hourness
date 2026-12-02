@@ -132,8 +132,12 @@ export function scratchOnly(roots: readonly string[], context: RuleContext, ref:
     const keyed = pathKey(target)
     return keyed === prefix || keyed.startsWith(`${prefix}/`)
   })
+  // Each root counts as itself as well as through its repository's work trees:
+  // a task worker's session directory is its work tree (index.ts `rootsFor`
+  // takes the session cwd), and `worktreesOf` lists work trees only from a
+  // main checkout, so the work tree as a root would otherwise list nothing.
   const walkPrefixes = roots
-    .flatMap(root => workTreesOf(resolve(root)))
+    .flatMap(root => [resolve(root), ...workTreesOf(resolve(root))])
     .flatMap(tree => [WALK_TEST_DIR, WALK_OUT_DIR].map(dir => pathKey(resolve(tree, ...dir.split('/')))))
   const underWalkDirs = (target: string): boolean => walkPrefixes.some(prefix => {
     const keyed = pathKey(target)

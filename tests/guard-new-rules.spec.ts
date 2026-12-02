@@ -176,6 +176,13 @@ test('scratch-only: the walk test and output directories pass (user graph design
     assert.equal(detect(rule, write(join(root, ...WALK_OUT_DIR.split('/'), 'flow-1', 'shot.png'))).kind, 'allow', 'not a script extension: never judged')
     assert.equal(detect(rule, write(join(root, 'sub', ...WALK_TEST_DIR.split('/'), 'driver.mjs'))).kind, 'deny', 'a same-named directory deeper down is not the design\'s path')
     assert.equal(detect(rule, write(join(other, ...WALK_TEST_DIR.split('/'), 'driver.mjs'))).kind, 'deny', 'the same-named directory outside the workspace roots is judged as before')
+    // A task worker's session directory is its work tree itself (the guard row
+    // takes the session cwd as the root): the work tree as the root carries
+    // the same exemption, and a same-named directory deeper down does not.
+    const workerRule = scratchOnly([wt], { target: { exists: false }, tracked: ['README.md'] }, 'r-9')
+    assert.equal(detect(workerRule, write(join(wt, ...WALK_TEST_DIR.split('/'), 'driver.mjs'))).kind, 'allow', 'the work tree that is itself the root')
+    assert.equal(detect(workerRule, write(join(wt, ...WALK_OUT_DIR.split('/'), 'flow-1', 'gen.cjs'))).kind, 'allow', 'the walk job\'s output under the work tree that is the root')
+    assert.equal(detect(workerRule, write(join(wt, 'sub', ...WALK_TEST_DIR.split('/'), 'driver.mjs'))).kind, 'deny', 'a same-named directory deeper down under the work tree is not the design\'s path')
   }
   finally {
     rmSync(root, { recursive: true, force: true })
