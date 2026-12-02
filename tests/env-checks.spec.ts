@@ -157,7 +157,10 @@ test('on the fake runtime: a finding on a changed line, the fix, a quiet step, a
     assert.equal(existsSync(join(root, 'x')), false, 'nothing ran the $(…) in a name')
     assert.deepEqual(board.runs.map(run => [run.entry, run.outcome, run.exits]), [['env.checks-after-edit', 'reported', [0]], ['env.checks-after-edit', 'ran', [0]], ['env.checks-after-edit', 'ran', [0]]])
     const journal = await journalOf(root)
-    assert.deepEqual(journal.map(line => line.kind), ['value', 'run', 'value', 'run', 'run'], 'the ceiling first (no estimate), then the floor after the first run, unchanged after that')
+    // The five facts in order: the ceiling first (no estimate), the first run, the floor after the first run, then the remaining runs. A slower measured run legitimately moves the limit and writes one more value line between runs, so the tail tolerates them.
+    const kinds = journal.map(line => line.kind)
+    assert.deepEqual(kinds.slice(0, 3), ['value', 'run', 'value'], 'the ceiling first (no estimate), then the first run, then the floor after it')
+    assert.deepEqual(kinds.slice(3).filter(kind => kind === 'run'), ['run', 'run'], 'the second and third runs follow, whatever the values between them')
     dispose()
   })
 })
@@ -166,12 +169,18 @@ test('a real sleeper is stopped at its limit: the notice names the limit, its ba
   await withProject(['check slow lines 1s $ node slow.mjs {files} when *.txt'], async ({ root, ctx, board }) => {
     const checker = createChecker({ ctx, note: () => {}, recordRun: (run) => { board.runs.push({ ...run, entry: 'env.checks-after-edit' }) } })
     await writeFile(join(root, 'a.txt'), 'a\n')
-    const notice = await checker.step(stepOf(root, ['a.txt']))
-    assert.match(bodyOf(notice), /^slow did not finish: stopped after 5\.\d s \(limit 5 s, the floor: three times its estimate of 1 s is less; log \.llm\/env-checks\/s1\/\d{8}T\d{6}-tool-1-slow\.log\)\. It runs again after your next edit, with a limit of 15 s\.$/)
+    let notice = await checker.step(stepOf(root, ['a.txt']))
+    // On a saturated machine the step process's own timers starve and no single settle window is safe; the report then falls to the next step by design (the results splice), so the deferred form is polled for there (10 s more) and the same content is pinned.
+    for (let tries = 0; notice === undefined && tries < 40; tries++) {
+      await new Promise(resolve => setTimeout(resolve, 250))
+      notice = await checker.step(stepOf(root, []))
+    }
+    // The stop time is wall clock from the run's start to the tree's death, so it lands past 5.0 under load (6.1 s in a 60-run loaded loop, 6.1-6.4 s in other lanes' full chains); the exact limit and the journal's ms: 5000 below stay the exact pins.
+    assert.match(bodyOf(notice), /^slow did not finish: stopped after (?:[5-9]\d*|\d{2,})\.\d s \(limit 5 s, the floor: three times its estimate of 1 s is less; log \.llm\/env-checks\/s1\/\d{8}T\d{6}-tool-1-slow\.log\)\. It runs again after your next edit, with a limit of 15 s\.$/)
     const journal = await journalOf(root)
     assert.deepEqual(journal.map(line => line.kind), ['value', 'timeout', 'run'])
     assert.deepEqual(journal[2], { kind: 'run', at: journal[2]?.at, check: 'tool-1/slow', argv: journal[0]?.argv, ms: 5000, censored: true })
-    assert.match(board.runs[0]?.reason ?? '', /^slow: timeout 5s\/5\.\ds$/)
+    assert.match(board.runs[0]?.reason ?? '', /^slow: timeout 5s\/(?:[5-9]\d*|\d{2,})\.\ds$/)
     assert.equal(board.runs[0]?.outcome, 'failed')
   })
 })
@@ -403,8 +412,13 @@ test('the process slots: a third check waits and says so, one that waited too lo
     }, { slots, stepDeadlineMs: 50, queueWaitMs: 1_000 })
     assert.equal(await step(['a.txt']), 'lint has not started: it is queued behind 2 running checks. Its result arrives in a later step.')
     assert.deepEqual((await journalOf(fixture.root)).map(line => line.kind), ['value'], 'waiting is not a timeout')
-    await new Promise(resolve => setTimeout(resolve, 1_200))
-    assert.equal(await step([]), 'lint did not run: it waited 1 s behind 2 running checks and was dropped. It runs again after your next edit.')
+    // The drop fires on the 1 s wait timer; a loaded machine can fire it past the old fixed 1.2 s sleep (dlk lane's full-chain red), so poll for the sentence and keep its exact text.
+    let dropped: string | undefined
+    for (let tries = 0; tries < 50 && dropped === undefined; tries++) {
+      await new Promise(resolve => setTimeout(resolve, 100))
+      dropped = await step([])
+    }
+    assert.equal(dropped, 'lint did not run: it waited 1 s behind 2 running checks and was dropped. It runs again after your next edit.')
     const queue = (await journalOf(fixture.root)).at(-1)
     assert.ok(queue?.kind === 'queue')
     assert.deepEqual([queue.running, queue.session, queue.outcome], [2, 's1', 'not-run'])
