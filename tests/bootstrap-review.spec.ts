@@ -233,7 +233,7 @@ test('the checks refuse in order until the graph is whole (§7.2)', async () => 
     assert.match(missing.message, /norm-review-floor/)
   }
   // a goal without acceptance
-  await propose(ws, 'harness', { type: 'goal', title: '没验收的目标' })
+  await propose(ws, 'harness', { type: 'goal', title: '没定完成标准的目标' })
   await propose(ws, 'harness', { type: 'norm', id: 'norm-decision-tiers', title: '什么要问人', parent: 'goal-1', body: '不许碰：无' })
   await propose(ws, 'harness', { type: 'norm', id: 'norm-verify-tiers', title: '什么算验过', parent: 'goal-1', body: '花钱或独占：无' })
   await propose(ws, 'harness', { type: 'norm', id: 'norm-audit-trail', title: '怎么记账', parent: 'goal-1', body: '记进图' })
@@ -249,7 +249,7 @@ test('the checks refuse in order until the graph is whole (§7.2)', async () => 
   await propose(ws, 'harness', { type: 'question', title: '不许碰', parent: 'goal-1', body: `问题\n\n${takeoverAttachLine(`bootstrap:${takeover.id}:touch`)}`, ask: '哪里不许碰？', form: 'recommend', proposal: '记', reason: '照你的回答' })
   // the goal gets its acceptance, so the next refusal is the things' one
   const engine0 = openEngine(join(ws, 'docs', 'graph'))
-  const goalId = await byTitle(ws, '没验收的目标')
+  const goalId = await byTitle(ws, '没定完成标准的目标')
   const g0 = await loadGraph(join(ws, 'docs', 'graph'))
   assert.ok((await engine0.apply('harness', { op: 'edit', id: goalId, rev: g0.revisions.get(goalId), set: { acceptance: ['验收'] }, reason: '补验收' })).ok)
   const graph2 = await loadGraph(join(ws, 'docs', 'graph'))

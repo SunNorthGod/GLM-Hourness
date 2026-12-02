@@ -47,7 +47,7 @@ import { validateGraph } from './validate.ts'
 export interface EngineOptions {
   /** Clock for history timestamps; tests pin it. */
   readonly now?: () => Date
-  /** Phase of the writing check (plain.ts PLAIN_PHASE by default); tests pin the second phase before it is switched on. */
+  /** Phase of the writing check (plain.ts PLAIN_PHASE by default); tests pin 1 for the first phase and 2 for the second. */
   readonly plainPhase?: 1 | 2
 }
 

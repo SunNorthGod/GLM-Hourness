@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { runCli, type CliResult } from '../src/graph/cli.ts'
 import type { GraphNode } from '../src/graph/schema.ts'
 import { loadGraph } from '../src/graph/store.ts'
+import { PLAIN_PHASE } from '../src/graph/plain.ts'
 import { fixtureTest, seedAsHuman, type GraphAnswer } from './graph-helpers.ts'
 
 interface Run {
@@ -155,4 +156,18 @@ cliTest('bad command lines and unreadable input are usage errors with exit code 
   const malformed = await g.cli(['comment', '{"id": "task-1"}'])
   refused(malformed, 1, 'invalid', 'text')
   assert.equal((await g.node('task-1')).history.length, 1, 'nothing was written')
+})
+
+cliTest('the writing check is in the second phase (plain-ui 1.3 §5.3): a dirty propose or edit is refused with its field path and writes nothing, a clean edit passes unwarned', async g => {
+  assert.equal(PLAIN_PHASE, 2, 'the CLI reads PLAIN_PHASE; this pins the phase it runs under')
+  const proposed = await g.cli(['propose', JSON.stringify({ node: { type: 'task', title: 'M3 记一条', parent: 'task-1' }, reason: '拆' })])
+  refused(proposed, 1, 'invalid', 'node.title')
+  assert.match(proposed.out.error.message, /^node\.title breaks the writing rule code/)
+  assert.match(proposed.out.error.hint, /the human reads node\.title/)
+  refused(await g.cli(['edit', JSON.stringify({ id: 'task-1', rev: await g.rev('task-1'), set: { why: '调 graph_focus 之后' }, reason: '补' })]), 1, 'invalid', 'set.why')
+  assert.equal((await loadGraph(g.dir)).nodes.has('task-2'), false, 'a refused write leaves the graph alone')
+  const clean = await g.cli(['edit', JSON.stringify({ id: 'task-1', rev: await g.rev('task-1'), set: { why: '人能看懂这一步做什么' }, reason: '补' })])
+  assert.equal(clean.exitCode, 0, JSON.stringify(clean.out))
+  assert.equal((clean.out as { warnings?: readonly string[] }).warnings, undefined)
+  assert.equal((await g.node('task-1')).why, '人能看懂这一步做什么')
 })
