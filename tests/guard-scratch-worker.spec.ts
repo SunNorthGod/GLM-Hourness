@@ -18,7 +18,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { apply as guardApply } from '../src/guard/index.ts'
@@ -28,6 +28,7 @@ import { EXECUTE_SERVICE, type ExecuteService } from '../src/shared/execute-serv
 import type { AgentLike, ToolFinalResult } from '../src/shared/dsh-min.ts'
 import { execTool, fakeRuntime } from './fake-rc3.ts'
 import { gitSeed } from './execute-helpers.ts'
+import { removeRoot } from './tmp-dir.ts'
 
 const CHILD = 'hz-task-1-a1-abc123'
 const SCOPE = ['src/']
@@ -86,9 +87,8 @@ async function withWorker(attempt: ((worktree: string) => Attempt) | undefined, 
   }
   finally {
     forgetAttempt(CHILD)
-    // A denial's journal write (and the guard's git check-ignore before it) runs after the call settles.
-    await new Promise(resolve => setTimeout(resolve, 300))
-    rmSync(fixture.root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
+    // A denial's journal write (and the guard's git check-ignore before it) runs after the call settles; removeRoot rides it out instead of a fixed wait.
+    await removeRoot(fixture.root)
   }
 }
 
