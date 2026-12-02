@@ -3,7 +3,7 @@
   "type": "task",
   "title": "十车道合入后的交接文档与编排文档对账",
   "why": "十车道各自改了自己那段，交接文档的状态行与编排文档的循环板一节有几处停在合入前",
-  "status": "doing",
+  "status": "done",
   "parent": "docs-at-hand",
   "kind": "implement",
   "body": "HANDOFF §3 的循环板行按现状重写（默认条目五项、投递记宿主、叫醒失败改记、额度停住、用量读法、原因码收编），守卫行记走查目录例外与两笔热修，§3 与 §8 对账其余车道；ORCHESTRATION §18.5 的高峰两项归属按代码写准。任务书 .agents/tasks/zc-1202/docs-1202b.md。",
@@ -11,6 +11,12 @@
     "HANDOFF §3 循环板行与守卫行按 main 现状重写，每处改动注明依据的提交或代码",
     "ORCHESTRATION §18.5 的高峰两项归属与 src/loops、src/glm-prompt 的代码一致",
     "门禁三道全绿（文档有 spec 在读）"
+  ],
+  "evidence": [
+    {
+      "kind": "commit",
+      "ref": "6646e1cadf07c441725ba64bb9fe5a6a53f42bc6"
+    }
   ],
   "history": [
     {
@@ -29,6 +35,27 @@
       "relay": "好了，可以继续了",
       "from": "approved",
       "to": "doing"
+    },
+    {
+      "at": "2026-12-02T12:37:55.472Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "交回批注（2026-12-02，编排方读 .agents/tasks/zc-docs-1202b/progress.md）：任务书第 4 项（ORCHESTRATION §18.5 的 peak 两项归属）实读后原文即准，未改——loops.peak-start 是 self 条目、由规则行做（src/loops/defaults.ts），循环板只记 delegated 一条运行（src/loops/run.ts），GLM 会话的高峰提醒是 glm-prompt 行自己的步 notice（src/glm-prompt/peak-reminder.ts），与循环板这条无关。改了的是同条目里 loops.deps-after-merge 的「此刻没有谁声明」：执行行声明 trunk-advanced 与 outside-advance，且自 2026-11-07 起默认启用。§18.10 与 zc/loop-wake 的行为逐条对照无出入，只在 §18.9 的投递一组补 wake-failed。带日期的历史快照句（§2 的 spec 数、§8 的「90 种闭表」）任务书未点名，不动。"
+    },
+    {
+      "at": "2026-12-02T12:37:57.032Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "合入 main（合并 6646e1ca，树等于车道提交 5252dd7b）：HANDOFF §3 的 loops、guard、design 三行与 §8 的两行按 main 现状重写，§5 加第 32 条，§11 两处；ORCHESTRATION §18.5 的依赖灰显句改准，§18.9 补 wake-failed。peak 两项归属实读后原文即准，未改。车道门禁三道 exit 0（4158 过）；文档车道不跑探针。车道之后由 morning-windows 车道点名的两处过时句（DESIGN §2.6、HANDOFF 状态板块行）随 253d0d0a 改掉。",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "from": "doing",
+      "to": "done",
+      "evidence": [
+        {
+          "kind": "commit",
+          "ref": "6646e1cadf07c441725ba64bb9fe5a6a53f42bc6"
+        }
+      ]
     }
   ]
 }
