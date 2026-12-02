@@ -59,6 +59,8 @@ import type { LoopEmit } from './loop-link.ts'
 export const WALK_JOB_MS = 45 * 60_000
 /** Per-flow timeout for a `截图` or `终端` walk-review activation; tests pin it. */
 export const WALK_REVIEW_MS = 10 * 60_000
+/** Per-flow bound for writing the evidence (§2.7 step 3): past it the unwritten steps wait for the reconcile, the job does not wait. */
+export const WALK_WRITE_MS = 60_000
 
 /** Where a walk run's report and artifacts are copied, under `<exec>`; the evidence refs and the reviewer name these copies. */
 const WALK_RUNS_DIR = 'walks'
@@ -320,7 +322,8 @@ async function readJsonl<T>(file: string, keep: (value: object) => boolean): Pro
   return lines
 }
 
-async function readWalkLines(execDir: string): Promise<readonly WalkLine[]> {
+/** The lines of `<exec>/walks.jsonl`, oldest first; the reports read the runs of the period (§5.6). */
+export async function readWalkLines(execDir: string): Promise<readonly WalkLine[]> {
   return readJsonl<WalkLine>(join(execDir, WALKS_JOURNAL), value => typeof (value as { kind?: unknown }).kind === 'string')
 }
 
@@ -334,7 +337,8 @@ export interface WalkLimitLine {
   readonly at: string
 }
 
-async function readLimitLines(execDir: string): Promise<readonly WalkLimitLine[]> {
+/** The lines of `<exec>/walk-limits.jsonl`, oldest first; the reports read the caps' origin and changes (§5.6). */
+export async function readLimitLines(execDir: string): Promise<readonly WalkLimitLine[]> {
   return readJsonl<WalkLimitLine>(join(execDir, WALK_LIMITS_JOURNAL), value => typeof (value as { flow?: unknown }).flow === 'string' && typeof (value as { new?: unknown }).new === 'number')
 }
 
@@ -545,12 +549,21 @@ interface EvidenceTarget {
   readonly sessionId: string | undefined
 }
 
+/** The clock the evidence write's deadline reads: the pinned `now`, else the wall clock. */
+function writeClock(deps: Pick<WalkDeps, 'now'>): () => number {
+  const now = deps.now
+  return now === undefined ? Date.now : (): number => now().getTime()
+}
+
 /**
  * The evidence writes of one walked flow, per the one rule (§2.7 rules 1–5):
  * an unusable report or a timeout writes an exit 1 on the entry step alone, a
  * good report writes one entry per listed step (`judged` carries the
  * walk-review verdicts when the kind has them). `dir` is where the artifacts
- * are read (the run's copy). Returns every entry and the steps that landed.
+ * are read (the run's copy). The writes of one flow take at most
+ * `WALK_WRITE_MS`: past it the unwritten steps wait for the reconcile, the
+ * job does not wait (§2.7 step 3). Returns every entry and the steps that
+ * landed.
  */
 async function writeFlowEvidence(deps: Pick<WalkDeps, 'report' | 'now'>, target: EvidenceTarget, flow: FlowView, kind: string, command: string, dir: string, report: WalkReport, commandExit: number, judged: ReadonlyMap<string, { readonly ok: boolean, readonly why?: string }> | undefined): Promise<{ readonly entries: readonly EvidenceEntry[], readonly written: readonly string[] }> {
   if (!report.ok) {
@@ -563,8 +576,15 @@ async function writeFlowEvidence(deps: Pick<WalkDeps, 'report' | 'now'>, target:
     return { entries: [{ id: entry.id, exit: 1, result }], written: landed === 'failed' ? [] : [entry.id] }
   }
   const entries = stepExits(flow, report, commandExit, judged)
+  const clock = writeClock(deps)
+  const writeDeadline = clock() + WALK_WRITE_MS
   const written: string[] = []
-  for (const entry of entries) {
+  for (const [index, entry] of entries.entries()) {
+    if (index > 0 && clock() > writeDeadline) {
+      // §2.7 step 3: the first write always tries; past the deadline the rest waits for the reconcile.
+      for (const missed of entries.slice(index)) deps.report(target.sessionId, 'degraded', `走一遍的证据没写完就到了时限（步骤 ${missed.id}）；对账会补写`)
+      break
+    }
     const artifactPath = entry.artifact === undefined ? undefined : join(dir, entry.artifact)
     const digest = artifactPath === undefined ? undefined : await readFile(artifactPath).then(content => sha256HexOfBytes(content).slice(0, 8), () => undefined)
     const landed = await writeStepEvidence(deps, target.graphDir, entry.id, evidenceRef(kind, command, artifactPath), harnessNote(target.commit, digest, entry.result), entry.exit, evidenceReason(target.job, flow))
@@ -856,6 +876,17 @@ async function walkFlow(deps: WalkDeps, spec: WalkJobSpec, worktree: string, run
   await rm(reportDir, { recursive: true, force: true }).catch(() => undefined)
   const run = await runLine(command, worktree, join(runsDir, `${flow.flow.id}.log`), limit.ms, signal)
   const timedOut = run.problem?.startsWith('timed out') === true
+  if (timedOut) {
+    // The timeout rides the metrics journal too (§8.1, m7 ⑦): ids and integers only.
+    emitMetric({
+      event: 'execute.walk-timeout',
+      goal: toMetricsId(spec.goal.id),
+      job: toMetricsId(spec.job),
+      flow: toMetricsId(flow.flow.id),
+      limitMs: limit.ms,
+      elapsedMs: now().getTime() - started,
+    }, executeMetricWhere(spec.project, spec.sessionId))
+  }
   if (signal?.aborted) return flowEnd('not_run', undefined, 'the job was stopped')
   const report = await readWalkReport(worktree, flow, timedOut)
   if (!report.ok) {
@@ -950,8 +981,12 @@ export async function runWalkJob(deps: WalkDeps, spec: WalkJobSpec, signal: Abor
           for (const [index, flow] of spec.flows.entries()) {
             if (signal?.aborted) break
             const limit = limitOf(flow, lines)
+            // The flow's budget (§2.7 step 4): its command's cap, plus the review and the
+            // evidence-write bounds a `截图` or `终端` flow also spends under the lock.
+            const reviewMs = flow.spec.kind === '截图' || flow.spec.kind === '终端' ? WALK_REVIEW_MS : 0
+            const budgetMs = limit.ms + reviewMs + WALK_WRITE_MS
             const elapsed = now().getTime() - lockStart
-            if (index > 0 && elapsed + limit.ms > WALK_JOB_MS) {
+            if (index > 0 && elapsed + budgetMs > WALK_JOB_MS) {
               // The one time rule (§2.7 step 4): past the budget no new flow starts; the first flow of a job always starts.
               const reason = `the job has spent ${elapsed} ms of its ${WALK_JOB_MS} ms budget`
               results.push({ flow: flow.flow.id, outcome: 'not_run', limitMs: limit.ms, elapsedMs: 0 })

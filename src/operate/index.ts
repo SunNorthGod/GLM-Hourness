@@ -27,6 +27,7 @@ import { isMainAgentFor } from '../data/main-agent.ts'
 import { readAdvances, readChecks, runLine } from '../execute/check.ts'
 import { createGit, type Git } from '../execute/git.ts'
 import { readDrive } from '../execute/drive-log.ts'
+import { readLimitLines, readWalkLines } from '../execute/walk.ts'
 import { graphService } from '../graph/service.ts'
 import { loadGraph } from '../graph/store.ts'
 import type { LoadedGraph } from '../graph/parse.ts'
@@ -159,12 +160,14 @@ export function hournessReportTool(deps: OperateDeps): ToolDefinitionLike {
       const graph = await readGraph(deps.graphDirOf(typeof cwd === 'string' ? cwd : undefined))
       const root = typeof cwd === 'string' && cwd.length > 0 ? projectOf(cwd)?.root : undefined
       const execDir = root === undefined ? undefined : join(root, '.llm', 'execute')
-      const [checks, advances, drive] = execDir === undefined
-        ? [[] as const, [] as const, [] as const]
+      const [checks, advances, drive, walks, walkLimits] = execDir === undefined
+        ? [[] as const, [] as const, [] as const, [] as const, [] as const]
         : await Promise.all([
             readChecks(execDir).catch(() => [] as const),
             readAdvances(execDir).catch(() => [] as const),
             readDrive(execDir).catch(() => [] as const),
+            readWalkLines(execDir).catch(() => [] as const),
+            readLimitLines(execDir).catch(() => [] as const),
           ])
       const where = { ...(sessionId === undefined ? {} : { sessionId }), ...(typeof cwd === 'string' && cwd.length > 0 ? { dir: cwd } : {}) }
       const metrics = root === undefined
@@ -185,6 +188,8 @@ export function hournessReportTool(deps: OperateDeps): ToolDefinitionLike {
             advances,
             drive,
             effects,
+            walks,
+            walkLimits,
             ...(placeholders.length > 0 ? { placeholders } : {}),
           })
         : weeklyReport({

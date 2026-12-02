@@ -21,14 +21,26 @@
  * 条」 line. The report's own words pass the plain-words check (no 门禁, no
  * 验收, no 标定); node titles and reasons are the graph's data and are
  * quoted as recorded.
+ *
+ * A goal that carries a user graph says its progress by flow (user graph
+ * design 0.4.1 §5.6, m7-6): the goal line leads with the flow counts, one
+ * line per role names each flow's state word with the first gap of §2.6's
+ * table order in parentheses, the orphans and the next edges into dropped
+ * steps get their own lines, the walks of the period close the block — runs,
+ * timeouts, and the timeout caps that changed. A goal without a user graph
+ * renders exactly as before; a graph that cannot be derived says why in the
+ * goal's own line (§8.1).
  */
 import { derivedStage } from '../graph/execute-stage.ts'
+import { OUTDATED_LABEL, TYPE_LABELS, USER_STATE_LABELS } from '../graph/labels.ts'
 import type { LoadedGraph } from '../graph/parse.ts'
 import { reopenCount } from '../graph/reopen.ts'
 import type { GraphNode, Stage } from '../graph/schema.ts'
+import { userGraphOf, type FlowView, type Gap, type GapKey, type UserGraph } from '../graph/user-graph.ts'
 import type { AdvanceRecord } from '../execute/advance.ts'
 import type { DriveLine } from '../execute/drive-log.ts'
 import type { VerifiedCheck } from '../execute/check.ts'
+import type { WalkLimitLine, WalkLine } from '../execute/walk.ts'
 import type { StatusItem } from '../shared/status.ts'
 import type { AskSummary } from './morning-report.ts'
 import { effectCheckLines, type EffectCheck } from '../memory/effect.ts'
@@ -63,6 +75,10 @@ export interface FourAnswersInput {
   readonly effects?: readonly EffectCheck[] | undefined
   /** The display zone the rule-check lines word their days in, minutes east of UTC; default UTC+8, the reports' zone. */
   readonly offsetMinutes?: number | undefined
+  /** The lines of `<exec>/walks.jsonl` (src/execute/walk.ts readWalkLines), oldest first; the walk line of a user-graph goal reads them. */
+  readonly walks?: readonly WalkLine[] | undefined
+  /** The lines of `<exec>/walk-limits.jsonl` (src/execute/walk.ts readLimitLines), oldest first; the timeout caps' origin and the changed values read them. */
+  readonly walkLimits?: readonly WalkLimitLine[] | undefined
 }
 
 /** The design-loop stages in the words the report uses (no map like it exists; the stage row names one). */
@@ -135,8 +151,183 @@ function childrenOf(graph: LoadedGraph): Map<string, GraphNode[]> {
   return children
 }
 
-/** 一、目标：one line per open goal — its stage, its tasks done, the advances of the period that carried them. */
-function goalLines(graph: LoadedGraph, period: Period, advances: readonly AdvanceRecord[]): string[] {
+/** The open goals the goal section lists, in id order. */
+function openGoals(graph: LoadedGraph): readonly GraphNode[] {
+  return [...graph.nodes.values()]
+    .filter(node => node.type === 'goal' && (node.status === 'proposed' || node.status === 'approved' || node.status === 'doing'))
+    .sort((a, b) => (a.id < b.id ? -1 : 1))
+}
+
+/** One open goal with its user graph, or why the graph could not be derived (§8.1). */
+interface GoalUserView {
+  readonly goal: GraphNode
+  readonly ug?: UserGraph
+  readonly unreadable?: string
+}
+
+/** The user-graph views of the open goals that carry one, in the goals' order; a derivation that throws names why and the goal falls back to its plain line. */
+function userViews(graph: LoadedGraph): readonly GoalUserView[] {
+  const out: GoalUserView[] = []
+  for (const goal of openGoals(graph)) {
+    try {
+      const ug = userGraphOf(graph, goal)
+      if (ug.present) out.push({ goal, ug })
+    }
+    catch (error) {
+      out.push({ goal, unreadable: error instanceof Error ? error.message : String(error) })
+    }
+  }
+  return out
+}
+
+/** The word a flow's state carries (§6.5): a built flow whose connected work moved after its last walk reads 做完了，要重走. */
+function flowWord(view: FlowView): string {
+  const stale = view.state === 'built' && view.steps.some(step => step.step.status === 'approved' && step.outdated)
+  return stale ? OUTDATED_LABEL : USER_STATE_LABELS[view.state]
+}
+
+/** The fixed parenthetical word of a gap (§6.5 晨报括号里的字); the other keys carry the title of the node they name. */
+const GAP_FIXED_WORDS: Readonly<Partial<Record<GapKey, string>>> = {
+  'flow:empty': '还没有步骤',
+  'flow:entry': '找不到起点',
+  'flow:no-walk': '没写怎么走一遍',
+  'flow:no-test': '还没有人写测试',
+  'flow:too-long': '步骤太多',
+}
+
+/** The morning report's word for one gap: the fixed phrase, or the named node's title in 「」. */
+function gapWord(ug: UserGraph, gap: Gap): string {
+  const fixed = GAP_FIXED_WORDS[gap.key]
+  if (fixed !== undefined) return fixed
+  const title = gap.nodes.map(id => ug.graph.nodes.get(id)?.title).find(found => found !== undefined) ?? ''
+  return `「${title}」`
+}
+
+/** The flow's first gap in §2.6's table order, as the parenthetical word; the goal-level keys belong to no flow and are listed on their own lines. */
+function firstGapWord(ug: UserGraph, view: FlowView): string | undefined {
+  const ids = new Set([view.flow.id, ...view.steps.map(step => step.step.id)])
+  const gap = ug.gaps.find(gap => gap.nodes.some(id => ids.has(id)))
+  return gap === undefined ? undefined : gapWord(ug, gap)
+}
+
+/** One flow in its role's line: the state word, the first gap in parentheses (§5.6's sample). */
+function flowEntry(ug: UserGraph, view: FlowView): string {
+  const gap = firstGapWord(ug, view)
+  return `${view.flow.title} ${flowWord(view)}${gap === undefined ? '' : `（${gap}）`}`
+}
+
+/** The order the goal line counts flows in: the settled states first, then the waiting and the shapeless ones (§5.6's sample). */
+const FLOW_COUNT_WORDS: readonly string[] = [
+  USER_STATE_LABELS.walked, USER_STATE_LABELS.failed, OUTDATED_LABEL, USER_STATE_LABELS.built,
+  USER_STATE_LABELS.unserved, USER_STATE_LABELS.planned, USER_STATE_LABELS.building, USER_STATE_LABELS.proposed, USER_STATE_LABELS.empty,
+]
+
+/** The goal's lead line: how many flows, and how many sit in each state (§5.6's sample). */
+function flowCountLine(ug: UserGraph): string {
+  const views = ug.roles.flatMap(role => role.flows)
+  const counts = new Map<string, number>()
+  for (const view of views) counts.set(flowWord(view), (counts.get(flowWord(view)) ?? 0) + 1)
+  const parts = FLOW_COUNT_WORDS.filter(word => (counts.get(word) ?? 0) > 0).map(word => `${counts.get(word)} ${word}`)
+  return `- ${ug.goal.title} · ${views.length} 条流程${parts.length === 0 ? '' : `：${parts.join(' · ')}`}`
+}
+
+/** The orphan works of the goal (§5.6): one line, the works with their type label, the ones whose steps were dropped named so. */
+function orphanLine(ug: UserGraph): string | undefined {
+  const orphans = ug.gaps.filter(gap => gap.key === 'work:orphan')
+  if (orphans.length === 0) return undefined
+  const entries = orphans.map((gap) => {
+    const node = ug.graph.nodes.get(gap.nodes[0] ?? '')
+    const label = node === undefined ? '' : TYPE_LABELS[node.type]
+    return `${label}「${node?.title ?? ''}」${gap.reason === 'steps-dropped' ? '（服务的步骤都不要了）' : ''}`
+  })
+  return `- 不服务任何步骤的活：${entries.join('；')}`
+}
+
+/** One line per step whose next edge points into a dropped or replaced step (§5.6). */
+function nextDroppedLines(ug: UserGraph): readonly string[] {
+  return ug.gaps.filter(gap => gap.key === 'step:next-dropped').map((gap) => {
+    const step = ug.graph.nodes.get(gap.nodes[0] ?? '')
+    const flow = step?.parent === undefined ? undefined : ug.graph.nodes.get(step.parent)
+    return `- 指向已不要的步骤的连线：${flow?.title ?? ''} › ${step?.title ?? ''}`
+  })
+}
+
+/** The flows whose latest walk sits in the period and passed (§5.6 本期走通). */
+function walkedThisPeriod(ug: UserGraph, period: Period): readonly string[] {
+  return ug.roles.flatMap(role => role.flows).filter((view) => {
+    const times = view.steps.flatMap(step => step.lastWalk === undefined ? [] : [Date.parse(step.lastWalk.at)])
+    const last = Math.max(...times)
+    return view.state === 'walked' && times.length > 0 && inPeriod(period, new Date(last).toISOString())
+  }).map(view => view.flow.title)
+}
+
+/** The flow id to its title, for the journal's lines. */
+function flowTitles(ug: UserGraph): ReadonlyMap<string, string> {
+  return new Map(ug.roles.flatMap(role => role.flows).map(view => [view.flow.id, view.flow.title]))
+}
+
+/** Where a timeout cap came from, as the report words it: the latest change of that flow at or before the run; no record reads as the estimate. */
+function limitSource(limits: readonly WalkLimitLine[] | undefined, flowId: string, at: string | undefined): string {
+  const change = (limits ?? []).filter(line => line.flow === flowId && (at === undefined || Date.parse(line.at) <= Date.parse(at))).at(-1)
+  return change !== undefined && change.source === 'harness' ? '实测' : '预计'
+}
+
+/** The walk line of the goal (§5.6): the runs of the period and the timeouts, each naming its cap, where the cap came from, and how long it took. */
+function walkLine(ug: UserGraph, period: Period, walks: readonly WalkLine[] | undefined, limits: readonly WalkLimitLine[] | undefined): string | undefined {
+  if (walks === undefined) return undefined
+  const titles = flowTitles(ug)
+  const jobs = new Map(walks.filter(line => line.kind === 'start').map(line => [line.job, line.goal]))
+  const ends = walks.filter((line): line is Extract<WalkLine, { readonly kind: 'flow-end' }> => line.kind === 'flow-end')
+  const runs = ends.filter(line => line.outcome !== 'not_run' && inPeriod(period, line.at) && jobs.get(line.job) === ug.goal.id && titles.has(line.flow))
+  if (runs.length === 0) return undefined
+  const timeouts = runs.filter(line => line.outcome === 'timeout')
+  const words = timeouts.slice(0, DETAIL_MAX).map(line => `${titles.get(line.flow)}：上限 ${Math.round(line.limitMs / 1000)} 秒（${limitSource(limits, line.flow, line.at)}），实际 ${Math.round(line.elapsedMs / 1000)} 秒，原因写在日志里`)
+  if (timeouts.length > DETAIL_MAX) words.push(`还有 ${timeouts.length - DETAIL_MAX} 条`)
+  return `- 走一遍：本期 ${runs.length} 次，超时 ${timeouts.length} 次${words.length === 0 ? '' : `（${words.join('；')}）`}`
+}
+
+/** The lines the changed timeout caps carry (§5.6): old value, new value and the basis, per change of the period. */
+function limitChangedLines(ug: UserGraph, period: Period, limits: readonly WalkLimitLine[] | undefined): readonly string[] {
+  if (limits === undefined) return []
+  const titles = flowTitles(ug)
+  const words = limits
+    .filter(line => inPeriod(period, line.at) && titles.has(line.flow))
+    .map(line => `- ${titles.get(line.flow)} 的走一遍上限改过：${line.old === null ? '还没定' : `${Math.round(line.old / 1000)} 秒`} → ${Math.round(line.new / 1000)} 秒，依据 ${line.basis}`)
+  return capped(words)
+}
+
+/** The goal's flow block (§5.6): the flow counts, a line per role, the orphans, the dropped next edges, the walks of the period — the dev line follows after the block. */
+function flowBlockLines(view: GoalUserView, period: Period, walks: readonly WalkLine[] | undefined, limits: readonly WalkLimitLine[] | undefined): readonly string[] {
+  if (view.ug === undefined) return [`- 用户图读不出：${view.unreadable ?? ''}`]
+  const ug = view.ug
+  const lines: string[] = [flowCountLine(ug)]
+  for (const role of ug.roles) {
+    if (role.flows.length === 0) continue
+    lines.push(`- ${role.role.title}：${role.flows.map(flow => flowEntry(ug, flow)).join('；')}`)
+  }
+  const orphan = orphanLine(ug)
+  if (orphan !== undefined) lines.push(orphan)
+  lines.push(...nextDroppedLines(ug))
+  const walked = walkedThisPeriod(ug, period)
+  if (walked.length > 0) lines.push(`- 本期走通：${walked.join('、')}`)
+  const walk = walkLine(ug, period, walks, limits)
+  if (walk !== undefined) lines.push(walk)
+  lines.push(...limitChangedLines(ug, period, limits))
+  return lines
+}
+
+/** The gap counts of the plan section (§5.6): the unserved steps, the orphan works and the dropped next edges of one goal, when any stands. */
+function gapCountLine(ug: UserGraph): string | undefined {
+  const count = (key: GapKey): number => ug.gaps.filter(gap => gap.key === key).length
+  const unserved = count('step:unserved')
+  const orphans = count('work:orphan')
+  const dropped = count('step:next-dropped')
+  if (unserved + orphans + dropped === 0) return undefined
+  return `- 缺口：没人负责 ${unserved} 步、不服务任何步骤的活 ${orphans} 件、指向已不要的步骤的连线 ${dropped} 条`
+}
+
+/** 一、目标：one line per open goal — its stage, its tasks done, the advances of the period that carried them; a goal with a user graph leads with its flow block (§5.6). */
+function goalLines(graph: LoadedGraph, period: Period, advances: readonly AdvanceRecord[], views: readonly GoalUserView[], walks: readonly WalkLine[] | undefined, limits: readonly WalkLimitLine[] | undefined): string[] {
   const children = childrenOf(graph)
   const tasksUnder = (id: string): Set<string> => {
     const ids = new Set<string>()
@@ -150,10 +341,9 @@ function goalLines(graph: LoadedGraph, period: Period, advances: readonly Advanc
     return ids
   }
   const lines: string[] = []
-  const goals = [...graph.nodes.values()]
-    .filter(node => node.type === 'goal' && (node.status === 'proposed' || node.status === 'approved' || node.status === 'doing'))
-    .sort((a, b) => (a.id < b.id ? -1 : 1))
-  for (const goal of goals) {
+  for (const goal of openGoals(graph)) {
+    const view = views.find(candidate => candidate.goal.id === goal.id)
+    if (view !== undefined) lines.push(...flowBlockLines(view, period, walks, limits))
     const tasks = tasksUnder(goal.id)
     const done = [...tasks].filter(id => graph.nodes.get(id)?.status === 'done').length
     const merged = advances.filter(advance => advance.ok === true && inPeriod(period, advance.at) && (advance.tasks ?? []).some(task => tasks.has(task))).length
@@ -162,8 +352,8 @@ function goalLines(graph: LoadedGraph, period: Period, advances: readonly Advanc
   return lines
 }
 
-/** 二、规划：the tasks the agent added and dropped, and the reopens, of the period. */
-function planLines(graph: LoadedGraph, period: Period): string[] {
+/** 二、规划：the tasks the agent added and dropped, the reopens, and the user graphs' gap counts (§5.6), of the period. */
+function planLines(graph: LoadedGraph, period: Period, views: readonly GoalUserView[]): string[] {
   const inRange = (at: string | undefined): boolean => inPeriod(period, at)
   const added: string[] = []
   let dropped = 0
@@ -185,6 +375,11 @@ function planLines(graph: LoadedGraph, period: Period): string[] {
   if (reopens > 0) {
     const names = reworked.length <= DETAIL_MAX ? reworked.join('、') : `${reworked.slice(0, DETAIL_MAX).join('、')}等 ${reworked.length} 个节点`
     lines.push(`- 返工（重开）${reopens} 次：${names}`)
+  }
+  for (const view of views) {
+    if (view.ug === undefined) continue
+    const gap = gapCountLine(view.ug)
+    if (gap !== undefined) lines.push(gap)
   }
   return lines
 }
@@ -294,14 +489,15 @@ export function fourAnswers(input: FourAnswersInput): string {
   if (now.length > 0) lines.push('', '## 现在', ...now)
 
   lines.push('', '## 一、目标')
+  const views = graph === undefined ? [] : userViews(graph)
   if (graph === undefined) lines.push(`- 项目图读不到：${unreadable ?? ''}`)
   else {
-    const goals = goalLines(graph, period, input.advances ?? [])
+    const goals = goalLines(graph, period, input.advances ?? [], views, input.walks, input.walkLimits)
     lines.push(...(goals.length === 0 ? ['- 无进行中的目标'] : goals))
   }
 
   lines.push('', '## 二、规划')
-  lines.push(...(graph === undefined ? ['- 项目图读不到'] : planLines(graph, period)))
+  lines.push(...(graph === undefined ? ['- 项目图读不到'] : planLines(graph, period, views)))
 
   lines.push('', '## 三、理由')
   lines.push(...(graph === undefined ? ['- 项目图读不到'] : reasonLines(graph, period)))

@@ -39,7 +39,7 @@ import { setMetricSink, type MetricEvent } from '../src/execute/metrics.ts'
 import {
   buildCovers, limitOf, modelTakesImages, pendingWalks, readWalkReport, reconcileWalks,
   runWalkJob, stepExits, walkAgreementOf, walkBlockers, walkBriefLines, walkCommitsOf,
-  WALK_JOB_MS, WALK_REVIEW_MS, WALK_REVIEW_SCHEMA,
+  WALK_JOB_MS, WALK_REVIEW_MS, WALK_REVIEW_SCHEMA, WALK_WRITE_MS,
   type WalkDeps, type WalkJobSpec, type WalkLimitLine, type WalkLine, type WalkOutcome, type WalkReport, type WalkStart,
 } from '../src/execute/walk.ts'
 import type { LiveAgentLike, SubagentActivation } from '../src/shared/dsh-min.ts'
@@ -371,8 +371,8 @@ interface Rig {
 }
 
 interface RigOptions {
-  /** The merge gate's walk line; the walk command the flows run. */
-  readonly walkLine?: string
+  /** The merge gate's walk line(s); the walk command the flows run. */
+  readonly walkLine?: string | readonly string[]
   readonly flows?: readonly FlowPlan[]
   readonly now?: () => Date
   readonly start?: WalkStart
@@ -400,11 +400,11 @@ async function linkEntry(repo: TestRepo, flowId: string, to: string): Promise<vo
 async function walkRig(options: RigOptions = {}): Promise<Rig> {
   const repo = testRepo()
   const trunk = repo.commit({ 'walk-driver.mjs': DRIVER }, 'walk driver')
-  const walkLine = options.walkLine ?? '`walk 命令 $ node walk-driver.mjs {flow}`'
+  const walkLines = options.walkLine === undefined ? ['`walk 命令 $ node walk-driver.mjs {flow}`'] : typeof options.walkLine === 'string' ? [options.walkLine] : [...options.walkLine]
   const flows = options.flows ?? [{ id: 'flow-1', title: '记一笔', body: COMMAND_BODY, steps: ['step-1', 'step-2'] }]
   const nodes: Record<string, unknown>[] = [
     { type: 'goal', id: 'goal-1', title: '记事本', acceptance: ['记事本能用'] },
-    { type: 'norm', id: 'norm-merge-gate', title: '合入前检查', parent: 'goal-1', acceptance: ['`npm test` 通过', walkLine] },
+    { type: 'norm', id: 'norm-merge-gate', title: '合入前检查', parent: 'goal-1', acceptance: ['`npm test` 通过', ...walkLines] },
     { type: 'role', id: 'role-1', title: '记笔记的人', parent: 'goal-1' },
   ]
   for (const plan of flows) {
@@ -585,6 +585,10 @@ test('a walk past its cap is killed with its process tree, reads as timeout, and
     const end = (await flowEndsOf(r)).at(-1)
     assert.deepEqual([end?.outcome, end?.limitMs], ['timeout', 10_000], 'the estimate 1 s times three lands on the 10 s floor')
     assert.match(end?.reason ?? '', /^the walk command of flow-slow timed out/)
+    const timeout = r.metrics.find(event => event.event === 'execute.walk-timeout')
+    assert.ok(timeout !== undefined && timeout.event === 'execute.walk-timeout', 'the timeout rides the metrics journal (§8.1, m7 ⑦)')
+    assert.deepEqual([timeout.goal, timeout.job, timeout.flow, timeout.limitMs], ['goal-1', r.spec.job, 'flow-slow', 10_000], 'ids and integers only')
+    assert.ok(timeout.elapsedMs >= 10_000 - 2000, `the elapsed time covers the run: ${String(timeout.elapsedMs)} ms`)
     const limits = readFileSync(join(r.execDir, 'walk-limits.jsonl'), 'utf8').split('\n').filter(line => line.trim() !== '').map(line => JSON.parse(line) as WalkLimitLine)
     assert.deepEqual(limits.map(entry => [entry.flow, entry.old, entry.new, entry.source]), [['flow-slow', null, 10_000, 'agent']], 'every change of a cap is journaled')
   }
@@ -611,6 +615,60 @@ test('past its budget the job starts no new flow: the first flow always runs, th
     const done = r.emitted.at(-1)
     assert.ok(done !== undefined && done.event === 'hourness.walk-done')
     assert.deepEqual(done.payload.flows, ['flow-a passed', 'flow-b not_run'])
+  }
+  finally {
+    r.dispose()
+  }
+})
+
+test('the budget counts the review and the evidence write (§2.7 step 4): a 终端 flow whose cap alone would fit waits once its review term crosses the line, the same schedule runs a 命令 flow', async () => {
+  assert.equal(WALK_REVIEW_MS, 10 * 60_000)
+  assert.equal(WALK_WRITE_MS, 60_000)
+  const minuteClock = (): { readonly now: () => Date } => {
+    let ticks = 0
+    return { now: (): Date => new Date(Date.now() + (ticks++) * 60_000) }
+  }
+  const terminal = await walkRig({
+    walkLine: ['`walk 命令 $ node walk-driver.mjs {flow}`', '`walk 终端 $ node walk-driver.mjs {flow}`'],
+    flows: [twoSteps('flow-a', COMMAND_BODY, 'step-1', 'step-2'), { id: 'flow-b', body: '走法：终端 · 预计 600 秒', steps: ['step-3', 'step-4'] }],
+    ...minuteClock(),
+  })
+  try {
+    await terminal.run()
+    const ends = await flowEndsOf(terminal)
+    assert.deepEqual(ends.map(end => [end.flow, end.outcome]), [['flow-a', 'passed'], ['flow-b', 'not_run']], '30 min cap + 10 min review + 60 s write is past the 45 min line: the 终端 flow waits, the lock stays within its bound')
+  }
+  finally {
+    terminal.dispose()
+  }
+  const command = await walkRig({
+    flows: [twoSteps('flow-a', COMMAND_BODY, 'step-1', 'step-2'), { id: 'flow-b', body: '走法：命令 · 预计 600 秒', steps: ['step-3', 'step-4'] }],
+    ...minuteClock(),
+  })
+  try {
+    await command.run()
+    const ends = await flowEndsOf(command)
+    assert.equal(ends[1]?.flow, 'flow-b')
+    assert.notEqual(ends[1]?.outcome, 'not_run', 'without the review term the same schedule starts the flow')
+  }
+  finally {
+    command.dispose()
+  }
+})
+
+test('the evidence writes stop at the write deadline (§2.7 step 3): the steps past WALK_WRITE_MS wait for the reconcile, the job releases the lock', async () => {
+  let ticks = 0
+  const now = (): Date => new Date(Date.now() + (ticks++) * 60_000)
+  const r = await walkRig({ flows: [twoSteps('flow-1', COMMAND_BODY, 'step-1', 'step-2')], now })
+  try {
+    await r.run()
+    assert.equal((await r.walkHistory('step-1')).length, 1, 'the first write always tries')
+    assert.equal((await r.walkHistory('step-2')).length, 0, 'past the deadline the next step waits for the reconcile')
+    assert.ok(r.reports.some(reason => reason.includes('走一遍的证据没写完就到了时限（步骤 step-2）')), `the missed step is named for the reconcile: ${JSON.stringify(r.reports)}`)
+    const lines = await r.journal()
+    assert.deepEqual(lines.map(line => line.kind), ['start', 'flow-end', 'end'], 'a partial write journals no evidence line')
+    const done = r.emitted.at(-1)
+    assert.ok(done !== undefined && done.event === 'hourness.walk-done', 'the job still ends and wakes the main agent')
   }
   finally {
     r.dispose()
