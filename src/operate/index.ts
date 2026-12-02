@@ -261,7 +261,7 @@ export function apply(ctx: OperateContext, _config = {}): () => void {
   }
   else toolsNote = '宿主没有 inject，报告行的工具拿不到工具服务'
 
-  /** Hand the two time entries over; `problem` names a service whose shape is wrong. The same source replaces its own hand-over whole. */
+  /** Hand the three time entries over; `problem` names a service whose shape is wrong. The same source replaces its own hand-over whole. */
   const handOver = (found: LoopsService | undefined, problem?: string): void => {
     if (found === undefined) {
       boardNote = problem === undefined ? '循环板不在：晨报、周报与巡检不会到点出现' : `循环板接口与报告行不符：${problem}`
