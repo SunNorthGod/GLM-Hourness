@@ -3,7 +3,7 @@
   "type": "task",
   "title": "指标板最近几天的账漏掉最后一份文件",
   "why": "今天记下的事要到明天才出现在指标板上，前一段的账也少算最后一天，看板的人据此判断会偏",
-  "status": "approved",
+  "status": "done",
   "parent": "metrics",
   "kind": "implement",
   "body": "2026-12-02 桌面 L4 第一批在隔离实例上查出：`src/metrics/read.ts` 的 `journalFiles` 拿文件名的 UTC 日期与窗口端点 instant 的日期前缀比较（`date >= dateOf(to)` 即排除）；指标板「最近 7 天」的 `to` 是明天本地零点，在 UTC+8 是当天 16:00Z，`dateOf(to)` 就是今天，当天的 `events-<日期>.jsonl` 整份被排除，「前 7 天」同样丢掉窗尾那份。`readLog`（依据行）与 `checkLog` 两处都经它。任务书 `.agents/tasks/zc-1202/metrics-window.md`。",
@@ -16,6 +16,12 @@
     "改窗口本身的定义（明天本地零点）",
     "改写流水的文件命名"
   ],
+  "evidence": [
+    {
+      "kind": "commit",
+      "ref": "13d94252377f4999b42c4dcebd73fd60fb2a45d2"
+    }
+  ],
   "history": [
     {
       "at": "2026-12-02T15:43:40.778Z",
@@ -24,6 +30,27 @@
       "reason": "桌面 L4 第一批查出读侧窗口过滤丢文件，编排方按人 2026-12-02「下面你就自己推进就好了，不用等我」的委托立任务",
       "relay": "下面你就自己推进就好了，不用等我",
       "to": "approved"
+    },
+    {
+      "at": "2026-12-02T16:50:55.585Z",
+      "actor": "llm",
+      "op": "comment",
+      "text": "交回批注（2026-12-03，编排方读 .agents/tasks/zc-metrics-window/progress.md 与分支 diff 实读）：一、行为变化里有一处要人知道：指标板「未正常退出」的计数从此如实显示当天闲了十分钟以上、没写 stop 的写入者（之前这类写入者所在的当天文件根本没被读，所以不显示）；崩溃与空闲存活从文件上分不开，自查与健康此前就这样报，车道没有另加活进程宽免。二、readLog 的事件窗口用字符串序比较，与 calc 的 inWindow 同一口径；带非 Z 偏移量的 --from/--to 在 calc 层本来就比较错，本车道没有扩大改动面。三、编排方补看的一处边角：dayJoins 用 Date.parse 解端点，端点解析不出时（NaN）会把所有文件排除，旧的字符串比较不会；命令行与调用方给的端点都是合法 instant 或日期，暂不改，记在这里。四、定向探针 --only metrics 的 21/22：唯一红「quota: none of the 0 model requests」是 runner 部分跑的构造性红（quota 扫描在 run-probe.mjs 约 4474 行取 requests.jsonl，metrics 场景约 5686 行才 boot），main 上同一命令同样红；全量探针 653/653。"
+    },
+    {
+      "at": "2026-12-02T16:50:56.418Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "快进合入 main（车道 tip 13ffa525，main 的树等于它）：src/metrics/read.ts 的 journalFiles 按文件日的起止 instant 与窗口相交取文件，readLog 给了窗口时只返回 at 在 [from, to) 内的事件，basis 仍记每个文件读到的行数；checkLog 的文件集随之下沉到窗尾那份，发现按文件整份报，还在写的写入者由既有的十分钟安静判据排除。L2 五支（窗尾读到当天文件、前窗窗尾不丢且窗外行不进 events、basis 含窗头文件、checkLog 对还在写的写入者、板上当窗计数），文档三处整条重写（ORCHESTRATION 10.6 读取与核对、设计 0.4 的 7.1、HANDOFF 第 5 节第 33 条）。车道门禁三道 exit 0（4171 过，棘轮 eslint 57 / knip 18 / jscpd 1 持平），全量探针 653/653；定向 metrics 21/22 的唯一红是 runner 部分跑的构造性红（quota 扫描在场景 boot 之前求值），main 上同命令同红（见批注）。",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "from": "approved",
+      "to": "done",
+      "evidence": [
+        {
+          "kind": "commit",
+          "ref": "13d94252377f4999b42c4dcebd73fd60fb2a45d2"
+        }
+      ]
     }
   ]
 }
