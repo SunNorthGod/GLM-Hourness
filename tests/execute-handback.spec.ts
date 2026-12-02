@@ -921,7 +921,10 @@ test('an acceptance verdict on another commit is voided and re-dispatched with t
   try {
     const first = await rig1.review('why this model')
     await until(() => rig1.starts.length === 2, 'the voided round was re-dispatched')
-    await processed(rig1.starts[1].childId)
+    const second = rig1.starts[1].childId
+    await processed(second)
+    // The re-dispatch's comment is written after the activation it names (§3.1.2 step 10), and the second round's processing can end before that write lands: wait for the comment itself, not for the processing's end.
+    await until(async () => harnessTexts(await rig1.goal()).some(text => text.startsWith(`第 2 次派发 · ${second} · `)), 'the re-dispatch comment landed on the goal')
     assert.deepEqual(rig1.starts.map(start => start.model), ['probe-review', 'probe-review'])
     const texts = harnessTexts(await rig1.goal())
     assert.ok(texts.some(text => text.startsWith(`审查作废 · ${first} · the verdict names commit deadbeef0000, not the trunk commit`)), `no void comment: ${texts.join(' | ')}`)
