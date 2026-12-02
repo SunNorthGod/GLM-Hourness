@@ -23,16 +23,38 @@
  * such a worker and the target lies inside its task's write scope or its
  * approved plan's paths, and passes `approvedScope: true` only then; every
  * other caller and target is judged as before.
+ *
+ * Another exemption (user graph design 0.4.1 §2.7, §11 m4 ③): the end-to-end
+ * walk test code lives in `tests/walk/` and the harness's walk job writes its
+ * reports into `.hourness/walk/` — kept code and produced output, not
+ * one-offs. A new script directly under either directory of a workspace root
+ * or of one of the root's repository's registered work trees (a worker writes
+ * the walk tests in its task work tree, the walk command runs in the gate
+ * work tree; project-root.ts's one-project reading) passes; same-named
+ * directories anywhere else are judged as before. The rule still judges
+ * created scripts only, as it always did.
  */
 import { readdir, stat } from 'node:fs/promises'
 import { basename, dirname, extname, join, relative, resolve } from 'node:path'
-import { checkoutRootOf } from '../data/project-root.ts'
+import { cachedWorktrees, checkoutRootOf } from '../data/project-root.ts'
 import { fileToolTargetOf, type Correction, type GuardRule, type RuleVerdict, type ToolCall } from './rules.ts'
 import { pathKey } from './mention.ts'
 import type { RuleContext } from './context.ts'
 
 /** The scratch area, relative to the workspace root (or a worker's work tree root). */
 export const SCRATCH_DIR = '.llm/scratch'
+
+/**
+ * The walk directories the scratch-only rule does not judge (user graph
+ * design 0.4.1 §2.7, §11 m4 ③), each relative to a workspace root or one of
+ * its repository's work trees: the end-to-end walk test code (`tests/walk/`)
+ * and the walk job's output (`.hourness/walk/`).
+ */
+export const WALK_TEST_DIR = 'tests/walk'
+export const WALK_OUT_DIR = '.hourness/walk'
+
+/** The work trees of a root's repository, read at most once a minute (the gates' shared reader). */
+const workTreesOf = cachedWorktrees(() => Date.now())
 
 /** At most this many file paths are listed; `total` says how many there are. */
 const SCRATCH_LIST_LIMIT = 200
@@ -110,6 +132,13 @@ export function scratchOnly(roots: readonly string[], context: RuleContext, ref:
     const keyed = pathKey(target)
     return keyed === prefix || keyed.startsWith(`${prefix}/`)
   })
+  const walkPrefixes = roots
+    .flatMap(root => workTreesOf(resolve(root)))
+    .flatMap(tree => [WALK_TEST_DIR, WALK_OUT_DIR].map(dir => pathKey(resolve(tree, ...dir.split('/')))))
+  const underWalkDirs = (target: string): boolean => walkPrefixes.some(prefix => {
+    const keyed = pathKey(target)
+    return keyed === prefix || keyed.startsWith(`${prefix}/`)
+  })
   return {
     id: 'scratch-only',
     detect(call) {
@@ -123,6 +152,10 @@ export function scratchOnly(roots: readonly string[], context: RuleContext, ref:
       if (context.target === undefined || context.target.exists !== false) return ALLOW
       if (!SCRIPT_EXTENSIONS.has(extname(basename(target)).toLowerCase())) return ALLOW
       if (underScratch(target)) return ALLOW
+      // The walk directories (user graph design 0.4.1 §2.7): a new script
+      // under the kept end-to-end walk tests or the walk job's output is not
+      // a one-off; same-named directories elsewhere are judged as before.
+      if (underWalkDirs(target)) return ALLOW
       // A directory that already holds tracked files of the same extension is
       // a source tree: the file is a module among its own kind (design §4.5).
       // An unknown tracked list — no checkout above the target, or `git

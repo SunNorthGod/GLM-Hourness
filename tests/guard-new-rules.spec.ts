@@ -17,7 +17,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { checkerConfigOnly } from '../src/guard/checker-config.ts'
 import { prepareContext, type ContextIo, type RuleContext } from '../src/guard/context.ts'
-import { scratchOnly } from '../src/guard/scratch.ts'
+import { WALK_OUT_DIR, WALK_TEST_DIR, scratchOnly } from '../src/guard/scratch.ts'
 import { suppressionOnly } from '../src/guard/suppression.ts'
 import { NATIVE_FACE, type GuardRule, type RuleVerdict, type ToolCall } from '../src/guard/rules.ts'
 
@@ -156,6 +156,31 @@ test('scratch-only: a directory that already holds tracked files of the kind pas
   }
   finally {
     rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('scratch-only: the walk test and output directories pass (user graph design 0.4.1 §2.7), same-named directories elsewhere do not', () => {
+  // Real checkouts so the deny legs have a known tracked list (design §4.1):
+  // the workspace root, one of its registered work trees (where a task worker
+  // writes the walk tests and the walk command runs), and a second checkout
+  // that is not a workspace root.
+  const root = tempRepo(['README.md'])
+  const wt = `${root}-wt`
+  const other = tempRepo(['README.md'])
+  try {
+    execFileSync('git', ['-C', root, 'worktree', 'add', '-q', wt], { stdio: 'ignore' })
+    const rule = scratchOnly([root], { target: { exists: false }, tracked: ['README.md'] }, 'r-9')
+    assert.equal(detect(rule, write(join(root, ...WALK_TEST_DIR.split('/'), 'driver.mjs'))).kind, 'allow', 'the kept end-to-end walk test code')
+    assert.equal(detect(rule, write(join(root, ...WALK_OUT_DIR.split('/'), 'flow-1', 'gen.cjs'))).kind, 'allow', 'the walk job\'s output')
+    assert.equal(detect(rule, write(join(wt, ...WALK_TEST_DIR.split('/'), 'driver.mjs'))).kind, 'allow', 'the root\'s registered work tree carries the same exemption')
+    assert.equal(detect(rule, write(join(root, ...WALK_OUT_DIR.split('/'), 'flow-1', 'shot.png'))).kind, 'allow', 'not a script extension: never judged')
+    assert.equal(detect(rule, write(join(root, 'sub', ...WALK_TEST_DIR.split('/'), 'driver.mjs'))).kind, 'deny', 'a same-named directory deeper down is not the design\'s path')
+    assert.equal(detect(rule, write(join(other, ...WALK_TEST_DIR.split('/'), 'driver.mjs'))).kind, 'deny', 'the same-named directory outside the workspace roots is judged as before')
+  }
+  finally {
+    rmSync(root, { recursive: true, force: true })
+    rmSync(wt, { recursive: true, force: true })
+    rmSync(other, { recursive: true, force: true })
   }
 })
 
