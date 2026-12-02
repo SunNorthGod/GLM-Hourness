@@ -76,7 +76,8 @@ export const RUNTIME_NODE_UA_PREFIX = 'runtime/node.js/'
  * @526265 through `hne`). ZCode 4.1.2 adds `GLM-5.4` at the head of the
  * same table (installed upstream bundle `zcode.cjs.orig-4120.bak`, 22 to
  * 23 ids; `.agents/tasks/zcode-drift/findings-2026-12-02.md` §3.3); the
- * 3.17.1 reference keeps the 22 and is what the verbatim gate reads.
+ * 3.17.1 reference keeps the 22, the 4.1.2 reference the 23, and the
+ * verbatim gate reads the 4.1.2 one.
  */
 export const OFFICIAL_GLM_MODEL_IDS = [
   'GLM-5.4',
