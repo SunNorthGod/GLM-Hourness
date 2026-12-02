@@ -5950,7 +5950,25 @@ const checks = [
   ['env-checks-ceiling: right after check_limit the collector reads env/timeouts at the agent audience: tool-1/full held at 60 s, and under it the raise to 120 s with its reason (status hub batch 9)', envCeilingHub?.error === undefined && envCeilingHub?.agent?.rows.every(row => row.outcome !== 'error') === true && envCeilingTimeouts?.audience === 'agent' && envCeilingTimeouts.text.startsWith('- tool-1/full：超时 60 秒（') && envCeilingTimeouts.text.includes('想要 75 秒，被上限截在 60 秒') && (envCeilingTimeouts.detail ?? []).some(line => line.startsWith('  - 上限已由主 Agent 调高到 120 秒 · ') && line.includes(`：${ENV_CEILING_REASON}；要改回，跟主 Agent 说`)), JSON.stringify(envCeilingHub ?? null).slice(0, 1200)],
   ['operate-report: the morning kind answers the four questions with the hub rows in front (status hub batch 6)', operateReport.status === 0 && pluginStderrClean('operate-report') && operateMorning?.isError !== true && ['# 晨报 ', '## 现在', '## 一、目标', '## 二、规划', '## 三、理由', '## 四、架构', '## 在等你回话的', '## 检查与审查', '## 花了多少', '## 例外'].every(title => operateMorningText.includes(title)) && !operateMorningText.includes('metrics/load') && !operateMorningText.includes('### '), `exit ${operateReport.status}; ${operateMorningText.slice(0, 400).replace(/\n/g, ' | ')}`],
   ['operate-report: the weekly kind relays the burden and ends on the metrics-board line; neither kind carries a person entry or a metrics group (status hub batch 6, d-metrics-ratios-person-only)', operateWeekly?.isError !== true && operateWeeklyText.startsWith('# 周报 ') && operateWeeklyText.includes('## 人的负担') && operateWeeklyText.endsWith('其余的数字在面板的指标板上：比率与对照只给人看，不进对话。') && !operateWeeklyText.includes('### ') && operateNoPerson(operateMorningHub) && operateNoPerson(operateWeeklyHub) && (operateWeeklyHub?.agent?.items.find(item => item.id === 'metrics/load') !== undefined || operateWeeklyText.includes('减负数字读不到')), `morning hub items: ${JSON.stringify(operateMorningHub?.agent?.items.map(item => [item.id, item.audience]) ?? null)}; weekly hub items: ${JSON.stringify(operateWeeklyHub?.agent?.items.map(item => [item.id, item.audience]) ?? null)}; weekly: ${operateWeeklyText.slice(0, 300).replace(/\n/g, ' | ')}`],
-  ['operate-report: the morning text relays the usage entry of the hub word for word (the spend section is the entry, not a second computation)', (() => { const usage = operateMorningHub?.agent?.items.find(item => item.id === 'glm/usage'); return usage === undefined ? operateMorningText.includes('无模型调用') : operateMorningText.includes(usage.text) && (usage.detail ?? []).every(line => operateMorningText.includes(line)) })(), `usage entry: ${JSON.stringify(operateMorningHub?.agent?.items.find(item => item.id === 'glm/usage') ?? null).slice(0, 300)}`],
+  ['operate-report: the morning spend section carries both usage windows (M7 design §13 item 3) - the day\'s slice beside the whole journal - and both equal the collector\'s usage entry: the 整本 window word for word, the 本期 window too while the run\'s journal sits inside the report\'s day', (() => {
+    const lines = operateMorningText.split('\n')
+    const sliceAt = lines.indexOf('本期（今天）：')
+    const wholeAt = lines.indexOf('整本：')
+    if (sliceAt < 0 || wholeAt <= sliceAt) return false
+    const usage = operateMorningHub?.agent?.items.find(item => item.id === 'glm/usage')
+    const after = lines.slice(wholeAt + 1)
+    const stop = after.findIndex(line => line.startsWith('## '))
+    const whole = (stop === -1 ? after : after.slice(0, stop)).filter(line => line.length > 0)
+    if (usage === undefined) return lines[sliceAt + 1] === '- 无模型调用' && whole[0] === '- 无模型调用'
+    const entry = [usage.text, ...(usage.detail ?? [])]
+    if (JSON.stringify(whole.slice(0, entry.length)) !== JSON.stringify(entry)) return false
+    const journal = usageOf('operate-report')
+    const dayStart = new Date()
+    dayStart.setHours(0, 0, 0, 0)
+    const inDay = journal.every(record => typeof record.at === 'string' && !Number.isNaN(Date.parse(record.at)) && Date.parse(record.at) >= dayStart.getTime())
+    if (!inDay) return true
+    return JSON.stringify(lines.slice(sliceAt + 1, wholeAt)) === JSON.stringify(entry)
+  })(), `spend: ${operateMorningText.slice(operateMorningText.indexOf('## 花了多少'), operateMorningText.indexOf('## 例外')).slice(0, 400).replace(/\n/g, ' | ')}; entry: ${JSON.stringify(operateMorningHub?.agent?.items.find(item => item.id === 'glm/usage') ?? null).slice(0, 300)}`],
   ['operate-report: the morning kind says the user-graph goal by flow (user graph design 0.4.1 §5.6): the flow counts lead, the role line names the first gap, the walks of the period carry the timed-out cap and the changed cap, the plan counts the gaps', [
     '- 记账小工具 · 1 条流程：1 没人负责',
     '- 记账的人：记一笔 没人负责（「看到这一笔」）',

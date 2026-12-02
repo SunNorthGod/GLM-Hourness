@@ -12,7 +12,12 @@
  * (src/report/status.ts) — the rows other modules own are never recomputed
  * here — and the project's own records from the graph (`glmHournessGraph`,
  * the asks) and `<proj>/.llm/execute/` (the checks, the advances, the
- * drive). The tool result goes to the model, so the collector runs at the
+ * drive). The morning kind's spend section carries both usage windows (M7
+ * design §13 ③): the 本期 window computes from the usage journal the tool
+ * reads (with the pricing service and the gaps the period meets), the
+ * report itself windows the records to its day, and the 整本 window is the
+ * collector's usage entry relayed.
+ * The tool result goes to the model, so the collector runs at the
  * `agent` audience only; every call emits `operate.report` for the project
  * it was made for. The caller must be the main agent: the face filter keeps
  * the tool from the dispatched chain already (src/execute/faces.ts), and the
@@ -32,16 +37,18 @@ import { graphService } from '../graph/service.ts'
 import { loadGraph } from '../graph/store.ts'
 import type { LoadedGraph } from '../graph/parse.ts'
 import { journalRecords, type GuardRecord } from '../guard/records.ts'
-import { auditPaths } from '../memory/audit.ts'
+import { auditPaths, type UsageRecord } from '../memory/audit.ts'
 import { LOOPS_SERVICE, loopsService, type Contribution, type LoopsService } from '../loops/service.ts'
 import { metricsOf } from '../shared/metrics.ts'
 import { provideRowHealth, sessionIdOf } from '../shared/health.ts'
 import { disposerList } from '../shared/row-support.ts'
 import { dataHomes } from '../shared/data-home.ts'
+import { pricingService } from '../shared/pricing.ts'
 import type { AgentLike, InjectHost, ProvideHost, ServiceLookup, ToolDefinitionLike, ToolExecutionContext } from '../shared/dsh-min.ts'
 import type { StatusItem } from '../shared/status.ts'
 import { errorText, isRecord, mainAgentCall, refuse, toolShell } from '../design/tool-support.ts'
 import { collectStatus, statusPlaceholders } from '../report/status.ts'
+import { gapLines, parseGaps } from '../report/panel.ts'
 import { fourAnswers, userGapCounts } from '../report/four-answers.ts'
 import { dora, doraBody } from '../report/metrics.ts'
 import { weeklyReport } from '../report/weekly.ts'
@@ -130,6 +137,31 @@ async function readViolations(lookup: ServiceLookup): Promise<readonly GuardReco
 }
 
 /**
+ * The lines of the usage journal (the morning report's 本期 window input):
+ * the parseable lines, oldest first. A journal that is not there or cannot
+ * be read is an empty journal; no journal path at all (no data row) reads as
+ * undefined and the report keeps the whole-journal window alone. The report
+ * windows the records to its period itself.
+ */
+async function readUsage(path: string | undefined): Promise<readonly UsageRecord[] | undefined> {
+  if (path === undefined) return undefined
+  try {
+    const raw = await readFile(path, 'utf8')
+    return raw.split('\n').filter(line => line.trim().length > 0).flatMap((line): UsageRecord[] => {
+      try {
+        return [JSON.parse(line) as UsageRecord]
+      }
+      catch {
+        return []
+      }
+    })
+  }
+  catch {
+    return []
+  }
+}
+
+/**
  * `hourness_report {kind}` (M7 design 0.6 §3.10, §3.11.2, §3.12.4): the main
  * agent's report tool. The status hub's agent entries come through the
  * collector at the `agent` audience; the graph, the checks, the advances and
@@ -139,6 +171,15 @@ async function readViolations(lookup: ServiceLookup): Promise<readonly GuardReco
  * The patrol kind runs the nightly patrol (src/operate/patrol.ts).
  */
 export function hournessReportTool(deps: OperateDeps): ToolDefinitionLike {
+  // A throwing or misshapen pricing service is warned about once per tool
+  // (the /hourness row's pattern): the 本期 window still lists its calls,
+  // the ones the service failed to price counted as such.
+  let pricingWarned = false
+  const problem = (message: string): void => {
+    if (pricingWarned) return
+    pricingWarned = true
+    console.warn(`${name}: ${message}`)
+  }
   return {
     ...toolShell('hourness_report', DESCRIPTION, PARAMETERS, OUTPUT),
     output: { schema: OUTPUT, render },
@@ -176,6 +217,17 @@ export function hournessReportTool(deps: OperateDeps): ToolDefinitionLike {
       const effects = 'nodes' in graph ? await readEffects(graph, metrics, nowMs) : []
       // The violation journal rides the weekly call only (§3.12.2): the ladder proposals' counts read it.
       const violations = kind === 'weekly' ? await readViolations(deps.lookup) : undefined
+      // The morning spend section's 本期 window (M7 design 0.6 §3.10; §13 ③,
+      // answered 2026-12-02): the usage journal, the gaps the period meets
+      // and the pricing — the reads the /hourness report's 用量（今天） slice
+      // runs. The report windows the records itself; the 整本 window stays
+      // the collector's entry, nothing here recomputes it.
+      const pricing = kind === 'morning' ? pricingService(deps.lookup, problem) : undefined
+      const paths = auditPaths(dataHomes(deps.lookup, undefined))
+      const sinceMs = Date.parse(since)
+      const usageJournal = kind === 'morning' ? await readUsage(paths.usage) : undefined
+      const gapRaw = kind === 'morning' && paths.gaps !== undefined ? await readFile(paths.gaps, 'utf8').catch(() => '') : ''
+      const usageScope = kind === 'morning' ? gapLines(parseGaps(gapRaw), nowMs, {}, sinceMs) : undefined
       const text = kind === 'morning'
         ? fourAnswers({
             period,
@@ -191,6 +243,9 @@ export function hournessReportTool(deps: OperateDeps): ToolDefinitionLike {
             walks,
             walkLimits,
             ...(placeholders.length > 0 ? { placeholders } : {}),
+            ...(usageJournal === undefined ? {} : { usage: usageJournal }),
+            ...(pricing === undefined ? {} : { pricing }),
+            ...(usageScope === undefined || usageScope.length === 0 ? {} : { usageScope }),
           })
         : weeklyReport({
             period,

@@ -10,6 +10,9 @@
  */
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { apply as operateApply, hournessReportTool } from '../src/operate/index.ts'
 import { OPERATE_ENTRIES } from '../src/operate/entries.ts'
 import { LOOPS_SERVICE } from '../src/loops/service.ts'
@@ -35,12 +38,13 @@ function entry(id: string, text: string, owner?: string): StatusItem {
   return { id, owner: owner ?? id.slice(0, id.indexOf('/')), audience: 'agent', asOf: new Date(NOW).toISOString(), source: 'test/fixture', text }
 }
 
-/** A lookup whose hourness row serves the real usage entry, plus a metrics service that records. */
-function hostWith(items: readonly StatusItem[]): { readonly lookup: ServiceLookup, readonly emitted: { event: unknown, where: unknown }[] } {
+/** A lookup whose hourness row serves the real usage entry, plus a metrics service that records. `extra` adds services by name. */
+function hostWith(items: readonly StatusItem[], extra: Record<string, unknown> = {}): { readonly lookup: ServiceLookup, readonly emitted: { event: unknown, where: unknown }[] } {
   const emitted: { event: unknown, where: unknown }[] = []
   const store = new Map<string, unknown>()
   store.set(statusServiceName('hourness'), { row: 'hourness', items: () => items })
   store.set('glmHournessMetrics', { emit: (event: unknown, where: unknown) => { emitted.push({ event, where }) } })
+  for (const [name, value] of Object.entries(extra)) store.set(name, value)
   const lookup: ServiceLookup = { get: name => store.get(name) }
   return { lookup, emitted }
 }
@@ -78,6 +82,32 @@ test('the morning report carries the hub entries word for word — the usage lis
   assert.ok(result.text.includes('## 现在\n- 高峰：不是高峰\n额度：还有六成'))
   assert.ok(result.text.includes(usage.text ?? ''))
   assert.ok(result.text.includes('## 一、目标\n- 项目图读不到：'))
+})
+
+test('the morning kind reads the period’s journal for the 本期 window and lays it beside the entry window (M7 §13 ③)', async () => {
+  // The journal record sits an hour into the host's local day, so the report's period holds it whatever the machine's zone.
+  const dayStart = new Date(NOW)
+  dayStart.setHours(0, 0, 0, 0)
+  const record = { at: new Date(dayStart.getTime() + 3_600_000).toISOString(), provider: 'glm-zcode', model: 'glm-5.3', usage: { inputTokens: 500, cacheReadTokens: 1500, outputTokens: 250, totalTokens: 2250 } }
+  const userHome = mkdtempSync(join(tmpdir(), 'operate-usage-'))
+  try {
+    mkdirSync(join(userHome, 'audit'), { recursive: true })
+    writeFileSync(join(userHome, 'audit', 'usage.jsonl'), `${JSON.stringify(record)}\n`)
+    const [usage] = usageStatusItems(usagePanel(JSON.stringify(record), creditPricing), SOURCE, NOW)
+    const host = hostWith([usage], { glmHournessData: { userHome }, glmHournessPricing: creditPricing })
+    const { tool: report, exec } = tool(host.lookup)
+    const result = await report.execute({ kind: 'morning' }, exec) as { text: string }
+    const lines = result.text.split('\n')
+    const atSlice = lines.indexOf('本期（今天）：')
+    const atWhole = lines.indexOf('整本：')
+    assert.ok(atSlice >= 0 && atWhole > atSlice + 1, result.text.slice(result.text.indexOf('## 花了多少'), result.text.indexOf('## 花了多少') + 300))
+    // The whole journal here sits inside the day, so the 本期 window's lines are the entry's lines too.
+    assert.deepEqual(lines.slice(atSlice + 1, atWhole), [usage.text, ...(usage.detail ?? [])])
+    assert.deepEqual(lines.slice(atWhole + 1, atWhole + 1 + 1 + (usage.detail ?? []).length), [usage.text, ...(usage.detail ?? [])])
+  }
+  finally {
+    rmSync(userHome, { recursive: true, force: true })
+  }
 })
 
 test('the weekly report relays metrics/load verbatim and ends on the metrics-board line', async () => {
