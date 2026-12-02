@@ -12,6 +12,9 @@ export const GLM_REASONING_EFFORTS = [
   { id: 'max', name: 'Max', description: 'Reserve for the hardest quality-first tasks.' },
 ] as const
 
+/** The effort a request runs when neither the session nor the request names one (`resolveModel` declares it to DSH as `defaultEffort`, DESIGN.md §4.6). */
+export const GLM_DEFAULT_EFFORT = 'high' as const
+
 /** The output cap the channel declares to DSH (DSH's own budget input; the coding-plan wire value follows ZCodeModelRule). */
 export const GLM_DEFAULT_MAX_TOKENS = 32000
 
