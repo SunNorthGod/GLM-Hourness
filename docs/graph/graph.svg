@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1585" height="23377" viewBox="0 0 1585 23377" font-family="system-ui, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" data-revision="b493b7475ba0">
-<title>项目图 · 修订 b493b7475ba0 · 339 个节点</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1585" height="23377" viewBox="0 0 1585 23377" font-family="system-ui, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" data-revision="c579bcdbb821">
+<title>项目图 · 修订 c579bcdbb821 · 339 个节点</title>
 <defs><marker id="graph-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="graph-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
 <rect width="1585" height="23377" fill="#ffffff"/>
 <g data-legend="true" transform="translate(20 20)">
 <rect width="596" height="134" rx="8" fill="#f9fafb" stroke="#e5e7eb"/>
-<text x="10" y="23" font-size="13" font-weight="600" fill="#111827">项目图 · 修订 b493b7475ba0 · 339 个节点</text>
+<text x="10" y="23" font-size="13" font-weight="600" fill="#111827">项目图 · 修订 c579bcdbb821 · 339 个节点</text>
 <text x="10" y="48.2" font-size="12" fill="#6b7280">状态</text>
 <rect x="54" y="37" width="28" height="14" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
 <text x="88" y="48.2" font-size="12" fill="#111827">完成</text>
@@ -1031,10 +1031,10 @@ m5-index-truncation-alarm · 任务 · 完成</title>
 <text x="1067.5" y="4270.6" text-anchor="middle" font-size="13" fill="#111827">指标板上看得到</text>
 <text x="1067.5" y="4286.4" text-anchor="middle" font-size="11" fill="#6b7280">m5-index-truncation-alarm</text>
 </g>
-<g data-id="zc-loop-reason" data-type="task" data-status="doing" data-tone="doing">
+<g data-id="zc-loop-reason" data-type="task" data-status="done" data-tone="done">
 <title>循环行跳过的原因词落账
-zc-loop-reason · 任务 · 进行中</title>
-<rect x="925" y="4308" width="285" height="49" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+zc-loop-reason · 任务 · 完成</title>
+<rect x="925" y="4308" width="285" height="49" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
 <text x="1067.5" y="4329.6" text-anchor="middle" font-size="13" fill="#111827">循环行跳过的原因词落账</text>
 <text x="1067.5" y="4345.4" text-anchor="middle" font-size="11" fill="#6b7280">zc-loop-reason</text>
 </g>
@@ -1766,10 +1766,10 @@ zc-flake-handback · 任务 · 进行中</title>
 <text x="1067.5" y="10348.6" text-anchor="middle" font-size="13" fill="#111827">的理由断言</text>
 <text x="1067.5" y="10364.4" text-anchor="middle" font-size="11" fill="#6b7280">zc-flake-handback</text>
 </g>
-<g data-id="zc-calib-stamp" data-type="task" data-status="approved" data-tone="todo">
+<g data-id="zc-calib-stamp" data-type="task" data-status="done" data-tone="done">
 <title>标定配置戳记模型代与思考档
-zc-calib-stamp · 任务 · 已批准</title>
-<rect x="925" y="10386" width="285" height="67" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+zc-calib-stamp · 任务 · 完成</title>
+<rect x="925" y="10386" width="285" height="67" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
 <text x="1067.5" y="10407.6" text-anchor="middle" font-size="13" fill="#111827">标定配置戳记模型代与思考</text>
 <text x="1067.5" y="10425.6" text-anchor="middle" font-size="13" fill="#111827">档</text>
 <text x="1067.5" y="10441.4" text-anchor="middle" font-size="11" fill="#6b7280">zc-calib-stamp</text>

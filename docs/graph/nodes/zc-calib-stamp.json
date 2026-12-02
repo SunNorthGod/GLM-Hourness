@@ -3,7 +3,7 @@
   "type": "task",
   "title": "标定配置戳记模型代与思考档",
   "why": "GLM-5.4 是通道的换代事实；结果文件不记模型代与思考档，跨代结果不可比",
-  "status": "approved",
+  "status": "done",
   "parent": "m7",
   "kind": "implement",
   "body": "依据周读 2026-12-02（.agents/tasks/reading-digest/2026-12-02.md §1 第 2、3 条）：三个来源都指向标定与消融结果的环境配置要记模型代。加法改动：环境配置加 models（模型 id、模型代、思考档），代号用纯函数从 id 推，表只认通道目录；读方对旧结果文件容错。任务书 .agents/tasks/zc-1202/calib-stamp.md。",
@@ -15,6 +15,12 @@
     "真跑标定或消融",
     "换 5.4 的重跑排期"
   ],
+  "evidence": [
+    {
+      "kind": "commit",
+      "ref": "48be1592a1ecb70dc2263f094b967f7199fcdfcb"
+    }
+  ],
   "history": [
     {
       "at": "2026-12-02T01:11:51.285Z",
@@ -23,6 +29,21 @@
       "reason": "周读提议的小任务，排在 m7-10 合入之后；编排方按人 2026-12-02 的委托立任务并开工",
       "relay": "下面你就自己推进就好了，不用等我",
       "to": "approved"
+    },
+    {
+      "at": "2026-12-02T02:00:32.732Z",
+      "actor": "llm",
+      "op": "status",
+      "reason": "合入 main（合并 48be1592，带入 80fc6113 与 2467be13）：配置戳加 models（每个模型臂的 id、模型代、思考档），代号由目录 id 推、目录外记 null；compare 对「记了对没记」拒绝；车道门禁三道 exit 0（251 spec），主检出合入后门禁三道 exit 0",
+      "relay": "下面你就自己推进就好了，不用等我",
+      "from": "approved",
+      "to": "done",
+      "evidence": [
+        {
+          "kind": "commit",
+          "ref": "48be1592a1ecb70dc2263f094b967f7199fcdfcb"
+        }
+      ]
     }
   ]
 }
