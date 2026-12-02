@@ -25,6 +25,7 @@ import type { CheckEntry } from '../env/check-entry.ts'
 import { refuse, toolShell } from '../design/tool-support.ts'
 import type { ToolDefinitionLike, ToolExecutionContext } from '../shared/dsh-min.ts'
 import { BOOTSTRAP_REVIEW_EXAMPLE } from './example.ts'
+import type { ScanEntries } from './entries.ts'
 import { proposedSinceOpen } from './gaps.ts'
 import { commandsDetail, listAsk, resultMessage, type DetailCommand, type FullView } from './present.ts'
 import { proposalIdOf } from '../rules/service.ts'
@@ -214,6 +215,22 @@ const readerTitle = (title: string): string => {
   return points.length > 16 ? `${points.slice(0, 15).join('')}…` : bare
 }
 
+/**
+ * The `入口：<id>` (or `入口：<text>`) lines of a node's body (user-entries
+ * design 0.2 §5), at most three, as the `— <source>` position of the full
+ * list shows them. The harness does not match them against the scan's
+ * entries and bootstrap_review does not check them: the main agent writes a
+ * tag only when it matched one, and an unmatched tag is never written.
+ */
+const entryTagsOf = (body: string | undefined): string | undefined => {
+  const tags = (body ?? '').split('\n')
+    .filter(line => line.startsWith('入口：') || line.startsWith('入口:'))
+    .map(line => line.slice('入口：'.length).trim())
+    .filter(text => text.length > 0)
+    .slice(0, 3)
+  return tags.length === 0 ? undefined : `入口 ${tags.join('、')}`
+}
+
 /** The whole view of one round, as present.ts reads it (§7.3). */
 function viewOf(input: {
   readonly takeover: OpenTakeover
@@ -233,7 +250,8 @@ function viewOf(input: {
   const tasks = set.filter(node => node.type === 'task')
   const done = tasks.filter(node => (node.body ?? '').includes(EVIDENCE_LABEL)).length
   const results = trial?.results ?? []
-  const gateCommands = parseGateNorm(graph.nodes.get(MERGE_GATE_ID)).commands
+  const gate = parseGateNorm(graph.nodes.get(MERGE_GATE_ID))
+  const gateCommands = gate.commands
   const gateFailed = gateCommands.find(command => results.some(result => result.text === command.command && result.outcome === 'failed'))
   const limited = results.filter(result => result.outcome === 'confinement-limited' || result.outcome === 'timed-out')
   const running = results.filter(result => result.outcome === 'running')
@@ -267,7 +285,10 @@ function viewOf(input: {
       pending: tasks.length - done,
     },
     summary: input.summary,
-    nodes: set.map(node => ({ id: node.id, title: node.title, type: node.type, ...(node.parent === undefined ? {} : { parent: node.parent }), ...(node.acceptance === undefined ? {} : { acceptance: node.acceptance }), ...(duplicates.some(pair => pair.later.id === node.id) ? { duplicate: true } : {}) })),
+    nodes: set.map((node) => {
+      const tags = entryTagsOf(node.body)
+      return { id: node.id, title: node.title, type: node.type, ...(node.parent === undefined ? {} : { parent: node.parent }), ...(node.acceptance === undefined ? {} : { acceptance: node.acceptance }), ...(duplicates.some(pair => pair.later.id === node.id) ? { duplicate: true } : {}), ...(tags === undefined ? {} : { source: tags }) }
+    }),
     runs: Object.fromEntries(detail.commands.map((command) => {
       const result = results.find(entry => entry.text === command.text)
       if (result === undefined) return [command.text, {}]
@@ -281,6 +302,7 @@ function viewOf(input: {
     othersPending: others.length,
     pathBasis: input.pathBasis,
     warnings: [],
+    walkLines: gate.walks.length,
   }
 }
 
@@ -293,6 +315,8 @@ export interface ReviewDeps {
   /** `git merge-base --is-ancestor <sha> HEAD` in the takeover's project (§7.2 item 6). */
   readonly ancestor: (takeover: OpenTakeover, sha: string) => Promise<boolean>
   readonly testsMissing: (takeover: OpenTakeover) => Promise<boolean>
+  /** The scan's user entries read back from `scan.json` (user-entries design 0.2 §3), or undefined when the scan carried none or dropped them at the 1 MiB fit. */
+  readonly entries: (takeover: OpenTakeover) => Promise<ScanEntries | undefined>
   readonly pathBasis: (takeover: OpenTakeover) => Promise<string>
   readonly trial: (takeover: OpenTakeover) => TrialFacts | undefined
   readonly rulesWhole: () => boolean
@@ -463,7 +487,14 @@ export function bootstrapReviewTool(deps: ReviewDeps): ToolDefinitionLike {
       if (!checked.ok) refuse(checked.code, checked.message, 'fix what the message names, then call bootstrap_review again')
       const round = deps.round(takeover) + 1
       const statuses = await questionStatus(graph, takeover, deps.rules, cwd)
-      const view: FullView = { ...checked.view, round, statuses, pathBasis: await deps.pathBasis(takeover) }
+      const entries = await deps.entries(takeover)
+      const view: FullView = {
+        ...checked.view,
+        round,
+        statuses,
+        pathBasis: await deps.pathBasis(takeover),
+        ...(entries === undefined ? {} : { entries, entriesFound: entries.usage.found + entries.cli.found + entries.route.found + entries.example.found }),
+      }
       const ask = listAsk(view)
       const detail = commandsDetail(view)
       const attach = `bootstrap:${takeover.id}:list-${round}`

@@ -20,7 +20,7 @@ import { packageJsonCandidates } from '../src/bootstrap/extract.ts'
 import { uncheckedExtensions } from '../src/bootstrap/gaps.ts'
 import { GATE_LINE_FORMS, parseGateNorm } from '../src/execute/gate-norm.ts'
 import type { GraphNode } from '../src/graph/schema.ts'
-import { reminderText, type ReminderFacts } from '../src/bootstrap/notice.ts'
+import { reminderText, WALK_LINE_HINT, type ReminderFacts } from '../src/bootstrap/notice.ts'
 import { BOTH_GUESS, askRefusal, questionsDraft, questionsMarkdown } from '../src/bootstrap/present.ts'
 import type { ScanResult } from '../src/bootstrap/scan.ts'
 import { BOOTSTRAP_SERVICE, takeoverAttachLine } from '../src/bootstrap/service.ts'
@@ -154,6 +154,12 @@ test('the scan\'s signal that there are no tests: Node without scripts.test, Pyt
   }
   assert.match(reminder(true), /No tests were found: propose a task "补上测试"/)
   assert.match(reminder(false), /If you find no tests while reading, propose a task "补上测试"/)
+  // The entries draft line and the walk half-sentence (user-entries design 0.2 §2.5, §6.3) ride the existing reminder only.
+  assert.ok(reminder(false).includes('- .llm/bootstrap/tk-abcdefgh/entries.md'), 'the existing reminder names the entries draft')
+  assert.ok(reminder(false).includes(WALK_LINE_HINT), 'the norm-merge-gate step names the walk line')
+  const newReminder = reminderText({ takeover: { id: 'tk-abcdefgh', path: 'new' }, history: 0, proposed: { total: 0, byType: {} }, missing: [], unchecked: [], things: {}, touchInside: [], rulesWhole: false, testsMissing: false })
+  assert.ok(!newReminder.includes('entries.md ('), 'the new reminder has no entries file line')
+  assert.ok(newReminder.includes(WALK_LINE_HINT), 'the new reminder names the walk line at its norm-merge-gate step')
   const markdown = defaultsMarkdown(scanFixture({ stacks: ['node-npm'] }), ['package.json'], false, 'linux')
   assert.ok(markdown.startsWith(`# Default checks (defaults ${DEFAULTS_VERSION})`))
   assert.ok(markdown.includes(TESTS_MISSING_NOTE))

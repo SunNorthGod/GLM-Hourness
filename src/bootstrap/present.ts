@@ -22,6 +22,7 @@
 import { CHECK_TIMEOUT_CAP_MS, CHECK_TIMEOUT_FACTOR, CHECK_TIMEOUT_FLOOR_MS, checkTimeout } from '../env/timeout.ts'
 import { plainWordsIn } from '../graph/plain-question.ts'
 import { askOf, askTextRefusal, proposalRecordRefusal, proposalTitleRefusal, textCoversRecord } from '../graph/proposal.ts'
+import { entriesCountsLine, ENTRIES_SHOWN, type ScanEntries, type UserEntry } from './entries.ts'
 import { looksCostly } from './defaults.ts'
 import type { ScanResult } from './scan.ts'
 
@@ -286,6 +287,8 @@ export interface ListView {
   readonly commands: readonly DetailCommand[]
   /** The change lines in the gate (§5.6): their count is the not-taken fact. */
   readonly changed: number
+  /** The user entries the scan found (user-entries design 0.2 §3), when the round's view carries them; the not-taken fact. */
+  readonly entriesFound?: number
   /** The facts each cost candidate reads. */
   readonly costs: {
     /** A gate checker that failed in the trial (its command). */
@@ -370,6 +373,9 @@ function notTakenOf(view: ListView): string | undefined {
     ...notTaken.changed > 0 ? [`没让现在的 ${notTaken.changed} 条旧告警挡合入，只挡新出的`] : [],
     ...notTaken.leftOutChecker === undefined ? [] : [spaced(`没把 ${readerVariable(notTaken.leftOutChecker, COMMAND_LIMIT)} 放进合入前的检查，它现在就不过`)],
     ...notTaken.leftOut === undefined ? [] : [spaced(`没把 ${readerVariable(notTaken.leftOut.text, COMMAND_LIMIT)} 放进检查：${notTaken.leftOut.why}`)],
+    // The entries are raw material, not proposals: not drawing them is an intentional non-action (user-entries design 0.2 §3). It sits after the
+    // conditional candidates and before the unconditional fallback — the plain 末尾追加 of 0.2 could never surface after 没自动开工, so design 0.6 §7.3 names this position.
+    ...((view.entriesFound ?? 0) > 0 ? ['读到的用户入口没有画进图，画哪些等访谈'] : []),
     ...view.takeover.path === 'gaps' ? ['没改已有的节点，只补缺的'] : [spaced(`没自动开工，还要做的 ${notTaken.pending} 件等你说`)],
   ]
   return candidates[0]
@@ -413,6 +419,13 @@ function estimatePart(command: DetailCommand): string {
 }
 
 const kindLabel = (cls: CommandClass): string => cls === 'check' ? '改完文件就跑' : '合入前'
+
+/** One line of the raw-material section (user-entries design 0.2 §3): `- <id> [<kind>] \`<text>\` — <file>:<line>`; an API route keeps its `[api]` mark outside the backticks. */
+function entryLine(entry: UserEntry): string {
+  const text = entry.text.startsWith('[api] ') ? `[api] \`${entry.text.slice('[api] '.length)}\`` : `\`${entry.text}\``
+  const source = entry.source.line === undefined ? entry.source.file : `${entry.source.file}:${entry.source.line}`
+  return `- ${entry.id} [${entry.kind}] ${text} — ${source}`
+}
 
 /** One line of the detail's code block: the class, the estimate and the command text, joined by U+3000. */
 const detailLine = (command: DetailCommand): string =>
@@ -476,6 +489,10 @@ export interface FullView extends ListView {
   readonly warnings: readonly string[]
   /** Whether the graph directory is under git already (§7.6). */
   readonly graphTracked?: boolean
+  /** The scan's user entries (user-entries design 0.2 §3), when the scan carried them and `scan.json` did not drop them. */
+  readonly entries?: ScanEntries
+  /** The walk lines in the gate (§6.4): run by the user-graph walk job, never a merge check. */
+  readonly walkLines: number
 }
 
 /** `review-<n>.md` (§7.3): everything the round saw, for 说「讲细点」. */
@@ -512,6 +529,16 @@ export function listFull(view: FullView): string {
       return `${base} — ${run.outcome}${time}${run.log === undefined ? '' : `；日志 ${run.log}`}${tail}${matched}`
     }),
     '',
+    // The raw-material section (user-entries design 0.2 §3): counts first, at most ENTRIES_SHOWN lines, the rest count only; the gate's walk lines are named here so the human knows they are not merge checks (§6.4).
+    ...(view.entries === undefined ? [] : [
+      '## User entries (raw material, not proposals)',
+      '',
+      entriesCountsLine(view.entries),
+      ...view.entries.items.slice(0, ENTRIES_SHOWN).map(entryLine),
+      ...view.entries.items.length > ENTRIES_SHOWN ? [`- … ${view.entries.items.length - ENTRIES_SHOWN} more, counted above but not listed`] : [],
+      ...view.walkLines > 0 ? [`walk lines in the gate: ${view.walkLines} (run by the user-graph walk job, not a merge check)`] : [],
+      '',
+    ]),
     '## Cautions and what was left out',
     '',
     notesLine(view),
@@ -554,6 +581,8 @@ export function resultMessage(outcome: string, takeoverId: string, round: number
         ` Rules: ${rules === undefined || rules.length === 0 ? 'none were proposed.' : rules.join(' ')}`,
         rulesLive === true ? ' Commit docs/rules/ with git when you next commit; that commit goes through the normal merge checks.' : '',
         wish === undefined ? '' : ` The human's wish from the start of the takeover: ${wish}. After you report, propose its goal as in interview step 1; if a goal for it already exists, skip.`,
+        // The one seam to interview 2b (user-entries design 0.2 §4.1): the file is raw material for the main agent's guess, the human decides what becomes a flow.
+        ` User entries read during the takeover are in .llm/bootstrap/${takeoverId}/entries.md; when an interview reaches step 2b (who uses it), offer your guess from that file.`,
         graphDir === undefined ? '' : ` Next: commit the project graph once, then tell the human the result in a few lines. Call 1 (one call): git add -- ${graphDir}. Call 2 (another call): git commit -m "Add the project graph (hourness bootstrap ${takeoverId})" -- ${graphDir}. If call 2 is refused by the trunk gate, the staging from call 1 stands: build the commit off the trunk (a worktree, or git write-tree and git commit-tree), run check_commit <commit>, then git merge --ff-only <commit>. Before you tell the human the graph is in git, verify it: git ls-files -- ${graphDir}/nodes must list the node files (or git show --stat <commit> shows them). A denial refuses the whole call, so nothing in it ran. Until the files are tracked the harness keeps checking the graph and reports it in /glm-status; do not claim the commit before the verification shows it.`,
       ].join('')
     }
