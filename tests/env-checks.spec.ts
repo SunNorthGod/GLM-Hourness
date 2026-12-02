@@ -37,6 +37,7 @@ import type { DerivedMessage, ServiceLookup, SessionLike, UserNotice } from '../
 import { buildLoopsPage } from '../ui/src/loops/model.ts'
 import { fakeRuntime } from './fake-rc3.ts'
 import { quickIo } from './loops-helpers.ts'
+import { removeRoot } from './tmp-dir.ts'
 
 const git = (root: string, args: readonly string[]): void => {
   const run = spawnSync('git', ['-C', root, '-c', 'user.name=probe', '-c', 'user.email=probe@example.invalid', ...args], { encoding: 'utf8' })
@@ -104,7 +105,8 @@ async function withProject(acceptance: readonly string[], body: (fixture: Fixtur
     await body({ root, graph, services, ctx: { get: name => services.get(name) }, board })
   }
   finally {
-    await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
+    // A check just stopped at its limit can hold the tree's handles past the step's wait, and the plain bounded rm gave up on them (two EBUSY teardown reds in loaded loops while the assertions had all passed), so the removal rides the lock out like every other spec (tests/tmp-dir.ts).
+    await removeRoot(root)
   }
 }
 
